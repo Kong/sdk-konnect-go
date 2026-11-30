@@ -85,7 +85,7 @@ type AIGatewayTargetLlama2Config struct {
 	// Nucleus sampling probability mass. Tokens with cumulative probability up to top_p are considered.
 	TopP *float64 `json:"top_p,omitempty"`
 	// The upstream URL for the model endpoint.
-	UpstreamURL string `json:"upstream_url"`
+	UpstreamURL *string `json:"upstream_url,omitempty"`
 	//lint:ignore U1000 accessed via reflection for JSON marshaling
 	type_ string `const:"llama2" json:"type"`
 	// The request format to use when communicating with the Llama2 model.
@@ -97,7 +97,7 @@ func (a AIGatewayTargetLlama2Config) MarshalJSON() ([]byte, error) {
 }
 
 func (a *AIGatewayTargetLlama2Config) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &a, "", false, []string{"upstream_url", "type", "format"}); err != nil {
+	if err := utils.UnmarshalJSON(data, &a, "", false, []string{"type", "format"}); err != nil {
 		return err
 	}
 	return nil
@@ -208,9 +208,9 @@ func (a *AIGatewayTargetLlama2Config) GetTopP() *float64 {
 	return a.TopP
 }
 
-func (a *AIGatewayTargetLlama2Config) GetUpstreamURL() string {
+func (a *AIGatewayTargetLlama2Config) GetUpstreamURL() *string {
 	if a == nil {
-		return ""
+		return nil
 	}
 	return a.UpstreamURL
 }
