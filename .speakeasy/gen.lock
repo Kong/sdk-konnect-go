@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
-  docChecksum: c5f8ebebaf5bd3e2d7c6eb496cc7f96f
-  docVersion: 3.22.1
+  docChecksum: c51f5167e4aec39acb5149fdeafc98fe
+  docVersion: 3.22.2
   speakeasyVersion: 1.813.1
   generationVersion: 2.969.4
   releaseVersion: 0.89.0
   configChecksum: bc1c1aea07a44dfff691dfdd7c3fccb5
 persistentEdits:
-  generation_id: c9d75c29-06b7-4edf-8fce-23ea1613bd46
-  pristine_commit_hash: a2a66dbe617b994d0952718404a0a6a41a60ff84
-  pristine_tree_hash: 0fb2b866012c956f487e840399b1329af67eb0b5
+  generation_id: 644efa3a-b07b-4033-893d-6a747d782ab4
+  pristine_commit_hash: 7d6f4b159dd4583dac4df90a081b991b39e2f5ae
+  pristine_tree_hash: a52e6c720d342f534ad87fbd62133c40c2c9d34a
 features:
   go:
     acceptHeaders: 2.81.2
@@ -4476,22 +4476,22 @@ trackedFiles:
     id: f7351b8b0f30
     last_write_checksum: sha1:51d7da6407f3d21eac3b6077c727d03be70b92f4
     pristine_git_object: 66ab3ec3c5b4bfd9e71b138b3c981adea72a1103
-  docs/models/components/authstrategykeyauth.md:
-    id: e0e53aac556e
-    last_write_checksum: sha1:20484cf0d357a82b73d94953a9e676c09c4a2de3
-    pristine_git_object: d96e7b8cbe902f292a7181230bab2fd6750ee9dd
-  docs/models/components/authstrategykeyauthcredentialtype.md:
-    id: 158361ee7fa6
-    last_write_checksum: sha1:6b590c1594c74bafc1459d6396a957187c56b2ad
-    pristine_git_object: 9666ec1cef7d620f16e9ef7c31688948e67c03a1
-  docs/models/components/authstrategykeyauthttl.md:
-    id: 15f039d95eac
-    last_write_checksum: sha1:2c2b8abae5278881c07b8b936cad085333b25049
-    pristine_git_object: 425656c1a77205bf8020832093f67b8cf45ace13
-  docs/models/components/authstrategykeyauthunit.md:
-    id: 4baf462e66ab
-    last_write_checksum: sha1:8a7c520cf3332bfa997e20b152be88a015b47880
-    pristine_git_object: 94de153358d1bd79b13950e6844adddb23c9f762
+  docs/models/components/authstrategykeyauthadmin.md:
+    id: 1068daf05cf5
+    last_write_checksum: sha1:c48661e94f1fcf03444ff3fa3038880231f168e4
+    pristine_git_object: d449b63bb52df6502b79946fcc44e0bf43c0acc2
+  docs/models/components/authstrategykeyauthadmincredentialtype.md:
+    id: 66a26674e5d0
+    last_write_checksum: sha1:34e6faa2802d440d64bdaf58f606d2bad1bcc64d
+    pristine_git_object: bb3aecbc0a313723e58f7699cb97b105208e692b
+  docs/models/components/authstrategykeyauthadminttl.md:
+    id: 848d1b583f84
+    last_write_checksum: sha1:abef9476958054b5139536cc12800f816d1a5bd4
+    pristine_git_object: 662a5f5ccd57f70ebca4934614cbf85dce7bbc48
+  docs/models/components/authstrategykeyauthadminunit.md:
+    id: b1c800cd8bc0
+    last_write_checksum: sha1:a7c0c20de6b29ea80a70ac870bdb2b7763ca9753
+    pristine_git_object: 63c5d54431d2537a3c81822adfd58baf3dfecd2f
   docs/models/components/authstrategyprincipals.md:
     id: 3ca921ebb607
     last_write_checksum: sha1:e823ffb6aa95e4bace3fcae9be1fc9f6454f07a2
@@ -11214,8 +11214,8 @@ trackedFiles:
     pristine_git_object: 8eb2019d18f88fd2163bca232baff2fc04eee52c
   docs/models/components/keyauthapplication.md:
     id: c389717921ad
-    last_write_checksum: sha1:a7166d868ca5a16d0080a65ffce49ad4046259b7
-    pristine_git_object: da2fbfcc47f89981a6801ee6df9e1f05a0d409ff
+    last_write_checksum: sha1:604a8114b41a8a9fdbc1dbc5b263a6ab53410d5b
+    pristine_git_object: a90108584794e09bb3940b5c784c45a2c5eb5339
   docs/models/components/keyauthapplicationportal.md:
     id: 6cb429843a8a
     last_write_checksum: sha1:d9d9dfcdb1ca07f5c785da7e57ed6e3fc133e865
@@ -32268,10 +32268,10 @@ trackedFiles:
     id: e017bde03a9f
     last_write_checksum: sha1:10e7d92ac47e08cba9d9be797c39568fb805d4dc
     pristine_git_object: 50280ffd53a8e548d7cdba4b26e8f5ea8f8d8713
-  models/components/authstrategykeyauth.go:
-    id: f904feb47d7c
-    last_write_checksum: sha1:c98d7f31b5d00ca33a11195f22d389684ee1c6db
-    pristine_git_object: 1e851cfe63a369511e4409b4b51e43ec0047497f
+  models/components/authstrategykeyauthadmin.go:
+    id: a3bf3addf9c8
+    last_write_checksum: sha1:ed87cab27f2dfe95e3c60be48e8358442c81e52f
+    pristine_git_object: 3ae58fa4032647827b09e55bbd442b734e206787
   models/components/authstrategyprincipals.go:
     id: f611319416ff
     last_write_checksum: sha1:632b62f0a7ada00d9764286fd793063729f1be70
@@ -35434,8 +35434,8 @@ trackedFiles:
     pristine_git_object: e81ba47d29aee26b83ac30caa01975adda0d8fdd
   models/components/keyauthapplication.go:
     id: 13dfdb63e0fe
-    last_write_checksum: sha1:9c85673a458b190e81415aa491b62b642fbc7bd9
-    pristine_git_object: 33147e168e79ab4e977237dc82855228f9ab18d7
+    last_write_checksum: sha1:5b2490af0deff2ef42527cc0f9db2d78385d76b0
+    pristine_git_object: ef5c8843bac349693c6a8b102dadf327533d823b
   models/components/keyauthwithoutparents.go:
     id: 9d2df91c368e
     last_write_checksum: sha1:36f8172e1adc4aa974608b87784941098807cf3c
@@ -43718,8 +43718,8 @@ trackedFiles:
     pristine_git_object: 769e0b766ed3fc44070c4f19daf4362f9cc965c0
   sdk.go:
     id: 8db9b9536b0a
-    last_write_checksum: sha1:0cf9d082f3b6e5aebe8c06d959f41d24d29cfb08
-    pristine_git_object: 3dc69fc0425b709df4e60e59cd89bb7c9dc8a8c9
+    last_write_checksum: sha1:961ef2ac675994cf4c0c1ba86f60ce94c45cc755
+    pristine_git_object: b848f9f8039d64c047ff2b86e7b8e0334cab391b
   services.go:
     id: a2c8604526d8
     last_write_checksum: sha1:cf293508cf861c0729c57332885a7772c8e4bdb7
@@ -62320,7 +62320,7 @@ examples:
           applicationId: "bc3b2496-bca7-405d-87d7-f1f939c83744"
       responses:
         "200":
-          application/json: {"id": "b15e2460-ba40-431d-9df0-4957fcffacda", "created_at": "2022-12-22T19:09:30.712Z", "updated_at": "2022-12-22T19:09:30.712Z", "name": "App 1", "description": "An easy to manage app in a Konnect developer portal", "auth_strategy": {"id": "45606071-49c7-4c2e-ae49-8a86d72a8110", "name": "API Key", "credential_type": "key_auth", "key_names": ["apikey"]}, "portal": {"id": "95606071-49c7-4c2e-ae49-8a86d72a8110"}, "registration_count": 4}
+          application/json: {"id": "b15e2460-ba40-431d-9df0-4957fcffacda", "created_at": "2022-12-22T19:09:30.712Z", "updated_at": "2022-12-22T19:09:30.712Z", "name": "App 1", "description": "An easy to manage app in a Konnect developer portal", "auth_strategy": {"id": "45606071-49c7-4c2e-ae49-8a86d72a8110", "name": "API Key", "credential_type": "key_auth", "key_names": ["apikey"], "allow_key_import": false}, "portal": {"id": "95606071-49c7-4c2e-ae49-8a86d72a8110"}, "registration_count": 4}
         "401":
           application/problem+json: {"status": 401, "title": "Unauthorized", "type": "https://httpstatuses.com/401", "instance": "kong:trace:1234567890", "detail": "Invalid credentials"}
         "403":
@@ -62480,7 +62480,7 @@ examples:
           applicationId: "1e48f599-4da4-4b26-8f1d-0bc5457ba8ea"
       responses:
         "200":
-          application/json: {"id": "b15e2460-ba40-431d-9df0-4957fcffacda", "created_at": "2022-12-22T19:09:30.712Z", "updated_at": "2022-12-22T19:09:30.712Z", "name": "App 1", "description": "An easy to manage app in a Konnect developer portal", "auth_strategy": {"id": "45606071-49c7-4c2e-ae49-8a86d72a8110", "name": "API Key", "credential_type": "key_auth", "key_names": ["apikey"]}, "portal": {"id": "95606071-49c7-4c2e-ae49-8a86d72a8110"}, "registration_count": 4}
+          application/json: {"id": "b15e2460-ba40-431d-9df0-4957fcffacda", "created_at": "2022-12-22T19:09:30.712Z", "updated_at": "2022-12-22T19:09:30.712Z", "name": "App 1", "description": "An easy to manage app in a Konnect developer portal", "auth_strategy": {"id": "45606071-49c7-4c2e-ae49-8a86d72a8110", "name": "API Key", "credential_type": "key_auth", "key_names": ["apikey"], "allow_key_import": false}, "portal": {"id": "95606071-49c7-4c2e-ae49-8a86d72a8110"}, "registration_count": 4}
         "401":
           application/problem+json: {"status": 401, "title": "Unauthorized", "type": "https://httpstatuses.com/401", "instance": "kong:trace:1234567890", "detail": "Invalid credentials"}
         "403":
@@ -71415,7 +71415,7 @@ examples:
         application/json: {}
       responses:
         "200":
-          application/json: {"id": "b15e2460-ba40-431d-9df0-4957fcffacda", "created_at": "2022-12-22T19:09:30.712Z", "updated_at": "2022-12-22T19:09:30.712Z", "name": "App 1", "description": "An easy to manage app in a Konnect developer portal", "auth_strategy": {"id": "45606071-49c7-4c2e-ae49-8a86d72a8110", "name": "API Key", "credential_type": "key_auth", "key_names": ["apikey"]}, "portal": {"id": "95606071-49c7-4c2e-ae49-8a86d72a8110"}, "registration_count": 4, "owner": {"type": "developer", "id": "8cd9feff-b4da-4a9f-ba49-cbe83c75ff22"}}
+          application/json: {"id": "b15e2460-ba40-431d-9df0-4957fcffacda", "created_at": "2022-12-22T19:09:30.712Z", "updated_at": "2022-12-22T19:09:30.712Z", "name": "App 1", "description": "An easy to manage app in a Konnect developer portal", "auth_strategy": {"id": "45606071-49c7-4c2e-ae49-8a86d72a8110", "name": "API Key", "credential_type": "key_auth", "key_names": ["apikey"], "allow_key_import": false}, "portal": {"id": "95606071-49c7-4c2e-ae49-8a86d72a8110"}, "registration_count": 4, "owner": {"type": "developer", "id": "8cd9feff-b4da-4a9f-ba49-cbe83c75ff22"}}
         "400":
           application/problem+json: {"status": 400, "title": "<value>", "instance": "<value>", "detail": "<value>", "invalid_parameters": []}
         "401":
