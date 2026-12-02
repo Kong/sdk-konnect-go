@@ -215,6 +215,8 @@ Removes the attribution plugin from an AI Gateway: the global policy that turns 
 
 If the gateway has no installation, or the identifier isn't a valid ID, the request fails with `404`. This includes removing the plugin again. If another change to the gateway's plugin is running, the request fails with `409` and changes nothing. Repeat it once that change has finished.
 
+While the gateway has budget blocking turned on, the request fails with `409` and changes nothing, because blocking reads the plugin's tags. Turn blocking off for the gateway first.
+
 ### Example Usage
 
 <!-- UsageSnippet language="go" operationID="delete-cost-attribution-plugin" method="delete" path="/v1/ai-cost-management/ai-gateways/{gatewayId}/attribution-plugin" -->

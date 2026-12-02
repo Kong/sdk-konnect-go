@@ -1,6 +1,8 @@
 # AICostLimitBudgetInputPosture
 
-What the budget does when spend reaches its limit. `advisory`, the default, changes nothing at the limit. `enforce` belongs to budget blocking, which is in development: a request that sets it fails with `400` unless the organization has budget blocking turned on or a replacement keeps a budget's stored `enforce`. No request is refused because of `posture`.
+What the budget does when spend reaches the limit. `advisory`, the default, lets spend continue past it. `enforce` refuses the requests the budget covers at the AI Gateways that have budget blocking turned on. The budget's `enforcement` says whether `enforce` applies.
+
+A request that sets `enforce` fails with `400` unless the organization has budget blocking turned on or a replacement keeps a budget's stored `enforce`. With `enforce`, the window must be at most 12 months.
 
 ## Example Usage
 

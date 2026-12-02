@@ -72,7 +72,7 @@ func (e *AICostNotificationTestEventDeliveredStatus) UnmarshalJSON(data []byte) 
 	}
 }
 
-// AICostNotificationTestEventDelivered - A test message to one channel that Slack accepted, or that was queued for every email recipient.
+// AICostNotificationTestEventDelivered - A test message to one channel that Slack accepted or that was queued for every email recipient.
 type AICostNotificationTestEventDelivered struct {
 	// Always `test` for a channel test.
 	Kind AICostNotificationTestEventDeliveredKind `json:"kind"`

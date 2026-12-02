@@ -158,7 +158,7 @@ type Filters struct {
 	RequestMode *components.AICostStringFilter `json:"request_mode,omitempty"`
 	// Filters on the provider that served the invocation.
 	Provider *components.AICostStringFilter `json:"provider,omitempty"`
-	// Filters on the model that served the invocation, as the provider reports it.
+	// Filters on the model the producer chose to call. For a gateway, that is the model of the target that handled the invocation.
 	Model *components.AICostStringFilter `json:"model,omitempty"`
 	// Filters on the producer's stable identifier for the model in its model registry.
 	ModelID *components.AICostStringFilter `json:"model_id,omitempty"`

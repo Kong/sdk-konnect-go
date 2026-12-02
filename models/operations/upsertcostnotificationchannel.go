@@ -15,13 +15,15 @@ import (
 type UpsertCostNotificationChannelRequestBodyType string
 
 const (
-	UpsertCostNotificationChannelRequestBodyTypeEmail UpsertCostNotificationChannelRequestBodyType = "email"
-	UpsertCostNotificationChannelRequestBodyTypeSlack UpsertCostNotificationChannelRequestBodyType = "slack"
+	UpsertCostNotificationChannelRequestBodyTypeEmail          UpsertCostNotificationChannelRequestBodyType = "email"
+	UpsertCostNotificationChannelRequestBodyTypeSlack          UpsertCostNotificationChannelRequestBodyType = "slack"
+	UpsertCostNotificationChannelRequestBodyTypeKonnectWebhook UpsertCostNotificationChannelRequestBodyType = "konnect_webhook"
 )
 
 type UpsertCostNotificationChannelRequestBody struct {
-	AICostEmailNotificationChannelInput        *components.AICostEmailNotificationChannelInput        `queryParam:"inline" union:"member"`
-	AICostSlackNotificationChannelReplaceInput *components.AICostSlackNotificationChannelReplaceInput `queryParam:"inline" union:"member"`
+	AICostEmailNotificationChannelInput                 *components.AICostEmailNotificationChannelInput                 `queryParam:"inline" union:"member"`
+	AICostSlackNotificationChannelReplaceInput          *components.AICostSlackNotificationChannelReplaceInput          `queryParam:"inline" union:"member"`
+	AICostKonnectWebhookNotificationChannelReplaceInput *components.AICostKonnectWebhookNotificationChannelReplaceInput `queryParam:"inline" union:"member"`
 
 	Type UpsertCostNotificationChannelRequestBodyType
 }
@@ -40,6 +42,15 @@ func CreateUpsertCostNotificationChannelRequestBodySlack(slack components.AICost
 
 	return UpsertCostNotificationChannelRequestBody{
 		AICostSlackNotificationChannelReplaceInput: &slack,
+		Type: typ,
+	}
+}
+
+func CreateUpsertCostNotificationChannelRequestBodyKonnectWebhook(konnectWebhook components.AICostKonnectWebhookNotificationChannelReplaceInput) UpsertCostNotificationChannelRequestBody {
+	typ := UpsertCostNotificationChannelRequestBodyTypeKonnectWebhook
+
+	return UpsertCostNotificationChannelRequestBody{
+		AICostKonnectWebhookNotificationChannelReplaceInput: &konnectWebhook,
 		Type: typ,
 	}
 }
@@ -81,6 +92,15 @@ func (u *UpsertCostNotificationChannelRequestBody) UnmarshalJSON(data []byte) (e
 		u.AICostSlackNotificationChannelReplaceInput = aiCostSlackNotificationChannelReplaceInput
 		u.Type = UpsertCostNotificationChannelRequestBodyTypeSlack
 		return nil
+	case "konnect_webhook":
+		aiCostKonnectWebhookNotificationChannelReplaceInput := new(components.AICostKonnectWebhookNotificationChannelReplaceInput)
+		if err := utils.UnmarshalJSON(data, &aiCostKonnectWebhookNotificationChannelReplaceInput, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Type == konnect_webhook) type components.AICostKonnectWebhookNotificationChannelReplaceInput within UpsertCostNotificationChannelRequestBody: %w", string(data), err)
+		}
+
+		u.AICostKonnectWebhookNotificationChannelReplaceInput = aiCostKonnectWebhookNotificationChannelReplaceInput
+		u.Type = UpsertCostNotificationChannelRequestBodyTypeKonnectWebhook
+		return nil
 	}
 
 	return fmt.Errorf("could not unmarshal `%s` into any supported union types for UpsertCostNotificationChannelRequestBody", string(data))
@@ -93,6 +113,10 @@ func (u UpsertCostNotificationChannelRequestBody) MarshalJSON() ([]byte, error) 
 
 	if u.AICostSlackNotificationChannelReplaceInput != nil {
 		return utils.MarshalJSON(u.AICostSlackNotificationChannelReplaceInput, "", true)
+	}
+
+	if u.AICostKonnectWebhookNotificationChannelReplaceInput != nil {
+		return utils.MarshalJSON(u.AICostKonnectWebhookNotificationChannelReplaceInput, "", true)
 	}
 
 	return nil, errors.New("could not marshal union type UpsertCostNotificationChannelRequestBody: all fields are null")
@@ -124,6 +148,10 @@ func (u *UpsertCostNotificationChannelRequest) GetRequestBodyEmail() *components
 
 func (u *UpsertCostNotificationChannelRequest) GetRequestBodySlack() *components.AICostSlackNotificationChannelReplaceInput {
 	return u.GetRequestBody().AICostSlackNotificationChannelReplaceInput
+}
+
+func (u *UpsertCostNotificationChannelRequest) GetRequestBodyKonnectWebhook() *components.AICostKonnectWebhookNotificationChannelReplaceInput {
+	return u.GetRequestBody().AICostKonnectWebhookNotificationChannelReplaceInput
 }
 
 type UpsertCostNotificationChannelResponse struct {
@@ -175,6 +203,13 @@ func (u *UpsertCostNotificationChannelResponse) GetAICostNotificationChannelEmai
 func (u *UpsertCostNotificationChannelResponse) GetAICostNotificationChannelSlack() *components.AICostSlackNotificationChannel {
 	if v := u.GetAICostNotificationChannel(); v != nil {
 		return v.AICostSlackNotificationChannel
+	}
+	return nil
+}
+
+func (u *UpsertCostNotificationChannelResponse) GetAICostNotificationChannelKonnectWebhook() *components.AICostKonnectWebhookNotificationChannel {
+	if v := u.GetAICostNotificationChannel(); v != nil {
+		return v.AICostKonnectWebhookNotificationChannel
 	}
 	return nil
 }

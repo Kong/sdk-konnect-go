@@ -72,3 +72,10 @@ func (g *GetCostNotificationChannelResponse) GetAICostNotificationChannelSlack()
 	}
 	return nil
 }
+
+func (g *GetCostNotificationChannelResponse) GetAICostNotificationChannelKonnectWebhook() *components.AICostKonnectWebhookNotificationChannel {
+	if v := g.GetAICostNotificationChannel(); v != nil {
+		return v.AICostKonnectWebhookNotificationChannel
+	}
+	return nil
+}

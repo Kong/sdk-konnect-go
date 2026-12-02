@@ -31,6 +31,9 @@ custom := components.AICostNotificationDeliveryErrorReason1("custom_value")
 | `AICostNotificationDeliveryErrorReason1EmailInvalidTarget`     | email_invalid_target                                           |
 | `AICostNotificationDeliveryErrorReason1MailboxPublishFailed`   | mailbox_publish_failed                                         |
 | `AICostNotificationDeliveryErrorReason1EmailRenderFailed`      | email_render_failed                                            |
+| `AICostNotificationDeliveryErrorReason1HubPublishFailed`       | hub_publish_failed                                             |
+| `AICostNotificationDeliveryErrorReason1HubPayloadInvalid`      | hub_payload_invalid                                            |
+| `AICostNotificationDeliveryErrorReason1HubDisabled`            | hub_disabled                                                   |
 | `AICostNotificationDeliveryErrorReason1TransportError`         | transport_error                                                |
 | `AICostNotificationDeliveryErrorReason1AttemptsExhausted`      | attempts_exhausted                                             |
 | `AICostNotificationDeliveryErrorReason1WindowEnded`            | window_ended                                                   |

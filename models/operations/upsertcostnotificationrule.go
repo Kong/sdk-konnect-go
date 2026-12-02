@@ -4,6 +4,7 @@
 package operations
 
 import (
+	"github.com/Kong/sdk-konnect-go/internal/utils"
 	"github.com/Kong/sdk-konnect-go/models/components"
 	"net/http"
 )
@@ -18,6 +19,62 @@ func (c *Channels) GetID() string {
 		return ""
 	}
 	return c.ID
+}
+
+// TeamManager - Whether team managers receive the alert by email, or `null` for off. On a budget for a person, the alert goes to the manager of each team the person is a direct member of. On a budget for a team, it goes to the team's own manager. `levels` adds the managers above them. An inactive manager receives no alert, and the managers of their teams take their place.
+//
+// Only a budget for a person: one with `each: subject`, or one without `each` whose scope selects one Kong Identity principal with `subject eq` in every branch, or a budget for a team: one with `each: team`, or one without `each` whose scope selects one Kong Identity team with `team eq` in every branch, can turn it on. Defaults to `null`.
+type TeamManager struct {
+	// How many levels of managers above the team manager also receive the alert. `0` alerts the team manager alone, and `1` adds the managers of that manager's teams. An inactive manager takes no level.
+	//
+	// 0 to 10.
+	Levels int64 `json:"levels"`
+}
+
+func (t *TeamManager) GetLevels() int64 {
+	if t == nil {
+		return 0
+	}
+	return t.Levels
+}
+
+// Recipients - Who receives the rule's alerts by email beside its channels. The service looks the addresses up in the organization's Kong Identity directory each time it sends an alert, and it never stores them.
+//
+// A recipient depends on the budget's scope. A request that turns one on for a budget that can't have it fails with `400`, and so does a budget replacement that would leave the rule with one. Turning a recipient on is available once alert recipients are enabled for the organization, which `alert_recipients` on `GET /v1/ai-cost-management/me` reports; before that it fails with `400`.
+type Recipients struct {
+	// Whether the person an alert is about receives it by email, at the address the organization's Kong Identity directory holds for them.
+	//
+	// Only a budget for a person: one with `each: subject`, or one without `each` whose scope selects one Kong Identity principal with `subject eq` in every branch, can turn it on. Defaults to `false`.
+	Subject *bool `default:"false" json:"subject"`
+	// Whether team managers receive the alert by email, or `null` for off. On a budget for a person, the alert goes to the manager of each team the person is a direct member of. On a budget for a team, it goes to the team's own manager. `levels` adds the managers above them. An inactive manager receives no alert, and the managers of their teams take their place.
+	//
+	// Only a budget for a person: one with `each: subject`, or one without `each` whose scope selects one Kong Identity principal with `subject eq` in every branch, or a budget for a team: one with `each: team`, or one without `each` whose scope selects one Kong Identity team with `team eq` in every branch, can turn it on. Defaults to `null`.
+	TeamManager *TeamManager `json:"team_manager,omitempty"`
+}
+
+func (r Recipients) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(r, "", false)
+}
+
+func (r *Recipients) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &r, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r *Recipients) GetSubject() *bool {
+	if r == nil {
+		return nil
+	}
+	return r.Subject
+}
+
+func (r *Recipients) GetTeamManager() *TeamManager {
+	if r == nil {
+		return nil
+	}
+	return r.TeamManager
 }
 
 // Message - The wording of the rule's alerts on every channel, or `null` for the built-in wording.
@@ -68,12 +125,19 @@ func (m *Message) GetBody() string {
 type UpsertCostNotificationRuleRequestBody struct {
 	// The shares of the limit at which the rule fires. Each threshold fires at most once per budget window, derived budget, and limit, and changing the limit lets the thresholds fire again.
 	//
-	// 1 to 10 thresholds, each with a different `percent`.
-	Thresholds []components.AICostNotificationThreshold `json:"thresholds"`
+	// 1 to 10 thresholds, each with a different `percent`. Required unless the request sends `actions`.
+	Thresholds []components.AICostNotificationThreshold `json:"thresholds,omitempty"`
 	// The channels that receive the rule's alerts.
 	//
 	// At most 10 channels, each listed once. Reads return them ordered by channel name. Defaults to `[]`.
-	Channels []Channels `json:"channels,omitempty"`
+	Channels   []Channels  `json:"channels,omitempty"`
+	Recipients *Recipients `json:"recipients,omitempty"`
+	// The rule's actions. Each action has its own thresholds, channels, and recipients, so different thresholds can alert different people.
+	//
+	// Send either `actions`, or `thresholds` with the optional `channels` and `recipients`, which describe one action. A request with `actions` and any of those three fails with `400`. One action in `actions` means the same as the three members.
+	//
+	// 1 to 10 actions. Together they hold at most 10 different percents and at most 10 different channels. A rule can have several actions once alert recipients are enabled for the organization, which `alert_recipients` on `GET /v1/ai-cost-management/me` reports; before that a request with several fails with `400`.
+	Actions []components.AICostNotificationRuleActionInput `json:"actions,omitempty"`
 	// The wording of the rule's alerts on every channel, or `null` for the built-in wording.
 	//
 	// `subject` and `body` can contain placeholders, such as `{{budget.name}}`. A placeholder is `{{`, optional whitespace, a name from the list below, optional whitespace, and `}}`. There's no escaping, and a lone `}}` is text. Each alert fills the placeholders with its own values. Amounts appear in US dollars, such as `$4,125.50`.
@@ -101,7 +165,7 @@ type UpsertCostNotificationRuleRequestBody struct {
 
 func (u *UpsertCostNotificationRuleRequestBody) GetThresholds() []components.AICostNotificationThreshold {
 	if u == nil {
-		return []components.AICostNotificationThreshold{}
+		return nil
 	}
 	return u.Thresholds
 }
@@ -111,6 +175,20 @@ func (u *UpsertCostNotificationRuleRequestBody) GetChannels() []Channels {
 		return nil
 	}
 	return u.Channels
+}
+
+func (u *UpsertCostNotificationRuleRequestBody) GetRecipients() *Recipients {
+	if u == nil {
+		return nil
+	}
+	return u.Recipients
+}
+
+func (u *UpsertCostNotificationRuleRequestBody) GetActions() []components.AICostNotificationRuleActionInput {
+	if u == nil {
+		return nil
+	}
+	return u.Actions
 }
 
 func (u *UpsertCostNotificationRuleRequestBody) GetMessage() *Message {

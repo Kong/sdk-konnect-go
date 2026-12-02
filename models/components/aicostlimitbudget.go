@@ -85,7 +85,7 @@ func (w *Window) GetAnchoredAt() string {
 	return w.AnchoredAt
 }
 
-// Posture - What the budget does when spend reaches its limit.
+// Posture - What the budget does when spend reaches the limit. `enforcement` says whether `enforce` applies.
 type Posture string
 
 const (
@@ -128,7 +128,7 @@ type AICostLimitBudget struct {
 	ManagedBy map[string]string `json:"managed_by"`
 	// The usage the budget covers.
 	Scope AICostLimitBudgetScope `json:"scope"`
-	// The budget's priority, from 1 (highest) to 100 (lowest). You can filter and sort the budget list by it.
+	// The budget's priority, from 1 (highest) to 100 (lowest). When an AI Gateway decides whether to block a request, only the matching budgets with the highest priority apply, so a higher-priority limit or exemption replaces lower-priority caps for the requests it covers. You can filter and sort the budget list by it.
 	Priority int64 `json:"priority"`
 	// The `id` of the user or system account that created the budget, which the server records. A person with a budget of their own can replace and delete only the budgets they created.
 	//
@@ -145,11 +145,13 @@ type AICostLimitBudget struct {
 	Limit AICostMoney `json:"limit"`
 	// The budget window: the period the limit applies to, such as a calendar month. When one window ends, the next starts.
 	Window Window `json:"window"`
-	// What the budget does when spend reaches its limit.
+	// What the budget does when spend reaches the limit. `enforcement` says whether `enforce` applies.
 	Posture Posture `json:"posture"`
 	// Always `null`, because only an exemption has `validity`.
 	//lint:ignore U1000 accessed via reflection for JSON marshaling
 	validity *string `const:"null" json:"validity"`
+	// Whether the budget can block requests at the AI Gateways, and if it can't, why. The service computes it; a request can't set it.
+	Enforcement AICostBudgetEnforcement `json:"enforcement"`
 }
 
 func (a AICostLimitBudget) MarshalJSON() ([]byte, error) {
@@ -157,7 +159,7 @@ func (a AICostLimitBudget) MarshalJSON() ([]byte, error) {
 }
 
 func (a *AICostLimitBudget) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &a, "", false, []string{"id", "name", "labels", "managed_by", "scope", "priority", "created_at", "updated_at", "effect", "limit", "window", "posture"}); err != nil {
+	if err := utils.UnmarshalJSON(data, &a, "", false, []string{"id", "name", "labels", "managed_by", "scope", "priority", "created_at", "updated_at", "effect", "limit", "window", "posture", "enforcement"}); err != nil {
 		return err
 	}
 	return nil
@@ -253,4 +255,11 @@ func (a *AICostLimitBudget) GetPosture() Posture {
 
 func (a *AICostLimitBudget) GetValidity() *string {
 	return nil
+}
+
+func (a *AICostLimitBudget) GetEnforcement() AICostBudgetEnforcement {
+	if a == nil {
+		return AICostBudgetEnforcement{}
+	}
+	return a.Enforcement
 }
