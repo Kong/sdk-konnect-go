@@ -13,6 +13,7 @@ APIs related to Konnect Developer Portal Applications.
 * [UpdateApplication](#updateapplication) - Update Application
 * [DeleteApplication](#deleteapplication) - Delete Application by Portal
 * [ListCredentialsByApplication](#listcredentialsbyapplication) - List Credentials by Application
+* [ImportApplicationCredential](#importapplicationcredential) - Import an Application Credential
 * [ListDevelopersByApplication](#listdevelopersbyapplication) - List Developers by Application
 
 ## GetApplicationUnscoped
@@ -618,6 +619,92 @@ func main() {
 | sdkerrors.UnauthorizedError | 401                         | application/problem+json    |
 | sdkerrors.ForbiddenError    | 403                         | application/problem+json    |
 | sdkerrors.NotFoundError     | 404                         | application/problem+json    |
+| sdkerrors.SDKError          | 4XX, 5XX                    | \*/\*                       |
+
+## ImportApplicationCredential
+
+Imports an existing API key credential for an application. This operation is import-only;
+Konnect does not generate a new key, so the exact key value must be supplied in the request.
+
+**Important notes:**
+- The application's auth strategy TTL starts at import. Keys that never expired at the
+  source will hard-stop working if the strategy has a TTL, and expiration reminder emails
+  go only to the application's developers.
+- Keys with leading or trailing whitespace or control characters are rejected.
+- Key import is opt-in per auth strategy: the application's key-auth strategy must have
+  `allow_key_import` enabled, otherwise the request is rejected with `403`.
+- Clients that send the key in the request body (`key_in_body`) must switch to sending it
+  in a header or query parameter; application auth does not read the request body.
+- Do not run `key-auth` or `key-auth-enc` and ACE on the same route. Key-auth runs first,
+  and ACE re-authenticates unless anonymous authentication is set.
+- Auth strategy key names (header and query names) must match what clients already send.
+- Imported keys must be unique across the Konnect organization to ensure a key can only
+  represent a single application.
+- Developers can rename or delete imported keys.
+- Returns `403` when the application already has the maximum number of credentials, and
+  `409` when the key is already in use in the organization or the display name clashes.
+
+### Example Usage
+
+<!-- UsageSnippet language="go" operationID="import-application-credential" method="post" path="/v3/portals/{portalId}/applications/{applicationId}/credentials" -->
+```go
+package main
+
+import(
+	"context"
+	"github.com/Kong/sdk-konnect-go/models/components"
+	sdkkonnectgo "github.com/Kong/sdk-konnect-go"
+	"github.com/Kong/sdk-konnect-go/models/operations"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := sdkkonnectgo.New(
+        sdkkonnectgo.WithSecurity(components.Security{
+            PersonalAccessToken: sdkkonnectgo.Pointer("<YOUR_BEARER_TOKEN_HERE>"),
+        }),
+    )
+
+    res, err := s.Applications.ImportApplicationCredential(ctx, operations.ImportApplicationCredentialRequest{
+        PortalID: "f32d905a-ed33-46a3-a093-d8f536af9a8a",
+        ApplicationID: "0f5765f3-e025-482e-9de4-5f2a1532280d",
+        ImportApplicationCredentialRequest: components.ImportApplicationCredentialRequest{
+            Key: "example-key-4f8a2c9e1b7d3056af92ce48bd710e5c",
+            DisplayName: sdkkonnectgo.Pointer("My API Key"),
+        },
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res.APIKeyCredentialListItem != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter                                                                                                      | Type                                                                                                           | Required                                                                                                       | Description                                                                                                    |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `ctx`                                                                                                          | [context.Context](https://pkg.go.dev/context#Context)                                                          | :heavy_check_mark:                                                                                             | The context to use for the request.                                                                            |
+| `request`                                                                                                      | [operations.ImportApplicationCredentialRequest](../../models/operations/importapplicationcredentialrequest.md) | :heavy_check_mark:                                                                                             | The request object to use for the request.                                                                     |
+| `opts`                                                                                                         | [][operations.Option](../../models/operations/option.md)                                                       | :heavy_minus_sign:                                                                                             | The options for this request.                                                                                  |
+
+### Response
+
+**[*operations.ImportApplicationCredentialResponse](../../models/operations/importapplicationcredentialresponse.md), error**
+
+### Errors
+
+| Error Type                  | Status Code                 | Content Type                |
+| --------------------------- | --------------------------- | --------------------------- |
+| sdkerrors.BadRequestError   | 400                         | application/problem+json    |
+| sdkerrors.UnauthorizedError | 401                         | application/problem+json    |
+| sdkerrors.ForbiddenError    | 403                         | application/problem+json    |
+| sdkerrors.NotFoundError     | 404                         | application/problem+json    |
+| sdkerrors.ConflictError     | 409                         | application/problem+json    |
 | sdkerrors.SDKError          | 4XX, 5XX                    | \*/\*                       |
 
 ## ListDevelopersByApplication

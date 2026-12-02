@@ -3,6 +3,40 @@
 
 package components
 
+// UpdatePrincipalBodyKind - Kind of the principal. Immutable after creation: omit it to keep the current kind, or send the current kind;
+// any other value is rejected with a 400. `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+type UpdatePrincipalBodyKind string
+
+const (
+	UpdatePrincipalBodyKindPrincipal UpdatePrincipalBodyKind = "principal"
+	UpdatePrincipalBodyKindUser      UpdatePrincipalBodyKind = "user"
+	UpdatePrincipalBodyKindAgent     UpdatePrincipalBodyKind = "agent"
+)
+
+func (e UpdatePrincipalBodyKind) ToPointer() *UpdatePrincipalBodyKind {
+	return &e
+}
+
+// UpdatePrincipalBodyKindValues returns every known UpdatePrincipalBodyKind value in schema order.
+func UpdatePrincipalBodyKindValues() []UpdatePrincipalBodyKind {
+	return []UpdatePrincipalBodyKind{
+		UpdatePrincipalBodyKindPrincipal,
+		UpdatePrincipalBodyKindUser,
+		UpdatePrincipalBodyKindAgent,
+	}
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *UpdatePrincipalBodyKind) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "principal", "user", "agent":
+			return true
+		}
+	}
+	return false
+}
+
 // UpdatePrincipalBody - Request body for updating a principal. When updating `metadata`, a present map replaces the stored map, and an absent or explicit `null` field keeps the stored map.
 type UpdatePrincipalBody struct {
 	// Human-readable name of the principal.
@@ -11,11 +45,18 @@ type UpdatePrincipalBody struct {
 	// Optional description providing additional context about the principal's purpose or role.
 	//
 	Description *string `json:"description,omitempty"`
-	// Classifies the kind of principal. `agent` is a deployed AI agent,
-	// `user` is a human in the organization, and null means not classified.
+	// Deprecated: use `kind`. Classifies the kind of principal. `agent` is a deployed AI agent,
+	// `user` is a human in the organization, and null means not classified (`kind` `principal`).
 	// Immutable after creation: on update or replace, omit it or send the current value.
+	// In a request, `type` and `kind` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
 	//
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	Type *KongPrincipalType `json:"type,omitempty"`
+	// Kind of the principal. Immutable after creation: omit it to keep the current kind, or send the current kind;
+	// any other value is rejected with a 400. `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+	//
+	Kind *UpdatePrincipalBodyKind `json:"kind,omitempty"`
 	// A map of metadata key-value pairs associated with this entity. This metadata is passed to the data plane to enrich the execution context. During authentication, metadata is inherited and overridden in a hierarchical manner: Directory metadata is inherited by Principals, which is then inherited and overridden by Credentials.
 	Metadata map[string]KongIdentityMetadata `json:"metadata,omitempty"`
 	// Labels store metadata of an entity that can be used for filtering an entity list or for searching across entity types.
@@ -58,6 +99,13 @@ func (u *UpdatePrincipalBody) GetType() *KongPrincipalType {
 		return nil
 	}
 	return u.Type
+}
+
+func (u *UpdatePrincipalBody) GetKind() *UpdatePrincipalBodyKind {
+	if u == nil {
+		return nil
+	}
+	return u.Kind
 }
 
 func (u *UpdatePrincipalBody) GetMetadata() map[string]KongIdentityMetadata {

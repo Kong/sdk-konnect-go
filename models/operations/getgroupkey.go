@@ -45,8 +45,8 @@ type GetGroupKeyResponse struct {
 	StatusCode int
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
-	// A Kong Principal Key
-	KongPrincipalKey *components.KongPrincipalKey
+	// A Kong Group Key
+	KongGroupKey *components.KongGroupKey
 }
 
 func (g *GetGroupKeyResponse) GetContentType() string {
@@ -70,9 +70,9 @@ func (g *GetGroupKeyResponse) GetRawResponse() *http.Response {
 	return g.RawResponse
 }
 
-func (g *GetGroupKeyResponse) GetKongPrincipalKey() *components.KongPrincipalKey {
+func (g *GetGroupKeyResponse) GetKongGroupKey() *components.KongGroupKey {
 	if g == nil {
 		return nil
 	}
-	return g.KongPrincipalKey
+	return g.KongGroupKey
 }

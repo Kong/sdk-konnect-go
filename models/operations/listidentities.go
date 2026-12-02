@@ -8,26 +8,26 @@ import (
 	"net/http"
 )
 
-// ListIdentitiesQueryParamType - Filter using **one** of the following operators: `eq`, `oeq`
-type ListIdentitiesQueryParamType struct {
+// QueryParamType - Filter using **one** of the following operators: `eq`, `oeq`
+type QueryParamType struct {
 	// The field exactly matches the provided value.
 	Eq *string `queryParam:"name=eq"`
 	// The field matches any of the provided values.
 	Oeq *string `queryParam:"name=oeq"`
 }
 
-func (l *ListIdentitiesQueryParamType) GetEq() *string {
-	if l == nil {
+func (q *QueryParamType) GetEq() *string {
+	if q == nil {
 		return nil
 	}
-	return l.Eq
+	return q.Eq
 }
 
-func (l *ListIdentitiesQueryParamType) GetOeq() *string {
-	if l == nil {
+func (q *QueryParamType) GetOeq() *string {
+	if q == nil {
 		return nil
 	}
-	return l.Oeq
+	return q.Oeq
 }
 
 // ListIdentitiesQueryParamFilter - Filter identities by field. Supported filter field:
@@ -36,10 +36,10 @@ func (l *ListIdentitiesQueryParamType) GetOeq() *string {
 // Example: `filter[type]="oidc"`
 type ListIdentitiesQueryParamFilter struct {
 	// Filter using **one** of the following operators: `eq`, `oeq`
-	Type *ListIdentitiesQueryParamType `queryParam:"name=type"`
+	Type *QueryParamType `queryParam:"name=type"`
 }
 
-func (l *ListIdentitiesQueryParamFilter) GetType() *ListIdentitiesQueryParamType {
+func (l *ListIdentitiesQueryParamFilter) GetType() *QueryParamType {
 	if l == nil {
 		return nil
 	}
