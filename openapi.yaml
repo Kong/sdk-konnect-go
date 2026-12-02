@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.21.6
+  version: 3.22.1
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -20545,7 +20545,7 @@ paths:
       summary: List all the Groups of a Directory
       description: |
         Retrieves a paginated list of all groups within the specified directory.
-        Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, or type.
+        Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, kind, or type.
       parameters:
         - $ref: '#/components/parameters/CursorPageQuery'
         - name: sort
@@ -20566,30 +20566,11 @@ paths:
             - `description`: exact match or contains. Example: `filter[description]="platform team"`
             - `id`: exact match. Example: `filter[id]="<uuid>"`
             - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
-            - `type`: exact match on one or more group types. Accepted values: `group`, `team`, `project`. Example: `filter[type]="team"` or `filter[type][oeq]="group,team"`
+            - `kind`: exact match on one or more group kinds. Accepted values: `group`, `team`, `project`. Example: `filter[kind]="team"` or `filter[kind][oeq]="group,team"`
+            - `type`: deprecated, use `kind`. Exact match on one or more group types. Accepted values: `group`, `team`, `project`. Example: `filter[type]="team"` or `filter[type][oeq]="group,team"`. `filter[kind]` and `filter[type]` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
           required: false
           schema:
-            type: object
-            properties:
-              name:
-                $ref: '#/components/schemas/LegacyStringFieldFilter'
-              description:
-                $ref: '#/components/schemas/LegacyStringFieldFilter'
-              id:
-                $ref: '#/components/schemas/StringFieldEqualsFilter'
-              labels:
-                $ref: '#/components/schemas/StringFieldEqualsFilter'
-              type:
-                description: 'Filter using **one** of the following operators: `eq`, `oeq`'
-                type: object
-                additionalProperties: false
-                properties:
-                  eq:
-                    description: The field exactly matches the provided value.
-                    type: string
-                  oeq:
-                    description: The field matches any of the provided values.
-                    type: string
+            $ref: '#/components/schemas/KongGroupFilterParameters'
           explode: true
           style: deepObject
       responses:
@@ -20685,10 +20666,10 @@ paths:
         Creates a new API key for the specified group.
         Keys can be system-generated (v1) or imported with a custom secret, and may have an optional expiration date.
       requestBody:
-        $ref: '#/components/requestBodies/CreateKeyRequest'
+        $ref: '#/components/requestBodies/CreateGroupKeyRequest'
       responses:
         '201':
-          $ref: '#/components/responses/KongPrincipalCreateKeyResponse'
+          $ref: '#/components/responses/KongGroupCreateKeyResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -20721,7 +20702,7 @@ paths:
             $ref: '#/components/schemas/SortQuery'
       responses:
         '200':
-          $ref: '#/components/responses/ListKongPrincipalKeysResponse'
+          $ref: '#/components/responses/ListKongGroupKeysResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -20745,10 +20726,10 @@ paths:
         Partially updates an existing API key's metadata.
         Note: The key secret cannot be modified after creation.
       requestBody:
-        $ref: '#/components/requestBodies/UpdateKeyRequest'
+        $ref: '#/components/requestBodies/UpdateGroupKeyRequest'
       responses:
         '200':
-          $ref: '#/components/responses/KongPrincipalKeyResponse'
+          $ref: '#/components/responses/KongGroupKeyResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -20772,7 +20753,7 @@ paths:
         Note: The key secret is not returned; it is only available when the key is first created.
       responses:
         '200':
-          $ref: '#/components/responses/KongPrincipalKeyResponse'
+          $ref: '#/components/responses/KongGroupKeyResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -29902,6 +29883,60 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      tags:
+        - Applications
+    post:
+      x-speakeasy-entity-operation: PortalApplicationCredential#create
+      operationId: import-application-credential
+      summary: Import an Application Credential
+      description: |-
+        Imports an existing API key credential for an application. This operation is import-only;
+        Konnect does not generate a new key, so the exact key value must be supplied in the request.
+
+        **Important notes:**
+        - The application's auth strategy TTL starts at import. Keys that never expired at the
+          source will hard-stop working if the strategy has a TTL, and expiration reminder emails
+          go only to the application's developers.
+        - Keys with leading or trailing whitespace or control characters are rejected.
+        - Key import is opt-in per auth strategy: the application's key-auth strategy must have
+          `allow_key_import` enabled, otherwise the request is rejected with `403`.
+        - Clients that send the key in the request body (`key_in_body`) must switch to sending it
+          in a header or query parameter; application auth does not read the request body.
+        - Do not run `key-auth` or `key-auth-enc` and ACE on the same route. Key-auth runs first,
+          and ACE re-authenticates unless anonymous authentication is set.
+        - Auth strategy key names (header and query names) must match what clients already send.
+        - Imported keys must be unique across the Konnect organization to ensure a key can only
+          represent a single application.
+        - Developers can rename or delete imported keys.
+        - Returns `403` when the application already has the maximum number of credentials, and
+          `409` when the key is already in use in the organization or the display name clashes.
+      requestBody:
+        $ref: '#/components/requestBodies/ImportApplicationCredentialRequest'
+      responses:
+        '201':
+          description: The imported credential. The response does not include the key value.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiKeyCredentialListItem'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
       tags:
         - Applications
   '/v3/portals/{portalId}/applications/{applicationId}/developers':
@@ -43535,6 +43570,10 @@ components:
           required:
             - value
             - unit
+        allow_key_import:
+          description: Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+          type: boolean
+          default: false
       additionalProperties: false
       title: AppAuthStrategyConfigKeyAuth
     PartialAppAuthStrategyConfigKeyAuth:
@@ -43569,6 +43608,10 @@ components:
           required:
             - value
             - unit
+        allow_key_import:
+          description: Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+          type: boolean
+          default: false
       additionalProperties: false
       title: PartialAppAuthStrategyConfigKeyAuth
     PartialAppAuthStrategyConfigOpenIDConnect:
@@ -44893,6 +44936,12 @@ components:
           $ref: '#/components/schemas/KongPrincipalDescription'
         type:
           $ref: '#/components/schemas/KongPrincipalType'
+        kind:
+          description: |
+            Kind of the principal. When both `kind` and the deprecated `type` are omitted, the principal is a `principal`.
+            Immutable after creation. `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+          allOf:
+            - $ref: '#/components/schemas/KongPrincipalKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -44910,6 +44959,12 @@ components:
           $ref: '#/components/schemas/KongPrincipalDescription'
         type:
           $ref: '#/components/schemas/KongPrincipalType'
+        kind:
+          description: |
+            Kind of the principal. Immutable after creation: omit it to keep the current kind, or send the current kind;
+            any other value is rejected with a 400. `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+          allOf:
+            - $ref: '#/components/schemas/KongPrincipalKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -44928,6 +44983,12 @@ components:
           $ref: '#/components/schemas/KongPrincipalDescription'
         type:
           $ref: '#/components/schemas/KongPrincipalType'
+        kind:
+          description: |
+            Kind of the principal. Immutable after creation: omit it to keep the current kind, or send the current kind;
+            any other value is rejected with a 400. `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+          allOf:
+            - $ref: '#/components/schemas/KongPrincipalKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -44938,11 +44999,12 @@ components:
           $ref: '#/components/schemas/KongPrincipalActive'
     CreateGroupType:
       description: |-
-        Classifies the kind of group to create. There are three group types
-        (`group`, `team`, `project`), but only `group` and `project` are
-        mutable through this API; teams come from the organization import.
+        Deprecated: use `kind`. Classifies the kind of group to create. Only `group` and
+        `project` can be created under its legacy name. Teams come from the organization import.
         When omitted or null, the group is a `group`.
+        In a request, `type` and `kind` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
       type: string
+      deprecated: true
       enum:
         - group
       nullable: true
@@ -44958,9 +45020,16 @@ components:
           $ref: '#/components/schemas/KongGroupDescription'
         type:
           description: |
-            Type of the group. Immutable after creation.
+            Deprecated: use `kind`. Type of the group. Immutable after creation.
           allOf:
             - $ref: '#/components/schemas/CreateGroupType'
+        kind:
+          description: |
+            Kind of the group. When both `kind` and the deprecated `type` are omitted, the group is a `group`.
+            Immutable after creation. `team` is not accepted: teams come from the organization import.
+            `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+          allOf:
+            - $ref: '#/components/schemas/KongGroupKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -44978,11 +45047,17 @@ components:
           $ref: '#/components/schemas/KongGroupDescription'
         type:
           description: |
-            Type of the group. Immutable after creation. Teams come from the
-            organization import; only `group` and `project` are mutable
-            through this API.
+            Deprecated: use `kind`. Type of the group. Immutable after creation. Teams come from the
+            organization import; only `group` and `project` are mutable under its legacy name.
           allOf:
             - $ref: '#/components/schemas/KongGroupType'
+        kind:
+          description: |
+            Kind of the group. Immutable after creation: omit it to keep the current kind, or send the current kind;
+            any other value is rejected with a 400. `team` is not accepted: teams come from the organization import.
+            `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+          allOf:
+            - $ref: '#/components/schemas/KongGroupKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -44993,34 +45068,92 @@ components:
         - name
     KongGroupMembershipType:
       description: |
-        Classifies the kind of member referenced by a group membership entry.
+        Deprecated: use `entity_type`. Classifies the member referenced by a group membership entry.
       type: string
+      deprecated: true
       enum:
         - principal
         - group
       x-speakeasy-unknown-values: allow
     KongGroupMember:
+      discriminator:
+        propertyName: entity_type
+        mapping:
+          principal: '#/components/schemas/KongPrincipalEntityGroupMember'
+          group: '#/components/schemas/KongGroupEntityGroupMember'
+      oneOf:
+        - $ref: '#/components/schemas/KongPrincipalEntityGroupMember'
+        - $ref: '#/components/schemas/KongGroupEntityGroupMember'
+    KongPrincipalEntityGroupMember:
+      description: 'A principal member of a group, as returned in a membership entry.'
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        type:
+          $ref: '#/components/schemas/KongGroupMembershipType'
+        display_name:
+          description: Human-readable name of the member - the principal's `display_name`.
+          type: string
+          nullable: true
+          readOnly: true
+        entity_type:
+          description: Always `principal`; the member is managed under the principals endpoints.
+          type: string
+          enum:
+            - principal
+        kind:
+          $ref: '#/components/schemas/KongPrincipalKind'
+      required:
+        - id
+        - type
+        - entity_type
+        - kind
+    KongGroupEntityGroupMember:
+      description: 'A group member of a group, as returned in a membership entry.'
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        type:
+          $ref: '#/components/schemas/KongGroupMembershipType'
+        display_name:
+          description: Human-readable name of the member - the group's `name`.
+          type: string
+          nullable: true
+          readOnly: true
+        entity_type:
+          description: Always `group`; the member is managed under the groups endpoints.
+          type: string
+          enum:
+            - group
+        kind:
+          $ref: '#/components/schemas/KongGroupKind'
+      required:
+        - id
+        - type
+        - entity_type
+        - kind
+    KongGroupMemberRequest:
       description: |
-        Identifies a single member (principal or group) of a group.
+        Identifies a single member (principal or group) to add to a group. Supply `entity_type`; the deprecated
+        `type` is accepted as an alias. Supplying both is rejected with a 400, and so is supplying neither.
+        If `entity_type` is present, `id` must refer to an entity of that type.
       type: object
       properties:
         id:
           $ref: '#/components/schemas/UUID_RW'
+        entity_type:
+          $ref: '#/components/schemas/KongEntityType'
         type:
           $ref: '#/components/schemas/KongGroupMembershipType'
-        display_name:
-          description: 'Human-readable name of the member. For a principal, its `display_name`; for a group, its `name`.'
-          type: string
-          nullable: true
-          readOnly: true
       required:
         - id
-        - type
     CreateGroupMembershipEntryBody:
       type: object
       properties:
         member:
-          $ref: '#/components/schemas/KongGroupMember'
+          $ref: '#/components/schemas/KongGroupMemberRequest'
       required:
         - member
     BatchCreateGroupMembershipEntriesBody:
@@ -45084,6 +45217,64 @@ components:
         - type
     UpdatePrincipalKeyBody:
       description: 'Request body for updating an API key. When updating `metadata`, a present map replaces the stored map, and an absent or explicit `null` field keeps the stored map.'
+      type: object
+      properties:
+        name:
+          $ref: '#/components/schemas/KongPrincipalKeyName'
+        expires_at:
+          $ref: '#/components/schemas/ExpiresAtWritable'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
+    CreateGroupKeyBody:
+      discriminator:
+        propertyName: type
+        mapping:
+          imported: '#/components/schemas/CreateGroupKeyBodyImported'
+          v1: '#/components/schemas/CreateGroupKeyBodyv1'
+      oneOf:
+        - $ref: '#/components/schemas/CreateGroupKeyBodyImported'
+        - $ref: '#/components/schemas/CreateGroupKeyBodyv1'
+      x-terraform-collapse-oneof: true
+      x-terraform-no-default-null: true
+    CreateGroupKeyBodyImported:
+      type: object
+      properties:
+        type:
+          type: string
+          const: imported
+        name:
+          $ref: '#/components/schemas/KongPrincipalKeyName'
+        secret:
+          type: string
+          maxLength: 255
+          minLength: 1
+          writeOnly: true
+          x-sensitive: true
+        expires_at:
+          $ref: '#/components/schemas/ExpiresAtWritable'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - type
+        - secret
+    CreateGroupKeyBodyv1:
+      type: object
+      properties:
+        type:
+          type: string
+          const: v1
+        name:
+          $ref: '#/components/schemas/KongPrincipalKeyName'
+        expires_at:
+          $ref: '#/components/schemas/ExpiresAtWritable'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - type
+    UpdateGroupKeyBody:
+      description: 'Request body for updating a group API key. When updating `metadata`, a present map replaces the stored map, and an absent or explicit `null` field keeps the stored map.'
       type: object
       properties:
         name:
@@ -45414,12 +45605,113 @@ components:
         - updated_at
         - expires_at
         - managed_by
+    KongGroupKey:
+      description: |
+        An API key associated with a group. `metadata` is always returned in key responses; it is never required on requests.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        name:
+          $ref: '#/components/schemas/KongPrincipalKeyName'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        expires_at:
+          $ref: '#/components/schemas/ExpiresAtNullable'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      required:
+        - id
+        - name
+        - created_at
+        - updated_at
+        - expires_at
+        - managed_by
+    KongGroupKeyWithSecret:
+      description: |
+        An API key associated with a group, returned at creation with its secret. `metadata` is always returned in key responses; it is never required on requests.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        name:
+          $ref: '#/components/schemas/KongPrincipalKeyName'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        expires_at:
+          $ref: '#/components/schemas/ExpiresAtNullable'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+        secret:
+          description: |
+            The API key secret value. This is only returned when the key is first created
+            and cannot be retrieved again later.
+          type: string
+          x-sensitive: true
+      required:
+        - id
+        - name
+        - secret
+        - created_at
+        - updated_at
+        - expires_at
+        - managed_by
     KongPrincipalKeyName:
       description: |
         Human-readable name of the API key. `null` if the key has no name.
       type: string
       maxLength: 255
       nullable: true
+    KongGroupFilterParameters:
+      description: Filters for the groups listing.
+      type: object
+      properties:
+        name:
+          $ref: '#/components/schemas/LegacyStringFieldFilter'
+        description:
+          $ref: '#/components/schemas/LegacyStringFieldFilter'
+        id:
+          $ref: '#/components/schemas/StringFieldEqualsFilter'
+        labels:
+          $ref: '#/components/schemas/StringFieldEqualsFilter'
+        kind:
+          description: 'Filter using **one** of the following operators: `eq`, `oeq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            oeq:
+              description: The field matches any of the provided values.
+              type: string
+        type:
+          description: 'Filter using **one** of the following operators: `eq`, `oeq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            oeq:
+              description: The field matches any of the provided values.
+              type: string
+    ListKongGroupKeys:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/KongGroupKey'
+      required:
+        - meta
+        - data
     DirectoryTTLSecs:
       description: |
         The time in seconds that a principal will be cached in memory on a running Gateway if it is
@@ -45639,16 +45931,40 @@ components:
         Optional description providing additional context about the principal's purpose or role.
       type: string
       maxLength: 255
+    KongPrincipalKind:
+      description: |
+        Classifies the kind of principal. `principal` is an unclassified principal, `user` is a human
+        in the organization, and `agent` is a deployed AI agent.
+        A stored type this API does not recognize is reported as `principal`.
+      type: string
+      enum:
+        - principal
+        - user
+        - agent
+      x-speakeasy-unknown-values: allow
     KongPrincipalType:
       description: |
-        Classifies the kind of principal. `agent` is a deployed AI agent,
-        `user` is a human in the organization, and null means not classified.
+        Deprecated: use `kind`. Classifies the kind of principal. `agent` is a deployed AI agent,
+        `user` is a human in the organization, and null means not classified (`kind` `principal`).
         Immutable after creation: on update or replace, omit it or send the current value.
+        In a request, `type` and `kind` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
       type: string
+      deprecated: true
       enum:
         - agent
         - user
       nullable: true
+      x-speakeasy-unknown-values: allow
+    KongEntityType:
+      description: |
+        Which collection of endpoints manages the entity: a `principal` is managed under
+        `/directories/{directoryId}/principals/{principalId}`, a `group` under
+        `/directories/{directoryId}/groups/{groupId}`. This is distinct from `kind`, which classifies the entity.
+        A stored type this API does not recognize is reported as `principal`.
+      type: string
+      enum:
+        - principal
+        - group
       x-speakeasy-unknown-values: allow
     KongPrincipal:
       description: |
@@ -45664,6 +45980,8 @@ components:
           $ref: '#/components/schemas/KongPrincipalDescription'
         type:
           $ref: '#/components/schemas/KongPrincipalType'
+        kind:
+          $ref: '#/components/schemas/KongPrincipalKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -45690,6 +46008,7 @@ components:
         - managed_by
         - provisioned_by
         - active
+        - kind
     KongPrincipalActive:
       description: |
         Whether the principal is active. Inactive principals are treated as nonexistent when authenticating.
@@ -45723,6 +46042,8 @@ components:
           example: Engineering
         type:
           $ref: '#/components/schemas/KongGroupType'
+        kind:
+          $ref: '#/components/schemas/KongGroupKind'
         direct:
           description: |
             `true` when the principal was added to the group directly, `false` when the membership is inherited through a nested team.
@@ -45744,6 +46065,7 @@ components:
         - id
         - name
         - type
+        - kind
         - direct
         - provisioned_by
         - team_manager
@@ -45793,10 +46115,10 @@ components:
     KongGroup:
       description: |
         A group organizes principals, or other groups, within a directory for authorization purposes.
-        Plain groups (`group`) accept members of any principal type.
+        Plain groups (`group`) accept members of any principal kind.
         Teams (`team`) are nodes of the organization chart whose members are
-        principals of type `user` and other `team` groups; they may carry an
-        `team_manager` custom identity referencing a principal of type `user`.
+        principals of kind `user` and other `team` groups; they may carry a
+        `team_manager` custom identity referencing a principal of kind `user`.
         Projects (`project`) group `user` and `agent` principals; projects
         cannot contain groups or be members of groups.
       type: object
@@ -45809,6 +46131,8 @@ components:
           $ref: '#/components/schemas/KongGroupDescription'
         type:
           $ref: '#/components/schemas/KongGroupType'
+        kind:
+          $ref: '#/components/schemas/KongGroupKind'
         metadata:
           $ref: '#/components/schemas/KongIdentityMetadata'
         labels:
@@ -45826,6 +46150,7 @@ components:
       required:
         - id
         - name
+        - kind
         - description
         - metadata
         - labels
@@ -46877,22 +47202,33 @@ components:
       x-speakeasy-unknown-values: allow
     KongGroupType:
       description: |-
-        Classifies the kind of group. There are three group types: `group`,
+        Deprecated: use `kind`. The group's kind under its legacy name: `group`, `team` or `project`.
+        When omitted or null, the group is a `group`. In a request, `type` and `kind` may both be
+        supplied only if they are identical; otherwise the request is rejected with a 400.
+      type: string
+      deprecated: true
+      enum:
+        - group
+        - team
+      nullable: true
+      x-speakeasy-unknown-values: allow
+    KongGroupKind:
+      description: |-
+        Classifies the kind of group. There are three group kinds: `group`,
         `team`, and `project`. `group` is the default policy-attachment point
         for access across principals. `team` is a node of the organization
-        chart: its members are principals of type `user` and other `team`
-        groups, and it may carry an `owner` custom identity referencing a
-        principal of type `user`. `project` groups `user` and `agent`
-        principals; projects cannot contain groups or be members of groups.
-        When omitted or null, the group is a `group`.
+        chart: its members are principals of kind `user` and other `team`
+        groups, and it may carry a `team_manager` custom identity referencing
+        a principal of kind `user`. `project` groups `user` and `agent`
+        principals. Groups do not admit groups or projects as members, and
+        projects cannot be members of groups.
 
-        Teams come from the organization import; of the three group types,
+        Teams come from the organization import; of the three group kinds,
         only `group` and `project` are mutable through this API.
       type: string
       enum:
         - group
         - team
-      nullable: true
       x-speakeasy-unknown-values: allow
     ExpiresAtNullable:
       description: An ISO-8601 timestamp representation of entity expiration date.
@@ -49593,6 +49929,29 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
       additionalProperties: false
       title: PortalFormsFilterParameters
+    ImportApplicationCredentialRequest:
+      description: Request body for importing an existing API key credential into an application.
+      type: object
+      properties:
+        key:
+          description: 'The existing API key to import. Konnect does not generate a new key; a hash of the provided value is stored and used for authentication. Keys may not start or end with spaces and may not contain control characters, but interior spaces are allowed.'
+          type: string
+          maxLength: 1024
+          minLength: 32
+          pattern: '^[^\s\x00-\x1F\x7F-\x9F](?:[^\x00-\x1F\x7F-\x9F]*[^\s\x00-\x1F\x7F-\x9F])?$'
+          writeOnly: true
+          x-validation-message: must not have leading or trailing whitespace or control characters
+        display_name:
+          description: An optional display name for the credential. Developers can rename or delete imported keys later.
+          type: string
+          maxLength: 255
+      example:
+        key: example-key-4f8a2c9e1b7d3056af92ce48bd710e5c
+        display_name: My API Key
+      additionalProperties: false
+      required:
+        - key
+      title: ImportApplicationCredentialRequest
     CreateApplicationRequest:
       type: object
       properties:
@@ -126299,6 +126658,20 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/UpdatePrincipalKeyBody'
+    CreateGroupKeyRequest:
+      description: Key to be created
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateGroupKeyBody'
+    UpdateGroupKeyRequest:
+      description: Key to be updated
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateGroupKeyBody'
     CreateBasicAuthRequest:
       description: Basic auth credential to be created
       required: true
@@ -126940,6 +127313,13 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/CreatePortalIdpTeamGroupMappingRequest'
+    ImportApplicationCredentialRequest:
+      description: Import an existing API key credential for an application.
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImportApplicationCredentialRequest'
     CreatePortalCustomDomain:
       description: Create a portal custom domain.
       required: true
@@ -132903,6 +133283,24 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ListKongPrincipalKeys'
+    KongGroupCreateKeyResponse:
+      description: A Kong Group Key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KongGroupKeyWithSecret'
+    KongGroupKeyResponse:
+      description: A Kong Group Key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KongGroupKey'
+    ListKongGroupKeysResponse:
+      description: List Kong Group Keys
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ListKongGroupKeys'
     KongBasicAuthResponse:
       description: A basic auth credential
       content:
@@ -136944,16 +137342,16 @@ x-input-schemas:
     version: 0.11.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.9
+    version: 2.4.10
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
   - title: Konnect Analytics Dashboards
     version: 2.4.0
     path: src/konnect/definitions/analytics-dashboards/v2/openapi.yaml
   - title: Konnect API Catalog
-    version: 3.7.3
+    version: 3.7.4
     path: src/konnect/definitions/api-builder/v3/openapi.yaml
   - title: Konnect Application Auth Strategies
-    version: 2.1.4
+    version: 2.2.0
     path: src/konnect/definitions/application-auth-strategies/v2/openapi.yaml
   - title: Konnect Cloud Gateways
     version: 2.6.0
@@ -136971,7 +137369,7 @@ x-input-schemas:
     version: 3.12.0
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
-    version: 1.37.0
+    version: 1.38.0
     path: src/konnect/definitions/kong-identity/v2/openapi.yaml
   - title: Konnect Context Mesh
     version: 1.49.0
@@ -136983,10 +137381,10 @@ x-input-schemas:
     version: 1.6.0
     path: src/konnect/definitions/metering-and-billing/v3/openapi.yaml
   - title: Konnect Notification Hub
-    version: 1.2.0
+    version: 1.2.1
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.21.6
+    version: 3.22.1
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
