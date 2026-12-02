@@ -201,6 +201,125 @@ func (u Deliveries) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type Deliveries: all fields are null")
 }
 
+type RecipientDeliveriesType string
+
+const (
+	RecipientDeliveriesTypePending   RecipientDeliveriesType = "pending"
+	RecipientDeliveriesTypeDelivered RecipientDeliveriesType = "delivered"
+	RecipientDeliveriesTypeFailed    RecipientDeliveriesType = "failed"
+)
+
+type RecipientDeliveries struct {
+	AICostNotificationRecipientDeliveryPending   *AICostNotificationRecipientDeliveryPending   `queryParam:"inline" union:"member"`
+	AICostNotificationRecipientDeliveryDelivered *AICostNotificationRecipientDeliveryDelivered `queryParam:"inline" union:"member"`
+	AICostNotificationRecipientDeliveryFailed    *AICostNotificationRecipientDeliveryFailed    `queryParam:"inline" union:"member"`
+
+	Type RecipientDeliveriesType
+}
+
+func CreateRecipientDeliveriesPending(pending AICostNotificationRecipientDeliveryPending) RecipientDeliveries {
+	typ := RecipientDeliveriesTypePending
+
+	typStr := AICostNotificationRecipientDeliveryPendingStatus(typ)
+	pending.Status = typStr
+
+	return RecipientDeliveries{
+		AICostNotificationRecipientDeliveryPending: &pending,
+		Type: typ,
+	}
+}
+
+func CreateRecipientDeliveriesDelivered(delivered AICostNotificationRecipientDeliveryDelivered) RecipientDeliveries {
+	typ := RecipientDeliveriesTypeDelivered
+
+	typStr := AICostNotificationRecipientDeliveryDeliveredStatus(typ)
+	delivered.Status = typStr
+
+	return RecipientDeliveries{
+		AICostNotificationRecipientDeliveryDelivered: &delivered,
+		Type: typ,
+	}
+}
+
+func CreateRecipientDeliveriesFailed(failed AICostNotificationRecipientDeliveryFailed) RecipientDeliveries {
+	typ := RecipientDeliveriesTypeFailed
+
+	typStr := AICostNotificationRecipientDeliveryFailedStatus(typ)
+	failed.Status = typStr
+
+	return RecipientDeliveries{
+		AICostNotificationRecipientDeliveryFailed: &failed,
+		Type: typ,
+	}
+}
+
+func (u *RecipientDeliveries) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = RecipientDeliveries{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	type discriminator struct {
+		Status string `json:"status"`
+	}
+
+	dis := new(discriminator)
+	if err := json.Unmarshal(data, &dis); err != nil {
+		return fmt.Errorf("could not unmarshal discriminator: %w", err)
+	}
+
+	switch dis.Status {
+	case "pending":
+		aiCostNotificationRecipientDeliveryPending := new(AICostNotificationRecipientDeliveryPending)
+		if err := utils.UnmarshalJSON(data, &aiCostNotificationRecipientDeliveryPending, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Status == pending) type AICostNotificationRecipientDeliveryPending within RecipientDeliveries: %w", string(data), err)
+		}
+
+		u.AICostNotificationRecipientDeliveryPending = aiCostNotificationRecipientDeliveryPending
+		u.Type = RecipientDeliveriesTypePending
+		return nil
+	case "delivered":
+		aiCostNotificationRecipientDeliveryDelivered := new(AICostNotificationRecipientDeliveryDelivered)
+		if err := utils.UnmarshalJSON(data, &aiCostNotificationRecipientDeliveryDelivered, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Status == delivered) type AICostNotificationRecipientDeliveryDelivered within RecipientDeliveries: %w", string(data), err)
+		}
+
+		u.AICostNotificationRecipientDeliveryDelivered = aiCostNotificationRecipientDeliveryDelivered
+		u.Type = RecipientDeliveriesTypeDelivered
+		return nil
+	case "failed":
+		aiCostNotificationRecipientDeliveryFailed := new(AICostNotificationRecipientDeliveryFailed)
+		if err := utils.UnmarshalJSON(data, &aiCostNotificationRecipientDeliveryFailed, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Status == failed) type AICostNotificationRecipientDeliveryFailed within RecipientDeliveries: %w", string(data), err)
+		}
+
+		u.AICostNotificationRecipientDeliveryFailed = aiCostNotificationRecipientDeliveryFailed
+		u.Type = RecipientDeliveriesTypeFailed
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for RecipientDeliveries", string(data))
+}
+
+func (u RecipientDeliveries) MarshalJSON() ([]byte, error) {
+	if u.AICostNotificationRecipientDeliveryPending != nil {
+		return utils.MarshalJSON(u.AICostNotificationRecipientDeliveryPending, "", true)
+	}
+
+	if u.AICostNotificationRecipientDeliveryDelivered != nil {
+		return utils.MarshalJSON(u.AICostNotificationRecipientDeliveryDelivered, "", true)
+	}
+
+	if u.AICostNotificationRecipientDeliveryFailed != nil {
+		return utils.MarshalJSON(u.AICostNotificationRecipientDeliveryFailed, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type RecipientDeliveries: all fields are null")
+}
+
 // AICostNotificationThresholdEventKind - Always `threshold` for a threshold event.
 type AICostNotificationThresholdEventKind string
 
@@ -252,10 +371,14 @@ type AICostNotificationThresholdEvent struct {
 	Consumed AICostMoney `json:"consumed"`
 	// When the crossing was recorded, as an RFC 3339 timestamp in UTC.
 	FiredAt time.Time `json:"fired_at"`
-	// The deliveries of this firing: one message to each channel the rule listed when the firing was recorded, with its status. Channels deleted since then are left out.
+	// The deliveries of this firing: one message, with its status, to each channel of the actions that alert for it. The actions are the rule's as they were when the firing was recorded. Channels deleted since then are left out.
 	//
-	// Only the highest threshold crossed so far sends alerts. The list is empty when a higher threshold fired before or together with this one for the same budget window, derived budget, and limit, or when the rule had no channels.
+	// An action alerts for this firing when it holds the firing's threshold, unless one of its higher thresholds fired before or together with this one for the same budget window, derived budget, and limit. Each action therefore sends only its highest threshold crossed so far, and so does a rule with one action. A channel that several of those actions list gets one message. The list is empty when no action alerts for the firing, or when those actions list no channel.
 	Deliveries []Deliveries `json:"deliveries"`
+	// The deliveries of this firing to the rule's recipients: one for each recipient that an action alerting for it had on when the firing was recorded, `subject` first.
+	//
+	// The actions are selected as for `deliveries`. When several of them have the team manager on, the delivery takes the largest `levels`. The list is empty when no action alerts for the firing, and when none of those actions has a recipient on.
+	RecipientDeliveries []RecipientDeliveries `json:"recipient_deliveries"`
 	// Always `threshold` for a threshold event.
 	Kind AICostNotificationThresholdEventKind `json:"kind"`
 }
@@ -265,7 +388,7 @@ func (a AICostNotificationThresholdEvent) MarshalJSON() ([]byte, error) {
 }
 
 func (a *AICostNotificationThresholdEvent) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &a, "", false, []string{"id", "budget", "threshold", "window", "limit", "consumed", "fired_at", "deliveries", "kind"}); err != nil {
+	if err := utils.UnmarshalJSON(data, &a, "", false, []string{"id", "budget", "threshold", "window", "limit", "consumed", "fired_at", "deliveries", "recipient_deliveries", "kind"}); err != nil {
 		return err
 	}
 	return nil
@@ -332,6 +455,13 @@ func (a *AICostNotificationThresholdEvent) GetDeliveries() []Deliveries {
 		return []Deliveries{}
 	}
 	return a.Deliveries
+}
+
+func (a *AICostNotificationThresholdEvent) GetRecipientDeliveries() []RecipientDeliveries {
+	if a == nil {
+		return []RecipientDeliveries{}
+	}
+	return a.RecipientDeliveries
 }
 
 func (a *AICostNotificationThresholdEvent) GetKind() AICostNotificationThresholdEventKind {

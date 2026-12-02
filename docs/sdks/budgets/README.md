@@ -301,6 +301,7 @@ Replaces a budget's `name`, `labels`, `priority`, and `scope`, with `limit`, `wi
 - `effect` can't change. If the request changes it, it fails with `400` naming `effect`.
 - A changed `limit`, `scope`, or `window` applies to the whole current budget window.
 - Removing `scope.each` while the notification rule's message uses `{{entity.field}}` or `{{entity.value}}` fails with `400` naming `scope.each`. Change the message first.
+- A `scope` that leaves the notification rule with a recipient it can't have fails with `400` naming `scope`: any recipient on a budget that is no longer for a person or a team, or `recipients.subject` on a budget that became a team's. Turn the recipient off in the rule first. Moving a budget from one person to another, or from one team to another, succeeds.
 - Every replacement evaluates the budget's notification rule against the stored budget. A threshold that spend in the current budget window has reached fires at once, unless it already fired for that window and limit. A changed limit, or a changed window that moves the current window's start, therefore lets the thresholds fire again. A changed scope doesn't, but a changed `each` can fire for derived values new to the window. The evaluation runs after the budget is stored, so if it fails, retrying the same request completes it.
 - A caller whose access covers only particular principals or groups replaces a budget that lies within its groups alone, or one within its principals and groups that it created. Replacing any other budget it can see fails with `403`. The replacement's `scope` must keep the budget replaceable by the caller, or the request fails with `400` naming `scope`.
 - The server assigns identifiers, so if the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404` and doesn't create one.
@@ -508,7 +509,7 @@ func main() {
 
 ## GetCostNotificationRule
 
-Returns a limit budget's notification rule: the thresholds at which it fires, the channels that receive the alerts, and the wording of its messages. A budget has at most one rule.
+Returns a limit budget's notification rule: its actions, each with the thresholds at which it alerts and the channels and recipients that receive the alerts, and the wording of its messages. A budget has at most one rule.
 
 If the budget has no rule, the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404`. An exemption has no rule, so if the budget is an exemption, the request fails with `400`.
 
@@ -568,12 +569,16 @@ func main() {
 
 ## UpsertCostNotificationRule
 
-Creates a limit budget's notification rule, or replaces its `thresholds`, `channels`, and `message`, and returns the rule. The response status is `201` when the request creates the rule and `200` when it replaces one.
+Creates a limit budget's notification rule, or replaces its actions and `message`, and returns the rule. The response status is `201` when the request creates the rule and `200` when it replaces one.
 
+- A rule has one or more actions, each with its own thresholds, channels, and recipients. Send them in `actions`, or send one action as `thresholds` with the optional `channels` and `recipients`. A request with `actions` and any of those three fails with `400`, and `invalid_parameters` names `actions`.
+- An action sends only the highest of its thresholds crossed so far. When spend crosses thresholds of several actions at once, each of those actions sends its own alert.
 - The service evaluates the rule at once, so a threshold that spend in the current budget window has already reached fires right away. A threshold already recorded for this budget window, derived budget, and limit doesn't fire again. The evaluation runs after the rule is stored, so if it fails, retrying the same request completes it.
-- Omitting `message` or sending `null` restores the built-in wording. An omitted `managed_by` resets to `{}`.
-- Removing a threshold or channel keeps the firings and deliveries already recorded, and pending deliveries are still sent.
-- If a listed channel doesn't exist in the organization, the request fails with `400`, and `invalid_parameters` names `channels[i].id` with the rule `missing_reference`.
+- Omitting `message` or sending `null` restores the built-in wording. An omitted `managed_by` resets to `{}`, and an omitted `recipients` turns both recipients off.
+- Removing a threshold, channel, recipient, or action keeps the firings and deliveries already recorded, and pending deliveries are still sent.
+- If `recipients` turns on a recipient that the budget's scope can't have, the request fails with `400`. `invalid_parameters` names `recipients.subject` or `recipients.team_manager` with the rule `dependent_fields` and `dependents: ["scope"]`. `subject` needs a budget for a person, and `team_manager` needs a budget for a person or a team. A member of an action is named by the action's position, such as `actions[1].recipients.subject`.
+- Until alert recipients are enabled for the organization, a request that turns on a recipient the stored rule has on in no action fails with `400` naming that field. A request that keeps a stored recipient, moves it to another action, changes its `levels`, or turns it off succeeds. Until then a request with several actions also fails with `400` naming `actions`, unless the stored rule has several.
+- If a listed channel doesn't exist in the organization, the request fails with `400`, and `invalid_parameters` names `channels[i].id`, or `actions[i].channels[j].id` for a channel of an action, with the rule `missing_reference`.
 - If `message` has an unknown placeholder or a `{{` without a closing `}}`, the request fails with `400`. It fails the same way when `message` uses `{{entity.field}}` or `{{entity.value}}` on a budget without `each`.
 - If the budget is an exemption, the request fails with `400`. If the organization has no budget with this identifier that the caller can see, or the identifier isn't a valid UUID, the request fails with `404`.
 
@@ -601,11 +606,6 @@ func main() {
     )
 
     res, err := s.Budgets.UpsertCostNotificationRule(ctx, "b6423463-cf85-4ad1-a987-ef1ddbb33771", operations.UpsertCostNotificationRuleRequestBody{
-        Thresholds: []components.AICostNotificationThreshold{
-            components.AICostNotificationThreshold{
-                Percent: 690517,
-            },
-        },
         ManagedBy: map[string]string{
             "owner": "terraform",
         },

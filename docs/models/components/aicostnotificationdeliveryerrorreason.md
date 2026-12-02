@@ -9,11 +9,14 @@ Why a message couldn't be delivered to a channel. The value is one of a fixed se
 - `email_invalid_target`: the stored recipient list is no longer valid.
 - `email_render_failed`: the service couldn't render the email.
 - `mailbox_publish_failed`: handing the email to Konnect's email service, the mailbox, failed for a reason other than running out of time.
-- `transport_error`: the attempt ended without an answer. The request to Slack failed at the network level, a Slack or email attempt ran out of time, or sending failed unexpectedly.
+- `hub_publish_failed`: publishing the event to Konnect Notification Hub failed for a reason other than running out of time.
+- `hub_payload_invalid`: the event failed the service's own payload check, so it wasn't published.
+- `hub_disabled`: Konnect webhooks are turned off for the organization, so the event wasn't published. The delivery retries.
+- `transport_error`: the attempt ended without an answer. The request to Slack failed at the network level, a Slack, email, or Notification Hub attempt ran out of time, or sending failed unexpectedly.
 - `attempts_exhausted`: every attempt ended in a temporary error, so the service stopped retrying.
 - `window_ended`: the delivery was still waiting to be sent when its budget window ended. Only deliveries from before a one-time data migration carry this reason.
 
-A delivery fails at once on a permanent error. A temporary error (`transport_error`, `mailbox_publish_failed`, `slack_http_429`, or `slack_http_<status>` with a `5xx` status) makes the service retry, so a delivery never ends with one of those reasons. It ends with `attempts_exhausted` instead. A channel test isn't retried, so its `error` is the reason its single attempt failed, temporary or not.
+A delivery fails at once on a permanent error. A temporary error (`transport_error`, `mailbox_publish_failed`, `hub_publish_failed`, `hub_disabled`, `slack_http_429`, or `slack_http_<status>` with a `5xx` status) makes the service retry, so a delivery never ends with one of those reasons. It ends with `attempts_exhausted` instead. A channel test isn't retried, so its `error` is the reason its single attempt failed, temporary or not.
 
 
 ## Supported Types

@@ -3,32 +3,32 @@
 
 package components
 
-// State - Config sync state.
-type State string
+// AIGatewayDataPlaneNodeConfigSyncState - Config sync state.
+type AIGatewayDataPlaneNodeConfigSyncState string
 
 const (
-	StateStateUnspecified State = "STATE_UNSPECIFIED"
-	StateStateInSync      State = "STATE_IN_SYNC"
-	StateStatePending     State = "STATE_PENDING"
-	StateStateResiliency  State = "STATE_RESILIENCY"
+	AIGatewayDataPlaneNodeConfigSyncStateStateUnspecified AIGatewayDataPlaneNodeConfigSyncState = "STATE_UNSPECIFIED"
+	AIGatewayDataPlaneNodeConfigSyncStateStateInSync      AIGatewayDataPlaneNodeConfigSyncState = "STATE_IN_SYNC"
+	AIGatewayDataPlaneNodeConfigSyncStateStatePending     AIGatewayDataPlaneNodeConfigSyncState = "STATE_PENDING"
+	AIGatewayDataPlaneNodeConfigSyncStateStateResiliency  AIGatewayDataPlaneNodeConfigSyncState = "STATE_RESILIENCY"
 )
 
-func (e State) ToPointer() *State {
+func (e AIGatewayDataPlaneNodeConfigSyncState) ToPointer() *AIGatewayDataPlaneNodeConfigSyncState {
 	return &e
 }
 
-// StateValues returns every known State value in schema order.
-func StateValues() []State {
-	return []State{
-		StateStateUnspecified,
-		StateStateInSync,
-		StateStatePending,
-		StateStateResiliency,
+// AIGatewayDataPlaneNodeConfigSyncStateValues returns every known AIGatewayDataPlaneNodeConfigSyncState value in schema order.
+func AIGatewayDataPlaneNodeConfigSyncStateValues() []AIGatewayDataPlaneNodeConfigSyncState {
+	return []AIGatewayDataPlaneNodeConfigSyncState{
+		AIGatewayDataPlaneNodeConfigSyncStateStateUnspecified,
+		AIGatewayDataPlaneNodeConfigSyncStateStateInSync,
+		AIGatewayDataPlaneNodeConfigSyncStateStatePending,
+		AIGatewayDataPlaneNodeConfigSyncStateStateResiliency,
 	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *State) IsExact() bool {
+func (e *AIGatewayDataPlaneNodeConfigSyncState) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "STATE_UNSPECIFIED", "STATE_IN_SYNC", "STATE_PENDING", "STATE_RESILIENCY":
@@ -40,14 +40,14 @@ func (e *State) IsExact() bool {
 
 type AIGatewayDataPlaneNodeConfigSync struct {
 	// Config sync state.
-	State *State `json:"state,omitempty"`
+	State *AIGatewayDataPlaneNodeConfigSyncState `json:"state,omitempty"`
 	// The version ID of the configuration currently applied by the node.
 	VersionID *string `json:"version_id,omitempty"`
 	// Present when the control plane is serving the node's last-known-good configuration because the current configuration could not be applied.
 	Resiliency *AIGatewayDataPlaneNodeResiliency `json:"resiliency,omitempty"`
 }
 
-func (a *AIGatewayDataPlaneNodeConfigSync) GetState() *State {
+func (a *AIGatewayDataPlaneNodeConfigSync) GetState() *AIGatewayDataPlaneNodeConfigSyncState {
 	if a == nil {
 		return nil
 	}

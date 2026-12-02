@@ -1,13 +1,30 @@
 # Error
 
-Details about an error that occurred during evaluation preventing computation of a pass/fail result.
-Will be `null` when no error occurred.
+Why the delivery failed.
+
+## Example Usage
+
+```go
+import (
+	"github.com/Kong/sdk-konnect-go/models/components"
+)
+
+value := components.ErrorNotAUser
+
+// Open enum: custom values can be created with a direct type cast
+custom := components.Error("custom_value")
+```
 
 
+## Values
 
-## Fields
-
-| Field                                                                                                                                       | Type                                                                                                                                        | Required                                                                                                                                    | Description                                                                                                                                 | Example                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Type`                                                                                                                                      | `string`                                                                                                                                    | :heavy_check_mark:                                                                                                                          | The type of error that occurred.                                                                                                            | integration_unauthorized                                                                                                                    |
-| `Details`                                                                                                                                   | `string`                                                                                                                                    | :heavy_check_mark:                                                                                                                          | Human-readable error message about the error.                                                                                               | The GitHub integration is unauthorized. Please ensure that the<br/>integration is re-authorized for the criteria to be successfully evaluated.<br/> |
+| Name                         | Value                        |
+| ---------------------------- | ---------------------------- |
+| `ErrorNotAUser`              | not_a_user                   |
+| `ErrorNoEmailAddress`        | no_email_address             |
+| `ErrorNoTeamManager`         | no_team_manager              |
+| `ErrorRecipientLookupFailed` | recipient_lookup_failed      |
+| `ErrorMailboxPublishFailed`  | mailbox_publish_failed       |
+| `ErrorEmailRenderFailed`     | email_render_failed          |
+| `ErrorTransportError`        | transport_error              |
+| `ErrorAttemptsExhausted`     | attempts_exhausted           |

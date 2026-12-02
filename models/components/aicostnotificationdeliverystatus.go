@@ -6,7 +6,7 @@ package components
 // AICostNotificationDeliveryStatus - The progress of one message to one channel:
 //
 // - `pending`: the message is queued, being sent, or waiting for a retry.
-// - `delivered`: Slack's webhook answered with a `2xx` status, or the email was queued for every recipient at Konnect's email service. A later rejection, suppression, or bounce by the email service doesn't change this status.
+// - `delivered`: Slack's webhook answered with a `2xx` status, the email was queued for every recipient at Konnect's email service, or Konnect Notification Hub accepted the event for delivery. A later rejection, suppression, or bounce by the email service doesn't change this status, and neither does Konnect Notification Hub dropping the event later.
 // - `failed`: the message couldn't be delivered, and `error` says why.
 type AICostNotificationDeliveryStatus string
 

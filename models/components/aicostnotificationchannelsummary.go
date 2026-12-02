@@ -7,12 +7,13 @@ import (
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
 
-// Type - Whether the channel sends email or posts to Slack.
+// Type - Whether the channel sends email, posts to Slack, or publishes to Konnect Notification Hub.
 type Type string
 
 const (
-	TypeEmail Type = "email"
-	TypeSlack Type = "slack"
+	TypeEmail          Type = "email"
+	TypeSlack          Type = "slack"
+	TypeKonnectWebhook Type = "konnect_webhook"
 )
 
 func (e Type) ToPointer() *Type {
@@ -24,6 +25,7 @@ func TypeValues() []Type {
 	return []Type{
 		TypeEmail,
 		TypeSlack,
+		TypeKonnectWebhook,
 	}
 }
 
@@ -31,7 +33,7 @@ func TypeValues() []Type {
 func (e *Type) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "email", "slack":
+		case "email", "slack", "konnect_webhook":
 			return true
 		}
 	}
@@ -44,7 +46,7 @@ type AICostNotificationChannelSummary struct {
 	ID string `json:"id"`
 	// The channel's human-readable name.
 	Name string `json:"name"`
-	// Whether the channel sends email or posts to Slack.
+	// Whether the channel sends email, posts to Slack, or publishes to Konnect Notification Hub.
 	Type Type `json:"type"`
 }
 

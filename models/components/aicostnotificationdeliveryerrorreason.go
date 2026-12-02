@@ -25,6 +25,9 @@ const (
 	AICostNotificationDeliveryErrorReason1EmailInvalidTarget     AICostNotificationDeliveryErrorReason1 = "email_invalid_target"
 	AICostNotificationDeliveryErrorReason1MailboxPublishFailed   AICostNotificationDeliveryErrorReason1 = "mailbox_publish_failed"
 	AICostNotificationDeliveryErrorReason1EmailRenderFailed      AICostNotificationDeliveryErrorReason1 = "email_render_failed"
+	AICostNotificationDeliveryErrorReason1HubPublishFailed       AICostNotificationDeliveryErrorReason1 = "hub_publish_failed"
+	AICostNotificationDeliveryErrorReason1HubPayloadInvalid      AICostNotificationDeliveryErrorReason1 = "hub_payload_invalid"
+	AICostNotificationDeliveryErrorReason1HubDisabled            AICostNotificationDeliveryErrorReason1 = "hub_disabled"
 	AICostNotificationDeliveryErrorReason1TransportError         AICostNotificationDeliveryErrorReason1 = "transport_error"
 	AICostNotificationDeliveryErrorReason1AttemptsExhausted      AICostNotificationDeliveryErrorReason1 = "attempts_exhausted"
 	AICostNotificationDeliveryErrorReason1WindowEnded            AICostNotificationDeliveryErrorReason1 = "window_ended"
@@ -50,6 +53,9 @@ func AICostNotificationDeliveryErrorReason1Values() []AICostNotificationDelivery
 		AICostNotificationDeliveryErrorReason1EmailInvalidTarget,
 		AICostNotificationDeliveryErrorReason1MailboxPublishFailed,
 		AICostNotificationDeliveryErrorReason1EmailRenderFailed,
+		AICostNotificationDeliveryErrorReason1HubPublishFailed,
+		AICostNotificationDeliveryErrorReason1HubPayloadInvalid,
+		AICostNotificationDeliveryErrorReason1HubDisabled,
 		AICostNotificationDeliveryErrorReason1TransportError,
 		AICostNotificationDeliveryErrorReason1AttemptsExhausted,
 		AICostNotificationDeliveryErrorReason1WindowEnded,
@@ -60,7 +66,7 @@ func AICostNotificationDeliveryErrorReason1Values() []AICostNotificationDelivery
 func (e *AICostNotificationDeliveryErrorReason1) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "slack_no_service", "slack_channel_not_found", "slack_channel_is_archived", "slack_action_prohibited", "slack_invalid_payload", "slack_user_not_found", "slack_team_disabled", "slack_invalid_token", "slack_redirected", "slack_invalid_target", "email_invalid_target", "mailbox_publish_failed", "email_render_failed", "transport_error", "attempts_exhausted", "window_ended":
+		case "slack_no_service", "slack_channel_not_found", "slack_channel_is_archived", "slack_action_prohibited", "slack_invalid_payload", "slack_user_not_found", "slack_team_disabled", "slack_invalid_token", "slack_redirected", "slack_invalid_target", "email_invalid_target", "mailbox_publish_failed", "email_render_failed", "hub_publish_failed", "hub_payload_invalid", "hub_disabled", "transport_error", "attempts_exhausted", "window_ended":
 			return true
 		}
 	}
@@ -83,11 +89,14 @@ const (
 // - `email_invalid_target`: the stored recipient list is no longer valid.
 // - `email_render_failed`: the service couldn't render the email.
 // - `mailbox_publish_failed`: handing the email to Konnect's email service, the mailbox, failed for a reason other than running out of time.
-// - `transport_error`: the attempt ended without an answer. The request to Slack failed at the network level, a Slack or email attempt ran out of time, or sending failed unexpectedly.
+// - `hub_publish_failed`: publishing the event to Konnect Notification Hub failed for a reason other than running out of time.
+// - `hub_payload_invalid`: the event failed the service's own payload check, so it wasn't published.
+// - `hub_disabled`: Konnect webhooks are turned off for the organization, so the event wasn't published. The delivery retries.
+// - `transport_error`: the attempt ended without an answer. The request to Slack failed at the network level, a Slack, email, or Notification Hub attempt ran out of time, or sending failed unexpectedly.
 // - `attempts_exhausted`: every attempt ended in a temporary error, so the service stopped retrying.
 // - `window_ended`: the delivery was still waiting to be sent when its budget window ended. Only deliveries from before a one-time data migration carry this reason.
 //
-// A delivery fails at once on a permanent error. A temporary error (`transport_error`, `mailbox_publish_failed`, `slack_http_429`, or `slack_http_<status>` with a `5xx` status) makes the service retry, so a delivery never ends with one of those reasons. It ends with `attempts_exhausted` instead. A channel test isn't retried, so its `error` is the reason its single attempt failed, temporary or not.
+// A delivery fails at once on a permanent error. A temporary error (`transport_error`, `mailbox_publish_failed`, `hub_publish_failed`, `hub_disabled`, `slack_http_429`, or `slack_http_<status>` with a `5xx` status) makes the service retry, so a delivery never ends with one of those reasons. It ends with `attempts_exhausted` instead. A channel test isn't retried, so its `error` is the reason its single attempt failed, temporary or not.
 type AICostNotificationDeliveryErrorReason struct {
 	AICostNotificationDeliveryErrorReason1 *AICostNotificationDeliveryErrorReason1 `queryParam:"inline" union:"member"`
 	Str                                    *string                                 `queryParam:"inline" union:"member"`

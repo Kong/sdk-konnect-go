@@ -1,6 +1,6 @@
 # Posture
 
-What the budget does when spend reaches its limit.
+What the budget does when spend reaches the limit. `enforcement` says whether `enforce` applies.
 
 ## Example Usage
 
