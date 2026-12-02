@@ -78,6 +78,8 @@ type AppAuthStrategyConfigKeyAuth struct {
 	KeyNames []string `json:"key_names,omitempty"`
 	// Default maximum Time-To-Live for keys created under this strategy.
 	TTL *TTL `json:"ttl,omitempty"`
+	// Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+	AllowKeyImport *bool `default:"false" json:"allow_key_import"`
 }
 
 func (a AppAuthStrategyConfigKeyAuth) MarshalJSON() ([]byte, error) {
@@ -103,4 +105,11 @@ func (a *AppAuthStrategyConfigKeyAuth) GetTTL() *TTL {
 		return nil
 	}
 	return a.TTL
+}
+
+func (a *AppAuthStrategyConfigKeyAuth) GetAllowKeyImport() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AllowKeyImport
 }

@@ -1,4 +1,4 @@
-# ListIdentitiesQueryParamType
+# KongGroupFilterParametersType
 
 Filter using **one** of the following operators: `eq`, `oeq`
 

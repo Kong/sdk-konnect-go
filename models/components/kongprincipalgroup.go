@@ -13,18 +13,24 @@ type KongPrincipalGroup struct {
 	ID string `json:"id"`
 	// Name of the group.
 	Name string `json:"name"`
-	// Classifies the kind of group. There are three group types: `group`,
+	// Deprecated: use `kind`. The group's kind under its legacy name: `group`, `team` or `project`.
+	// When omitted or null, the group is a `group`. In a request, `type` and `kind` may both be
+	// supplied only if they are identical; otherwise the request is rejected with a 400.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
+	Type *KongGroupType `json:"type"`
+	// Classifies the kind of group. There are three group kinds: `group`,
 	// `team`, and `project`. `group` is the default policy-attachment point
 	// for access across principals. `team` is a node of the organization
-	// chart: its members are principals of type `user` and other `team`
-	// groups, and it may carry an `owner` custom identity referencing a
-	// principal of type `user`. `project` groups `user` and `agent`
-	// principals; projects cannot contain groups or be members of groups.
-	// When omitted or null, the group is a `group`.
+	// chart: its members are principals of kind `user` and other `team`
+	// groups, and it may carry a `team_manager` custom identity referencing
+	// a principal of kind `user`. `project` groups `user` and `agent`
+	// principals. Groups do not admit groups or projects as members, and
+	// projects cannot be members of groups.
 	//
-	// Teams come from the organization import; of the three group types,
+	// Teams come from the organization import; of the three group kinds,
 	// only `group` and `project` are mutable through this API.
-	Type *KongGroupType `json:"type"`
+	Kind KongGroupKind `json:"kind"`
 	// `true` when the principal was added to the group directly, `false` when the membership is inherited through a nested team.
 	//
 	Direct bool `json:"direct"`
@@ -68,6 +74,13 @@ func (k *KongPrincipalGroup) GetType() *KongGroupType {
 		return nil
 	}
 	return k.Type
+}
+
+func (k *KongPrincipalGroup) GetKind() KongGroupKind {
+	if k == nil {
+		return KongGroupKind("")
+	}
+	return k.Kind
 }
 
 func (k *KongPrincipalGroup) GetDirect() bool {
