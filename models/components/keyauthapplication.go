@@ -43,8 +43,8 @@ type KeyAuthApplication struct {
 	Name string `json:"name"`
 	// A description of the application.
 	Description *string `json:"description"`
-	// KeyAuth Auth strategy that the application uses.
-	AuthStrategy AuthStrategyKeyAuth `json:"auth_strategy"`
+	// KeyAuth Auth strategy that the application uses, as seen by portal administrators.
+	AuthStrategy AuthStrategyKeyAuthAdmin `json:"auth_strategy"`
 	// Information about the portal the application is in.
 	Portal KeyAuthApplicationPortal `json:"portal"`
 	// The number of API registrations that are associated with the application. Registrations of any status are included in the count.
@@ -98,9 +98,9 @@ func (k *KeyAuthApplication) GetDescription() *string {
 	return k.Description
 }
 
-func (k *KeyAuthApplication) GetAuthStrategy() AuthStrategyKeyAuth {
+func (k *KeyAuthApplication) GetAuthStrategy() AuthStrategyKeyAuthAdmin {
 	if k == nil {
-		return AuthStrategyKeyAuth{}
+		return AuthStrategyKeyAuthAdmin{}
 	}
 	return k.AuthStrategy
 }
