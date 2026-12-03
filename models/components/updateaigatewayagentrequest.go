@@ -4,6 +4,8 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
 
@@ -36,6 +38,55 @@ func (e *UpdateAIGatewayAgentRequestType) IsExact() bool {
 		}
 	}
 	return false
+}
+
+type UpdateAIGatewayAgentRequestRouteType string
+
+const (
+	UpdateAIGatewayAgentRequestRouteTypeAIGatewayRouteConfig UpdateAIGatewayAgentRequestRouteType = "AIGatewayRouteConfig"
+)
+
+// UpdateAIGatewayAgentRequestRoute - The route of the agent.
+type UpdateAIGatewayAgentRequestRoute struct {
+	AIGatewayRouteConfig *AIGatewayRouteConfig `queryParam:"inline" union:"member"`
+
+	Type UpdateAIGatewayAgentRequestRouteType
+}
+
+func CreateUpdateAIGatewayAgentRequestRouteAIGatewayRouteConfig(aiGatewayRouteConfig AIGatewayRouteConfig) UpdateAIGatewayAgentRequestRoute {
+	typ := UpdateAIGatewayAgentRequestRouteTypeAIGatewayRouteConfig
+
+	return UpdateAIGatewayAgentRequestRoute{
+		AIGatewayRouteConfig: &aiGatewayRouteConfig,
+		Type:                 typ,
+	}
+}
+
+func (u *UpdateAIGatewayAgentRequestRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = UpdateAIGatewayAgentRequestRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayRouteConfig AIGatewayRouteConfig = AIGatewayRouteConfig{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayRouteConfig, "", true, nil); err == nil {
+		u.AIGatewayRouteConfig = &aiGatewayRouteConfig
+		u.Type = UpdateAIGatewayAgentRequestRouteTypeAIGatewayRouteConfig
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for UpdateAIGatewayAgentRequestRoute", string(data))
+}
+
+func (u UpdateAIGatewayAgentRequestRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayRouteConfig != nil {
+		return utils.MarshalJSON(u.AIGatewayRouteConfig, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type UpdateAIGatewayAgentRequestRoute: all fields are null")
 }
 
 // UpdateAIGatewayAgentRequestLogging - Configuration for AI Gateway logging.
@@ -78,8 +129,8 @@ type UpdateAIGatewayAgentRequestConfig struct {
 	URL *string `json:"url,omitempty"`
 	// Configuration applied when proxying to the upstream service, including authentication.
 	Upstream *AIGatewayUpstreamConfig `json:"upstream,omitempty"`
-	// Configuration for an AI Gateway route.
-	Route *AIGatewayRouteConfig `json:"route,omitempty"`
+	// The route of the agent.
+	Route *UpdateAIGatewayAgentRequestRoute `json:"route,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
 	Proxy *AIGatewayProxyConfig `json:"proxy,omitempty"`
 	// Maximum size of request body to parse. Set to 0 for unlimited.
@@ -135,7 +186,7 @@ func (u *UpdateAIGatewayAgentRequestConfig) GetUpstream() *AIGatewayUpstreamConf
 	return u.Upstream
 }
 
-func (u *UpdateAIGatewayAgentRequestConfig) GetRoute() *AIGatewayRouteConfig {
+func (u *UpdateAIGatewayAgentRequestConfig) GetRoute() *UpdateAIGatewayAgentRequestRoute {
 	if u == nil {
 		return nil
 	}
