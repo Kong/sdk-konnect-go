@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.22.2
+  version: 3.22.3
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -50036,7 +50036,6 @@ components:
           description: A description of the application.
           type: string
           maxLength: 255
-          minLength: 1
         labels:
           $ref: '#/components/schemas/LabelsUpdate'
         dcr_client_id:
@@ -138088,7 +138087,7 @@ x-input-schemas:
     version: 1.2.1
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.22.2
+    version: 3.22.3
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
