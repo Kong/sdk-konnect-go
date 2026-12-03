@@ -4,8 +4,59 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
+
+type AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteType string
+
+const (
+	AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteTypeAIGatewayMCPServerRouteWithMatcher AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteType = "AIGatewayMCPServerRouteWithMatcher"
+)
+
+// AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute - The route of the MCP server.
+type AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute struct {
+	AIGatewayMCPServerRouteWithMatcher *AIGatewayMCPServerRouteWithMatcher `queryParam:"inline" union:"member"`
+
+	Type AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteType
+}
+
+func CreateAIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteAIGatewayMCPServerRouteWithMatcher(aiGatewayMCPServerRouteWithMatcher AIGatewayMCPServerRouteWithMatcher) AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute {
+	typ := AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteTypeAIGatewayMCPServerRouteWithMatcher
+
+	return AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute{
+		AIGatewayMCPServerRouteWithMatcher: &aiGatewayMCPServerRouteWithMatcher,
+		Type:                               typ,
+	}
+}
+
+func (u *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayMCPServerRouteWithMatcher AIGatewayMCPServerRouteWithMatcher = AIGatewayMCPServerRouteWithMatcher{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayMCPServerRouteWithMatcher, "", true, nil); err == nil {
+		u.AIGatewayMCPServerRouteWithMatcher = &aiGatewayMCPServerRouteWithMatcher
+		u.Type = AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRouteTypeAIGatewayMCPServerRouteWithMatcher
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute", string(data))
+}
+
+func (u AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayMCPServerRouteWithMatcher != nil {
+		return utils.MarshalJSON(u.AIGatewayMCPServerRouteWithMatcher, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute: all fields are null")
+}
 
 // Logging - Configuration for AI Gateway logging.
 type Logging struct {
@@ -40,11 +91,8 @@ func (l *Logging) GetAudits() *bool {
 
 // AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigOutput - Routing, logging, and request body size limits for the MCP Server.
 type AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigOutput struct {
-	// Route configuration for an MCP Server that terminates its own listener. At least one
-	// of `hosts`, `paths`, `methods`, or `headers` must be set so the route can match
-	// incoming requests.
-	//
-	Route *AIGatewayMCPServerRouteWithMatcher `json:"route,omitempty"`
+	// The route of the MCP server.
+	Route *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute `json:"route,omitempty"`
 	// Configuration for AI Gateway logging.
 	Logging *Logging `json:"logging,omitempty"`
 	// Maximum size of request body to parse. Set to 0 for unlimited.
@@ -92,7 +140,7 @@ func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigOutput) Unmars
 	return nil
 }
 
-func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigOutput) GetRoute() *AIGatewayMCPServerRouteWithMatcher {
+func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigOutput) GetRoute() *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute {
 	if a == nil {
 		return nil
 	}
@@ -143,11 +191,8 @@ func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigOutput) GetCaC
 
 // AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfig - Routing, logging, and request body size limits for the MCP Server.
 type AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfig struct {
-	// Route configuration for an MCP Server that terminates its own listener. At least one
-	// of `hosts`, `paths`, `methods`, or `headers` must be set so the route can match
-	// incoming requests.
-	//
-	Route *AIGatewayMCPServerRouteWithMatcher `json:"route,omitempty"`
+	// The route of the MCP server.
+	Route *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute `json:"route,omitempty"`
 	// Configuration for AI Gateway logging.
 	Logging *Logging `json:"logging,omitempty"`
 	// Maximum size of request body to parse. Set to 0 for unlimited.
@@ -195,7 +240,7 @@ func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfig) UnmarshalJSO
 	return nil
 }
 
-func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfig) GetRoute() *AIGatewayMCPServerRouteWithMatcher {
+func (a *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfig) GetRoute() *AIGatewayMCPServerWithUpstreamNoProxyConfigNoServerConfigRoute {
 	if a == nil {
 		return nil
 	}

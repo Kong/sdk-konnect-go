@@ -4,8 +4,59 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
+
+type AIGatewayModelAPIConfigRouteType string
+
+const (
+	AIGatewayModelAPIConfigRouteTypeAIGatewayModelRouteConfig AIGatewayModelAPIConfigRouteType = "AIGatewayModelRouteConfig"
+)
+
+// AIGatewayModelAPIConfigRoute - The route of the model.
+type AIGatewayModelAPIConfigRoute struct {
+	AIGatewayModelRouteConfig *AIGatewayModelRouteConfig `queryParam:"inline" union:"member"`
+
+	Type AIGatewayModelAPIConfigRouteType
+}
+
+func CreateAIGatewayModelAPIConfigRouteAIGatewayModelRouteConfig(aiGatewayModelRouteConfig AIGatewayModelRouteConfig) AIGatewayModelAPIConfigRoute {
+	typ := AIGatewayModelAPIConfigRouteTypeAIGatewayModelRouteConfig
+
+	return AIGatewayModelAPIConfigRoute{
+		AIGatewayModelRouteConfig: &aiGatewayModelRouteConfig,
+		Type:                      typ,
+	}
+}
+
+func (u *AIGatewayModelAPIConfigRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayModelAPIConfigRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayModelRouteConfig AIGatewayModelRouteConfig = AIGatewayModelRouteConfig{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayModelRouteConfig, "", true, nil); err == nil {
+		u.AIGatewayModelRouteConfig = &aiGatewayModelRouteConfig
+		u.Type = AIGatewayModelAPIConfigRouteTypeAIGatewayModelRouteConfig
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayModelAPIConfigRoute", string(data))
+}
+
+func (u AIGatewayModelAPIConfigRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayModelRouteConfig != nil {
+		return utils.MarshalJSON(u.AIGatewayModelRouteConfig, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayModelAPIConfigRoute: all fields are null")
+}
 
 type ResponseStreaming string
 
@@ -41,8 +92,8 @@ func (e *ResponseStreaming) IsExact() bool {
 
 // AIGatewayModelAPIConfigOutput - Routing, logging, and load balancing configuration for the model.
 type AIGatewayModelAPIConfigOutput struct {
-	// Configuration for an AI Gateway route.
-	Route AIGatewayModelRouteConfig `json:"route"`
+	// The route of the model.
+	Route AIGatewayModelAPIConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging           *AIGatewayLoggingConfig `json:"logging,omitempty"`
 	ResponseStreaming *ResponseStreaming      `default:"allow" json:"response_streaming"`
@@ -70,9 +121,9 @@ func (a *AIGatewayModelAPIConfigOutput) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AIGatewayModelAPIConfigOutput) GetRoute() AIGatewayModelRouteConfig {
+func (a *AIGatewayModelAPIConfigOutput) GetRoute() AIGatewayModelAPIConfigRoute {
 	if a == nil {
-		return AIGatewayModelRouteConfig{}
+		return AIGatewayModelAPIConfigRoute{}
 	}
 	return a.Route
 }
@@ -163,8 +214,8 @@ func (a *AIGatewayModelAPIConfigOutput) GetProxy() *AIGatewayProxyConfigOutput {
 
 // AIGatewayModelAPIConfig - Routing, logging, and load balancing configuration for the model.
 type AIGatewayModelAPIConfig struct {
-	// Configuration for an AI Gateway route.
-	Route AIGatewayModelRouteConfig `json:"route"`
+	// The route of the model.
+	Route AIGatewayModelAPIConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging           *AIGatewayLoggingConfig `json:"logging,omitempty"`
 	ResponseStreaming *ResponseStreaming      `default:"allow" json:"response_streaming"`
@@ -192,9 +243,9 @@ func (a *AIGatewayModelAPIConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AIGatewayModelAPIConfig) GetRoute() AIGatewayModelRouteConfig {
+func (a *AIGatewayModelAPIConfig) GetRoute() AIGatewayModelAPIConfigRoute {
 	if a == nil {
-		return AIGatewayModelRouteConfig{}
+		return AIGatewayModelAPIConfigRoute{}
 	}
 	return a.Route
 }

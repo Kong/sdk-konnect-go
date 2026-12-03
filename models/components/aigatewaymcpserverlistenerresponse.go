@@ -4,9 +4,60 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 	"time"
 )
+
+type AIGatewayMCPServerListenerResponseRouteType string
+
+const (
+	AIGatewayMCPServerListenerResponseRouteTypeAIGatewayMCPServerRouteWithMatcher AIGatewayMCPServerListenerResponseRouteType = "AIGatewayMCPServerRouteWithMatcher"
+)
+
+// AIGatewayMCPServerListenerResponseRoute - The route of the MCP server.
+type AIGatewayMCPServerListenerResponseRoute struct {
+	AIGatewayMCPServerRouteWithMatcher *AIGatewayMCPServerRouteWithMatcher `queryParam:"inline" union:"member"`
+
+	Type AIGatewayMCPServerListenerResponseRouteType
+}
+
+func CreateAIGatewayMCPServerListenerResponseRouteAIGatewayMCPServerRouteWithMatcher(aiGatewayMCPServerRouteWithMatcher AIGatewayMCPServerRouteWithMatcher) AIGatewayMCPServerListenerResponseRoute {
+	typ := AIGatewayMCPServerListenerResponseRouteTypeAIGatewayMCPServerRouteWithMatcher
+
+	return AIGatewayMCPServerListenerResponseRoute{
+		AIGatewayMCPServerRouteWithMatcher: &aiGatewayMCPServerRouteWithMatcher,
+		Type:                               typ,
+	}
+}
+
+func (u *AIGatewayMCPServerListenerResponseRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayMCPServerListenerResponseRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayMCPServerRouteWithMatcher AIGatewayMCPServerRouteWithMatcher = AIGatewayMCPServerRouteWithMatcher{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayMCPServerRouteWithMatcher, "", true, nil); err == nil {
+		u.AIGatewayMCPServerRouteWithMatcher = &aiGatewayMCPServerRouteWithMatcher
+		u.Type = AIGatewayMCPServerListenerResponseRouteTypeAIGatewayMCPServerRouteWithMatcher
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayMCPServerListenerResponseRoute", string(data))
+}
+
+func (u AIGatewayMCPServerListenerResponseRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayMCPServerRouteWithMatcher != nil {
+		return utils.MarshalJSON(u.AIGatewayMCPServerRouteWithMatcher, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayMCPServerListenerResponseRoute: all fields are null")
+}
 
 // AIGatewayMCPServerListenerResponseLogging - Configuration for AI Gateway logging.
 type AIGatewayMCPServerListenerResponseLogging struct {
@@ -111,11 +162,8 @@ func (a *AIGatewayMCPServerListenerResponseCache) GetDiscover() *AIGatewayMCPSer
 
 // AIGatewayMCPServerListenerResponseAIGatewayMCPServerKongListenerConfig - Server-side configuration specific to modes where Kong answers as the MCP server.
 type AIGatewayMCPServerListenerResponseAIGatewayMCPServerKongListenerConfig struct {
-	// Route configuration for an MCP Server that terminates its own listener. At least one
-	// of `hosts`, `paths`, `methods`, or `headers` must be set so the route can match
-	// incoming requests.
-	//
-	Route AIGatewayMCPServerRouteWithMatcher `json:"route"`
+	// The route of the MCP server.
+	Route AIGatewayMCPServerListenerResponseRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging *AIGatewayMCPServerListenerResponseLogging `json:"logging,omitempty"`
 	// Maximum size of request body to parse. Set to 0 for unlimited.
@@ -147,9 +195,9 @@ func (a *AIGatewayMCPServerListenerResponseAIGatewayMCPServerKongListenerConfig)
 	return nil
 }
 
-func (a *AIGatewayMCPServerListenerResponseAIGatewayMCPServerKongListenerConfig) GetRoute() AIGatewayMCPServerRouteWithMatcher {
+func (a *AIGatewayMCPServerListenerResponseAIGatewayMCPServerKongListenerConfig) GetRoute() AIGatewayMCPServerListenerResponseRoute {
 	if a == nil {
-		return AIGatewayMCPServerRouteWithMatcher{}
+		return AIGatewayMCPServerListenerResponseRoute{}
 	}
 	return a.Route
 }
