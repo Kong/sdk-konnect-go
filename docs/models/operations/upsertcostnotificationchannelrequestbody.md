@@ -15,6 +15,12 @@ upsertCostNotificationChannelRequestBody := operations.CreateUpsertCostNotificat
 upsertCostNotificationChannelRequestBody := operations.CreateUpsertCostNotificationChannelRequestBodySlack(components.AICostSlackNotificationChannelReplaceInput{/* values here */})
 ```
 
+### AICostKonnectWebhookNotificationChannelReplaceInput
+
+```go
+upsertCostNotificationChannelRequestBody := operations.CreateUpsertCostNotificationChannelRequestBodyKonnectWebhook(components.AICostKonnectWebhookNotificationChannelReplaceInput{/* values here */})
+```
+
 ## Union Discrimination
 
 Use the `Type` field to determine which variant is active, then access the corresponding field:
@@ -25,5 +31,7 @@ switch upsertCostNotificationChannelRequestBody.Type {
 		// upsertCostNotificationChannelRequestBody.AICostEmailNotificationChannelInput is populated
 	case operations.UpsertCostNotificationChannelRequestBodyTypeSlack:
 		// upsertCostNotificationChannelRequestBody.AICostSlackNotificationChannelReplaceInput is populated
+	case operations.UpsertCostNotificationChannelRequestBodyTypeKonnectWebhook:
+		// upsertCostNotificationChannelRequestBody.AICostKonnectWebhookNotificationChannelReplaceInput is populated
 }
 ```

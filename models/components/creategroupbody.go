@@ -3,20 +3,30 @@
 
 package components
 
-// CreateGroupBodyType - Type of the group. Immutable after creation.
-type CreateGroupBodyType string
+// CreateGroupBodyKind - Kind of the group. When both `kind` and the deprecated `type` are omitted, the group is a `group`.
+// Immutable after creation. `team` is not accepted: teams come from the organization import.
+// `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+type CreateGroupBodyKind string
 
 const (
-	CreateGroupBodyTypeGroup CreateGroupBodyType = "group"
-	CreateGroupBodyTypeTeam  CreateGroupBodyType = "team"
+	CreateGroupBodyKindGroup CreateGroupBodyKind = "group"
+	CreateGroupBodyKindTeam  CreateGroupBodyKind = "team"
 )
 
-func (e CreateGroupBodyType) ToPointer() *CreateGroupBodyType {
+func (e CreateGroupBodyKind) ToPointer() *CreateGroupBodyKind {
 	return &e
 }
 
+// CreateGroupBodyKindValues returns every known CreateGroupBodyKind value in schema order.
+func CreateGroupBodyKindValues() []CreateGroupBodyKind {
+	return []CreateGroupBodyKind{
+		CreateGroupBodyKindGroup,
+		CreateGroupBodyKindTeam,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *CreateGroupBodyType) IsExact() bool {
+func (e *CreateGroupBodyKind) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "group", "team":
@@ -34,9 +44,14 @@ type CreateGroupBody struct {
 	// Optional description providing additional context about the group's purpose.
 	//
 	Description *string `json:"description,omitempty"`
-	// Type of the group. Immutable after creation.
+	// Deprecated: use `kind`. Type of the group. Immutable after creation.
 	//
-	Type *CreateGroupBodyType `json:"type,omitempty"`
+	Type *CreateGroupType `json:"type,omitempty"`
+	// Kind of the group. When both `kind` and the deprecated `type` are omitted, the group is a `group`.
+	// Immutable after creation. `team` is not accepted: teams come from the organization import.
+	// `kind` and the deprecated `type` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
+	//
+	Kind *CreateGroupBodyKind `json:"kind,omitempty"`
 	// A map of metadata key-value pairs associated with this entity. This metadata is passed to the data plane to enrich the execution context. During authentication, metadata is inherited and overridden in a hierarchical manner: Directory metadata is inherited by Principals, which is then inherited and overridden by Credentials.
 	Metadata map[string]KongIdentityMetadata `json:"metadata,omitempty"`
 	// Labels store metadata of an entity that can be used for filtering an entity list or for searching across entity types.
@@ -67,11 +82,18 @@ func (c *CreateGroupBody) GetDescription() *string {
 	return c.Description
 }
 
-func (c *CreateGroupBody) GetType() *CreateGroupBodyType {
+func (c *CreateGroupBody) GetType() *CreateGroupType {
 	if c == nil {
 		return nil
 	}
 	return c.Type
+}
+
+func (c *CreateGroupBody) GetKind() *CreateGroupBodyKind {
+	if c == nil {
+		return nil
+	}
+	return c.Kind
 }
 
 func (c *CreateGroupBody) GetMetadata() map[string]KongIdentityMetadata {

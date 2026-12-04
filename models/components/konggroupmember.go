@@ -3,34 +3,101 @@
 
 package components
 
-// KongGroupMember - Identifies a single member (principal or group) of a group.
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/Kong/sdk-konnect-go/internal/utils"
+)
+
+type KongGroupMemberType string
+
+const (
+	KongGroupMemberTypePrincipal KongGroupMemberType = "principal"
+	KongGroupMemberTypeGroup     KongGroupMemberType = "group"
+)
+
 type KongGroupMember struct {
-	// Contains a unique identifier used for this resource.
-	ID string `json:"id"`
-	// Classifies the kind of member referenced by a group membership entry.
-	//
-	Type KongGroupMembershipType `json:"type"`
-	// Human-readable name of the member. For a principal, its `display_name`; for a group, its `name`.
-	DisplayName *string `json:"display_name,omitempty"`
+	KongPrincipalEntityGroupMember *KongPrincipalEntityGroupMember `queryParam:"inline" union:"member"`
+	KongGroupEntityGroupMember     *KongGroupEntityGroupMember     `queryParam:"inline" union:"member"`
+
+	Type KongGroupMemberType
 }
 
-func (k *KongGroupMember) GetID() string {
-	if k == nil {
-		return ""
+func CreateKongGroupMemberPrincipal(principal KongPrincipalEntityGroupMember) KongGroupMember {
+	typ := KongGroupMemberTypePrincipal
+
+	typStr := KongPrincipalEntityGroupMemberEntityType(typ)
+	principal.EntityType = typStr
+
+	return KongGroupMember{
+		KongPrincipalEntityGroupMember: &principal,
+		Type:                           typ,
 	}
-	return k.ID
 }
 
-func (k *KongGroupMember) GetType() KongGroupMembershipType {
-	if k == nil {
-		return KongGroupMembershipType("")
+func CreateKongGroupMemberGroup(group KongGroupEntityGroupMember) KongGroupMember {
+	typ := KongGroupMemberTypeGroup
+
+	typStr := KongGroupEntityGroupMemberEntityType(typ)
+	group.EntityType = typStr
+
+	return KongGroupMember{
+		KongGroupEntityGroupMember: &group,
+		Type:                       typ,
 	}
-	return k.Type
 }
 
-func (k *KongGroupMember) GetDisplayName() *string {
-	if k == nil {
+func (u *KongGroupMember) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = KongGroupMember{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	type discriminator struct {
+		EntityType string `json:"entity_type"`
+	}
+
+	dis := new(discriminator)
+	if err := json.Unmarshal(data, &dis); err != nil {
+		return fmt.Errorf("could not unmarshal discriminator: %w", err)
+	}
+
+	switch dis.EntityType {
+	case "principal":
+		kongPrincipalEntityGroupMember := new(KongPrincipalEntityGroupMember)
+		if err := utils.UnmarshalJSON(data, &kongPrincipalEntityGroupMember, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (EntityType == principal) type KongPrincipalEntityGroupMember within KongGroupMember: %w", string(data), err)
+		}
+
+		u.KongPrincipalEntityGroupMember = kongPrincipalEntityGroupMember
+		u.Type = KongGroupMemberTypePrincipal
+		return nil
+	case "group":
+		kongGroupEntityGroupMember := new(KongGroupEntityGroupMember)
+		if err := utils.UnmarshalJSON(data, &kongGroupEntityGroupMember, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (EntityType == group) type KongGroupEntityGroupMember within KongGroupMember: %w", string(data), err)
+		}
+
+		u.KongGroupEntityGroupMember = kongGroupEntityGroupMember
+		u.Type = KongGroupMemberTypeGroup
 		return nil
 	}
-	return k.DisplayName
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for KongGroupMember", string(data))
+}
+
+func (u KongGroupMember) MarshalJSON() ([]byte, error) {
+	if u.KongPrincipalEntityGroupMember != nil {
+		return utils.MarshalJSON(u.KongPrincipalEntityGroupMember, "", true)
+	}
+
+	if u.KongGroupEntityGroupMember != nil {
+		return utils.MarshalJSON(u.KongGroupEntityGroupMember, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type KongGroupMember: all fields are null")
 }

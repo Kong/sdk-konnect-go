@@ -20,7 +20,7 @@ type PrincipalGroupSDK interface {
 	CreateGroup(ctx context.Context, directoryID string, createGroupBody components.CreateGroupBody, opts ...operations.Option) (*operations.CreateGroupResponse, error)
 	// ListGroups - List all the Groups of a Directory
 	// Retrieves a paginated list of all groups within the specified directory.
-	// Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, or type.
+	// Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, kind, or type.
 	ListGroups(ctx context.Context, request operations.ListGroupsRequest, opts ...operations.Option) (*operations.ListGroupsResponse, error)
 	// GetGroup - Get a Group
 	// Retrieves detailed information about a specific group by its ID.

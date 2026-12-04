@@ -973,6 +973,8 @@ func (s *AttributionPlugins) UpdateCostAttributionPlugin(ctx context.Context, ga
 // Removes the attribution plugin from an AI Gateway: the global policy that turns it on, the custom policy that holds it, and the installation. The gateway's requests stop getting the plugin's tags. The request writes through the AI Gateway API as the caller, so the caller also needs the AI Gateways Admin role on the gateway, and a policy that is already gone counts as removed.
 //
 // If the gateway has no installation, or the identifier isn't a valid ID, the request fails with `404`. This includes removing the plugin again. If another change to the gateway's plugin is running, the request fails with `409` and changes nothing. Repeat it once that change has finished.
+//
+// While the gateway has budget blocking turned on, the request fails with `409` and changes nothing, because blocking reads the plugin's tags. Turn blocking off for the gateway first.
 func (s *AttributionPlugins) DeleteCostAttributionPlugin(ctx context.Context, gatewayID string, opts ...operations.Option) (*operations.DeleteCostAttributionPluginResponse, error) {
 	request := operations.DeleteCostAttributionPluginRequest{
 		GatewayID: gatewayID,

@@ -183,7 +183,7 @@ type ListCostBudgetBalancesData struct {
 	Consumed components.AICostMoney `json:"consumed"`
 	// The budget's limit minus `consumed`. Negative once spend exceeds the limit.
 	Remaining components.AICostMoney `json:"remaining"`
-	// Where `consumed` ends the budget window at the current pace, rounded to the cent.
+	// Where `consumed` ends the budget window at the current pace.
 	Projected components.AICostMoney `json:"projected"`
 	// `consumed` divided by the budget's limit, as a decimal string such as `1.334843` when spend is about 133% of the limit.
 	//

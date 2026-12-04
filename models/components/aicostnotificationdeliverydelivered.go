@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// AICostNotificationDeliveryDeliveredStatus - Slack's webhook answered with a `2xx` status, or the email was queued for every recipient at Konnect's email service. A later rejection, suppression, or bounce by the email service doesn't change this status.
+// AICostNotificationDeliveryDeliveredStatus - Slack's webhook answered with a `2xx` status, the email was queued for every recipient at Konnect's email service, or Konnect Notification Hub accepted the event for delivery. A later rejection, suppression, or bounce by the email service doesn't change this status, and neither does Konnect Notification Hub dropping the event later.
 type AICostNotificationDeliveryDeliveredStatus string
 
 const (
@@ -19,6 +19,13 @@ const (
 
 func (e AICostNotificationDeliveryDeliveredStatus) ToPointer() *AICostNotificationDeliveryDeliveredStatus {
 	return &e
+}
+
+// AICostNotificationDeliveryDeliveredStatusValues returns every known AICostNotificationDeliveryDeliveredStatus value in schema order.
+func AICostNotificationDeliveryDeliveredStatusValues() []AICostNotificationDeliveryDeliveredStatus {
+	return []AICostNotificationDeliveryDeliveredStatus{
+		AICostNotificationDeliveryDeliveredStatusDelivered,
+	}
 }
 func (e *AICostNotificationDeliveryDeliveredStatus) UnmarshalJSON(data []byte) error {
 	var v string
@@ -34,13 +41,13 @@ func (e *AICostNotificationDeliveryDeliveredStatus) UnmarshalJSON(data []byte) e
 	}
 }
 
-// AICostNotificationDeliveryDelivered - A delivery of one firing's message to one channel that Slack accepted, or that was queued for every email recipient.
+// AICostNotificationDeliveryDelivered - A delivery of one firing's message to one channel that Slack accepted, that was queued for every email recipient, or that Konnect Notification Hub accepted for delivery.
 type AICostNotificationDeliveryDelivered struct {
 	// The channel the message goes to.
 	Channel AICostNotificationChannelSummary `json:"channel"`
 	// An ISO-8601 timestamp representation of entity update date.
 	UpdatedAt time.Time `json:"updated_at"`
-	// Slack's webhook answered with a `2xx` status, or the email was queued for every recipient at Konnect's email service. A later rejection, suppression, or bounce by the email service doesn't change this status.
+	// Slack's webhook answered with a `2xx` status, the email was queued for every recipient at Konnect's email service, or Konnect Notification Hub accepted the event for delivery. A later rejection, suppression, or bounce by the email service doesn't change this status, and neither does Konnect Notification Hub dropping the event later.
 	Status AICostNotificationDeliveryDeliveredStatus `json:"status"`
 	// `null`, because the delivery hasn't failed.
 	//lint:ignore U1000 accessed via reflection for JSON marshaling

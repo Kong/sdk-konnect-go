@@ -127,17 +127,19 @@ func main() {
                     },
                 )),
             },
-            Route: &components.AIGatewayRouteConfig{
-                Headers: map[string]any{
-                    "version": []any{
-                        "v1",
-                        "v2",
+            Route: sdkkonnectgo.Pointer(components.CreateCreateAIGatewayAgentRequestRouteAIGatewayRouteConfig(
+                components.AIGatewayRouteConfig{
+                    Headers: map[string]any{
+                        "version": []any{
+                            "v1",
+                            "v2",
+                        },
+                    },
+                    Hosts: []string{
+                        "foo.example.com",
                     },
                 },
-                Hosts: []string{
-                    "foo.example.com",
-                },
-            },
+            )),
             Logging: &components.CreateAIGatewayAgentRequestLogging{
                 MaxPayloadSize: sdkkonnectgo.Pointer[int64](524288),
             },
@@ -304,17 +306,19 @@ func main() {
                         },
                     )),
                 },
-                Route: &components.AIGatewayRouteConfig{
-                    Headers: map[string]any{
-                        "version": []any{
-                            "v1",
-                            "v2",
+                Route: sdkkonnectgo.Pointer(components.CreateUpdateAIGatewayAgentRequestRouteAIGatewayRouteConfig(
+                    components.AIGatewayRouteConfig{
+                        Headers: map[string]any{
+                            "version": []any{
+                                "v1",
+                                "v2",
+                            },
+                        },
+                        Hosts: []string{
+                            "foo.example.com",
                         },
                     },
-                    Hosts: []string{
-                        "foo.example.com",
-                    },
-                },
+                )),
                 Logging: &components.UpdateAIGatewayAgentRequestLogging{
                     MaxPayloadSize: sdkkonnectgo.Pointer[int64](524288),
                 },
@@ -362,6 +366,7 @@ func main() {
 | sdkerrors.UnauthorizedError    | 401                            | application/problem+json       |
 | sdkerrors.ForbiddenError       | 403                            | application/problem+json       |
 | sdkerrors.NotFoundError        | 404                            | application/problem+json       |
+| sdkerrors.ConflictError        | 409                            | application/problem+json       |
 | sdkerrors.TooManyRequestsError | 429                            | application/problem+json       |
 | sdkerrors.SDKError             | 4XX, 5XX                       | \*/\*                          |
 

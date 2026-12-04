@@ -62,7 +62,7 @@ type Derived struct {
 	Consumed components.AICostMoney `json:"consumed"`
 	// The limit minus this derived budget's `consumed`. Negative once spend exceeds the limit.
 	Remaining components.AICostMoney `json:"remaining"`
-	// Where this derived budget's `consumed` ends the budget window at the current pace, rounded to the cent.
+	// Where this derived budget's `consumed` ends the budget window at the current pace.
 	Projected components.AICostMoney `json:"projected"`
 }
 
@@ -106,7 +106,7 @@ type GetCostBudgetBalanceResponseBody struct {
 	Consumed components.AICostMoney `json:"consumed"`
 	// The limit minus `consumed`. Negative once spend exceeds the limit.
 	Remaining components.AICostMoney `json:"remaining"`
-	// Where `consumed` ends the budget window at the current pace, rounded to the cent. The pace extrapolates `consumed` over the whole window from the share of the window that has elapsed at `evaluated_at`. That share counts as at least one twentieth, so a balance read at the very start of a window projects a bounded amount.
+	// Where `consumed` ends the budget window at the current pace. The pace extrapolates `consumed` over the whole window from the share of the window that has elapsed at `evaluated_at`. That share counts as at least one twentieth, so a balance read at the very start of a window projects a bounded amount.
 	Projected components.AICostMoney `json:"projected"`
 	// The time the balance is calculated for, as an RFC 3339 timestamp in UTC. It selects the budget window.
 	EvaluatedAt time.Time `json:"evaluated_at"`

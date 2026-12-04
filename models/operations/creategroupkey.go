@@ -14,7 +14,7 @@ type CreateGroupKeyRequest struct {
 	// Unique identifier of the group (UUID format)
 	GroupID string `pathParam:"style=simple,explode=false,name=groupId"`
 	// Key to be created
-	CreatePrincipalKeyBody components.CreatePrincipalKeyBody `request:"mediaType=application/json"`
+	CreateGroupKeyBody components.CreateGroupKeyBody `request:"mediaType=application/json"`
 }
 
 func (c *CreateGroupKeyRequest) GetDirectoryID() string {
@@ -31,19 +31,19 @@ func (c *CreateGroupKeyRequest) GetGroupID() string {
 	return c.GroupID
 }
 
-func (c *CreateGroupKeyRequest) GetCreatePrincipalKeyBody() components.CreatePrincipalKeyBody {
+func (c *CreateGroupKeyRequest) GetCreateGroupKeyBody() components.CreateGroupKeyBody {
 	if c == nil {
-		return components.CreatePrincipalKeyBody{}
+		return components.CreateGroupKeyBody{}
 	}
-	return c.CreatePrincipalKeyBody
+	return c.CreateGroupKeyBody
 }
 
-func (c *CreateGroupKeyRequest) GetCreatePrincipalKeyBodyImported() *components.CreatePrincipalKeyBodyImported {
-	return c.GetCreatePrincipalKeyBody().CreatePrincipalKeyBodyImported
+func (c *CreateGroupKeyRequest) GetCreateGroupKeyBodyImported() *components.CreateGroupKeyBodyImported {
+	return c.GetCreateGroupKeyBody().CreateGroupKeyBodyImported
 }
 
-func (c *CreateGroupKeyRequest) GetCreatePrincipalKeyBodyV1() *components.CreatePrincipalKeyBodyv1 {
-	return c.GetCreatePrincipalKeyBody().CreatePrincipalKeyBodyv1
+func (c *CreateGroupKeyRequest) GetCreateGroupKeyBodyV1() *components.CreateGroupKeyBodyv1 {
+	return c.GetCreateGroupKeyBody().CreateGroupKeyBodyv1
 }
 
 type CreateGroupKeyResponse struct {
@@ -53,8 +53,8 @@ type CreateGroupKeyResponse struct {
 	StatusCode int
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
-	// A Kong Principal Key
-	KongPrincipalKeyWithSecret *components.KongPrincipalKeyWithSecret
+	// A Kong Group Key
+	KongGroupKeyWithSecret *components.KongGroupKeyWithSecret
 }
 
 func (c *CreateGroupKeyResponse) GetContentType() string {
@@ -78,9 +78,9 @@ func (c *CreateGroupKeyResponse) GetRawResponse() *http.Response {
 	return c.RawResponse
 }
 
-func (c *CreateGroupKeyResponse) GetKongPrincipalKeyWithSecret() *components.KongPrincipalKeyWithSecret {
+func (c *CreateGroupKeyResponse) GetKongGroupKeyWithSecret() *components.KongGroupKeyWithSecret {
 	if c == nil {
 		return nil
 	}
-	return c.KongPrincipalKeyWithSecret
+	return c.KongGroupKeyWithSecret
 }

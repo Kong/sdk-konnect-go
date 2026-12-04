@@ -1,11 +1,10 @@
-# KongGroupType
+# ~~KongGroupType~~
 
-Classifies the kind of group. `group` is the default policy-attachment
-point for access across principals. `team` is a node of the
-organization chart: its members are principals of type `user` and other
-`team` groups, and it may carry an `owner` custom identity
-referencing a principal of type `user`. When omitted or null, the
-group is a `group`.
+Deprecated: use `kind`. The group's kind under its legacy name: `group`, `team` or `project`.
+When omitted or null, the group is a `group`. In a request, `type` and `kind` may both be
+supplied only if they are identical; otherwise the request is rejected with a 400.
+
+> :warning: **DEPRECATED**: This will be removed in a future release, please migrate away from it as soon as possible.
 
 ## Example Usage
 
