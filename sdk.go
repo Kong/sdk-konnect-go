@@ -3,7 +3,7 @@
 
 package sdkkonnectgo
 
-// Generated from OpenAPI doc version 3.22.2 and generator version 2.969.7
+// Generated from OpenAPI doc version 3.22.3 and generator version 2.969.7
 
 import (
 	"context"
@@ -617,10 +617,10 @@ func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
 		SDKVersion: "0.89.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.89.0 2.969.7 3.22.2 github.com/Kong/sdk-konnect-go",
+			UserAgent:         "speakeasy-sdk/go 0.89.0 2.969.7 3.22.3 github.com/Kong/sdk-konnect-go",
 			SDKVersion:        "0.89.0",
 			GenVersion:        "2.969.7",
-			OpenAPIDocVersion: "3.22.2",
+			OpenAPIDocVersion: "3.22.3",
 			ServerList:        ServerList,
 		},
 		hooks: hooks.New(),
