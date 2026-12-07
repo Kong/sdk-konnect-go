@@ -30,16 +30,6 @@ func (e State) ToPointer() *State {
 	return &e
 }
 
-// StateValues returns every known State value in schema order.
-func StateValues() []State {
-	return []State{
-		StateOff,
-		StateNotEnforced,
-		StateBlocking,
-		StateArmed,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *State) IsExact() bool {
 	if e != nil {
@@ -68,16 +58,6 @@ const (
 
 func (e Reason) ToPointer() *Reason {
 	return &e
-}
-
-// ReasonValues returns every known Reason value in schema order.
-func ReasonValues() []Reason {
-	return []Reason{
-		ReasonNoGateway,
-		ReasonScopeNotEvaluable,
-		ReasonOutranked,
-		ReasonRuleLimit,
-	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

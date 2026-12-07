@@ -25,14 +25,6 @@ func (e KongGroupKind) ToPointer() *KongGroupKind {
 	return &e
 }
 
-// KongGroupKindValues returns every known KongGroupKind value in schema order.
-func KongGroupKindValues() []KongGroupKind {
-	return []KongGroupKind{
-		KongGroupKindGroup,
-		KongGroupKindTeam,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *KongGroupKind) IsExact() bool {
 	if e != nil {
