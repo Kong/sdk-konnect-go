@@ -27,13 +27,13 @@ type EventGatewayParsedRecordTranscodeConsumeConfigJSON struct {
 	//
 	// **Requires a minimum runtime version of `1.3`**.
 	OnUnknownField *TranscodeOnUnknownField `default:"fail" json:"on_unknown_field"`
+	// The serialization format to convert the record value into.
+	//lint:ignore U1000 accessed via reflection for JSON marshaling
+	outputFormat string `const:"json" json:"output_format"`
 	// Determines how to look up the schema to use for the transcoded output data.
 	// Leave this unset if the output data schema isn't needed.
 	//
 	SchemaSource *EventGatewayParsedRecordTranscodeSchemaSource `json:"schema_source,omitempty"`
-	// The serialization format to convert the record value into.
-	//lint:ignore U1000 accessed via reflection for JSON marshaling
-	outputFormat string `const:"json" json:"output_format"`
 }
 
 func (e EventGatewayParsedRecordTranscodeConsumeConfigJSON) MarshalJSON() ([]byte, error) {
@@ -61,6 +61,10 @@ func (e *EventGatewayParsedRecordTranscodeConsumeConfigJSON) GetOnUnknownField()
 	return e.OnUnknownField
 }
 
+func (e *EventGatewayParsedRecordTranscodeConsumeConfigJSON) GetOutputFormat() string {
+	return "json"
+}
+
 func (e *EventGatewayParsedRecordTranscodeConsumeConfigJSON) GetSchemaSource() *EventGatewayParsedRecordTranscodeSchemaSource {
 	if e == nil {
 		return nil
@@ -80,8 +84,4 @@ func (e *EventGatewayParsedRecordTranscodeConsumeConfigJSON) GetSchemaSourceInli
 		return v.EventGatewayParsedRecordTranscodeSchemaSourceInline
 	}
 	return nil
-}
-
-func (e *EventGatewayParsedRecordTranscodeConsumeConfigJSON) GetOutputFormat() string {
-	return "json"
 }
