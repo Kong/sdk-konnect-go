@@ -28,7 +28,9 @@ jobs:
         # integration tests.
         include:
         - konnect-api-url: https://us.api.konghq.tech
-        - konnect-api-url: https://eu.api.konghq.tech
+        # NOTE: EU API is not available. This will most likely be replaced
+        # by a different region when it becomes available.
+        # - konnect-api-url: https://eu.api.konghq.tech
     steps:
     - name: Harden Runner
       uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
