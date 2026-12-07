@@ -19,6 +19,12 @@ schemaValidationInlineSchemaConfig := components.CreateSchemaValidationInlineSch
 schemaValidationInlineSchemaConfig := components.CreateSchemaValidationInlineSchemaConfigAvro(components.SchemaValidationInlineSchemaConfigAvro{/* values here */})
 ```
 
+### SchemaValidationInlineSchemaConfigProtobuf
+
+```go
+schemaValidationInlineSchemaConfig := components.CreateSchemaValidationInlineSchemaConfigProtobuf(components.SchemaValidationInlineSchemaConfigProtobuf{/* values here */})
+```
+
 ## Union Discrimination
 
 Use the `Type` field to determine which variant is active, then access the corresponding field:
@@ -29,5 +35,7 @@ switch schemaValidationInlineSchemaConfig.Type {
 		// schemaValidationInlineSchemaConfig.SchemaValidationInlineSchemaConfigJSON is populated
 	case components.SchemaValidationInlineSchemaConfigTypeAvro:
 		// schemaValidationInlineSchemaConfig.SchemaValidationInlineSchemaConfigAvro is populated
+	case components.SchemaValidationInlineSchemaConfigTypeProtobuf:
+		// schemaValidationInlineSchemaConfig.SchemaValidationInlineSchemaConfigProtobuf is populated
 }
 ```
