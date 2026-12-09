@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
-  docChecksum: 3b736ef5c601d5b9587a738207172c11
+  docChecksum: 7ea5eeebc2890b6c923a3f7731b29d4a
   docVersion: 3.22.4
   speakeasyVersion: 1.814.2
   generationVersion: 2.970.2
   releaseVersion: 0.90.0
   configChecksum: 1a7242783e05149174bec8816bb4470d
 persistentEdits:
-  generation_id: 6eb15bac-5a2a-4d96-bd89-3632627788b5
-  pristine_commit_hash: 23875b65c5a1bc9133f3d691066f4ffcf163744d
-  pristine_tree_hash: 574cbdf90e99a5cb51396fd8e4cf2d6332850a2e
+  generation_id: a45e929f-44f0-4fae-86ca-de028868aecb
+  pristine_commit_hash: 1de4ad3b7218b844a14804f1522b9d6e4984eed9
+  pristine_tree_hash: 9dfafec562fcb688df6ad1f2210c14247334e2b3
 features:
   go:
     acceptHeaders: 2.81.2
@@ -13910,8 +13910,8 @@ trackedFiles:
     pristine_git_object: 23b24f0c27181f988ef4a2172d76dcc2d4038df4
   docs/models/components/partialembeddingsauth.md:
     id: 432a71acc2b0
-    last_write_checksum: sha1:1d1be105f7c24fa7f2c15ffc73293e14488ba972
-    pristine_git_object: 89cc720acbb036e478692f937e85bc3eb70eb4c0
+    last_write_checksum: sha1:704d00a58d9dbd9f4d507ea613331d24c1a2504a
+    pristine_git_object: f1fc5d385bb9634697f0304b8021d6f430b2842b
   docs/models/components/partialembeddingsconfig.md:
     id: fe496ac33285
     last_write_checksum: sha1:9ed19f3c84c5380d9b99bfb77eac64d0f08631b7
@@ -13934,8 +13934,8 @@ trackedFiles:
     pristine_git_object: fc16dbbad49f942f377568b507bd2720fdd46c5c
   docs/models/components/partialmodelauth.md:
     id: 1f8027d426de
-    last_write_checksum: sha1:58eac926182f1a52e4b712346d4fb9a40264dad6
-    pristine_git_object: 12ed77ba44e88e4f1630ad7271462476d8e29413
+    last_write_checksum: sha1:c42d2f4dc4632656e85d798ca86115deb12f1531
+    pristine_git_object: b0c71630ab620277ded9f8bbab44f40973916bcc
   docs/models/components/partialmodelbedrock.md:
     id: a4ab15f5c345
     last_write_checksum: sha1:8b1bfe7ffe80236ca891e61ac2344281dc500250
@@ -37070,16 +37070,16 @@ trackedFiles:
     pristine_git_object: 7414ce14d77f04a96a6557e481cca5c24de05248
   models/components/partialembeddings.go:
     id: 7c032ab1c2a5
-    last_write_checksum: sha1:21b4c657de64d034aafa50723d451413013feea8
-    pristine_git_object: 4ac900acb0ee9b39a32be2fb8896c871bb626bdc
+    last_write_checksum: sha1:4b4be2242b064f61078185f67323b19d05755b82
+    pristine_git_object: d46252eb4bf20ef3940971eb352b8c15d1408b22
   models/components/partiallink.go:
     id: 941415c7ea93
     last_write_checksum: sha1:1076e9f274f48f27b8cf8c88017ec57baa38a339
     pristine_git_object: c4c27fc2206eb7880af60d030a91d4d010dace9d
   models/components/partialmodel.go:
     id: 9c3846b24d21
-    last_write_checksum: sha1:cc50fc4639812f7636e1b3294400a8506a5fe441
-    pristine_git_object: 2f5e73d534d52f8c60d388ae63c412130190425b
+    last_write_checksum: sha1:2dbc7ed40b59a99418d49377eb7224d6952bdc70
+    pristine_git_object: ee40f619e4ce98952172a65a40f005640903d1d4
   models/components/partialredisce.go:
     id: 8cf17a5717ab
     last_write_checksum: sha1:7b6c26ff7af4f223f3d0f90dfd5130c91f1dd04f
