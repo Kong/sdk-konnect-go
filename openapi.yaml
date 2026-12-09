@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.22.3
+  version: 3.22.4
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -12494,15 +12494,17 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
-  '/v1/notifications/configurations/{eventId}/subscriptions':
+  '/v1/notifications/configurations/{eventType}/subscriptions':
     get:
       operationId: list-event-subscriptions
       summary: List event subscriptions
       description: List event subscriptions.
       parameters:
-        - $ref: '#/components/parameters/eventId'
+        - $ref: '#/components/parameters/eventType'
       responses:
         '200':
           $ref: '#/components/responses/EventSubscriptionListResponse'
@@ -12514,6 +12516,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
     post:
@@ -12521,7 +12525,7 @@ paths:
       summary: Create a new subscription for an event
       description: Create a new user scoped subscription for an event. A user subscription accepts the IN_APP and EMAIL channels only. A request with another channel answers 400. The http channel is available for org scoped notifications only.
       parameters:
-        - $ref: '#/components/parameters/eventId'
+        - $ref: '#/components/parameters/eventType'
       requestBody:
         $ref: '#/components/requestBodies/EventSubscriptionRequest'
       responses:
@@ -12535,11 +12539,13 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
-  '/v1/notifications/configurations/{eventId}/subscriptions/{subscriptionId}':
+  '/v1/notifications/configurations/{eventType}/subscriptions/{subscriptionId}':
     parameters:
-      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/eventType'
       - $ref: '#/components/parameters/subscriptionId'
     get:
       operationId: get-event-subscription
@@ -12556,6 +12562,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
     patch:
@@ -12575,6 +12583,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
     delete:
@@ -12590,6 +12600,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
   /v1/notifications/configurations/organization:
@@ -12606,11 +12618,13 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Org Configurations
-  '/v1/notifications/configurations/organization/{eventId}/subscriptions':
+  '/v1/notifications/configurations/organization/{eventType}/subscriptions':
     parameters:
-      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/eventType'
     get:
       operationId: list-org-subscriptions
       summary: List org subscriptions
@@ -12631,9 +12645,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Org Configurations
     post:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationSubscription#create
+        terraform-datasource: null
       operationId: create-org-subscription
       summary: Create an org subscription
       description: |-
@@ -12653,13 +12672,18 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Org Configurations
-  '/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}':
+  '/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}':
     parameters:
-      - $ref: '#/components/parameters/eventId'
+      - $ref: '#/components/parameters/eventType'
       - $ref: '#/components/parameters/orgSubscriptionId'
     get:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationSubscription#read
+        terraform-datasource: null
       operationId: get-org-subscription
       summary: Get an org subscription
       description: |-
@@ -12674,9 +12698,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Org Configurations
     patch:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationSubscription#update
+        terraform-datasource: null
       operationId: update-org-subscription
       summary: Update an org subscription
       description: |-
@@ -12695,9 +12724,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Org Configurations
     delete:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationSubscription#delete
+        terraform-datasource: null
       operationId: delete-org-subscription
       summary: Delete an org subscription
       description: |-
@@ -12712,6 +12746,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Org Configurations
   /v1/notifications/deliveries:
@@ -12732,6 +12768,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   /v1/notifications/destinations:
@@ -12752,9 +12790,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
     post:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationDestination#create
+        terraform-datasource: null
       operationId: create-destination
       summary: Create a destination
       description: |-
@@ -12773,12 +12816,17 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   '/v1/notifications/destinations/{destinationId}':
     parameters:
       - $ref: '#/components/parameters/destinationId'
     get:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationDestination#read
+        terraform-datasource: null
       operationId: get-destination
       summary: Get a destination
       description: Show a destination's details. Does not return sensitive keys such as signing secret.
@@ -12791,9 +12839,14 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
     patch:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationDestination#update
+        terraform-datasource: null
       operationId: update-destination
       summary: Update a destination
       description: Update a destination's parameters
@@ -12812,9 +12865,14 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
     delete:
+      x-speakeasy-entity-operation:
+        terraform-resource: OrgNotificationDestination#delete
+        terraform-datasource: null
       operationId: delete-destination
       summary: Delete a destination
       description: |-
@@ -12830,6 +12888,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   '/v1/notifications/destinations/{destinationId}/deliveries/{deliveryId}':
@@ -12849,6 +12909,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   '/v1/notifications/destinations/{destinationId}/deliveries/{deliveryId}/resend':
@@ -12876,6 +12938,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   '/v1/notifications/destinations/{destinationId}/secret/rotate':
@@ -12896,6 +12960,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   '/v1/notifications/destinations/{destinationId}/subscriptions':
@@ -12918,6 +12984,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   '/v1/notifications/destinations/{destinationId}/test':
@@ -12942,6 +13010,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Destinations
   /v1/notifications/inbox:
@@ -12962,6 +13032,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
   '/v1/notifications/inbox/{notificationId}':
@@ -12980,6 +13052,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
     patch:
@@ -13001,6 +13075,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
     delete:
@@ -13018,6 +13094,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
   /v1/notifications/inbox/bulk:
@@ -13038,6 +13116,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      servers:
+        - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
   /v1/resource-mappings:
@@ -20580,6 +20660,50 @@ paths:
           $ref: '#/components/responses/NotFound'
       tags:
         - Kong Identity Directories
+  '/v2/directories/{directoryId}/fetch-principal':
+    parameters:
+      - $ref: '#/components/parameters/directoryId'
+    post:
+      operationId: fetchPrincipal
+      summary: Look up a Principal by identity
+      description: |
+        Resolves the single principal that holds the requested identity.
+        Read-only: the endpoint never creates or modifies principals or
+        identities.
+
+        The per-directory uniqueness of identities guarantees at most one
+        match. `404` when no principal holds the identity.
+
+        By default only active principals resolve; set `include_inactive` to
+        also resolve inactive (deactivated) principals. The response's
+        `active` field reports the state either way.
+
+        For `custom` identities, reserved `kong:` keys match
+        case-insensitively; customer-defined keys match exactly.
+      parameters:
+        - name: include_inactive
+          in: query
+          description: |
+            When true, inactive (deactivated) principals also resolve. Defaults to false.
+          required: false
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        $ref: '#/components/requestBodies/LookupPrincipalRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/KongPrincipalResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - KongPrincipal
   '/v2/directories/{directoryId}/groups':
     parameters:
       - $ref: '#/components/parameters/directoryId'
@@ -21320,6 +21444,61 @@ paths:
           $ref: '#/components/responses/NotFound'
       tags:
         - KongPrincipalCredential
+  '/v2/directories/{directoryId}/principals/{principalId}/authorized-resources':
+    parameters:
+      - $ref: '#/components/parameters/directoryId'
+      - $ref: '#/components/parameters/principalId'
+    get:
+      operationId: listPrincipalAuthorizedResources
+      summary: List a principal's resource access
+      description: |
+        Lists the AI resources the principal is, or is not, authorized to access:
+        models, MCP servers, and MCP tools served by the organization's AI gateways that
+        enforce access policies. It returns one entry per resource per AI gateway
+        (control plane), denied resources included, with the action that guards the
+        resource and the access decision. The principal is evaluated against the
+        organization's access policies with its metadata and every group it belongs to,
+        including groups inherited through nested teams.
+
+        Only AI gateways with the access policy engine enabled are reported; resources
+        on other gateways are not. Disabled models and MCP servers are not reported.
+        Access control lists configured on a model or MCP server itself are not
+        evaluated and may still deny a request the access policies allow; such entries
+        carry the `resource_acls_configured` warning.
+
+        Each entry is evaluated on its own: a `Tool` entry does not account for the
+        `Connect` decision on its MCP server, so a tool reported as `allow` is only
+        reachable when the server's `Connect` entry is `allow` too.
+
+        A `Model` entry's `model_id`, tool names, and MCP server ids are reported
+        lower-cased, the way policies match them; an MCP entry's `name` is the
+        server's display name.
+      parameters:
+        - $ref: '#/components/parameters/CursorPageQuery'
+        - name: filter
+          in: query
+          description: |
+            Filter the resources by field. Supported filter fields:
+            - `type`: exact match on one or more resource types. Accepted values: `Model`, `MCP`, `Tool`. Example: `filter[type]=MCP` or `filter[type][oeq]=Model,MCP`
+            - `gateway_id`: exact match on one or more AI gateway ids. Example: `filter[gateway_id]=<uuid>` or `filter[gateway_id][oeq]=<uuid>,<uuid>`
+          required: false
+          schema:
+            $ref: '#/components/schemas/KongPrincipalAuthorizedResourcesFilterParameters'
+          explode: true
+          style: deepObject
+      responses:
+        '200':
+          $ref: '#/components/responses/ListKongPrincipalAuthorizedResourcesResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - KongPrincipal
   '/v2/directories/{directoryId}/principals/{principalId}/basic-auths':
     parameters:
       - $ref: '#/components/parameters/directoryId'
@@ -22459,6 +22638,34 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      tags:
+        - TokenVaultProviders
+    patch:
+      operationId: patchVaultProviderCredential
+      summary: Partially update a shared credential
+      description: |
+        Updates only the fields present in the request body and returns 200
+        with the updated credential body, which lets an admin change a
+        selector or priority without re-sending the secret. The stored secret
+        value itself is not patchable; PUT replaces it together with the rest
+        of the credential. Setting selector to null removes it, making this
+        the provider's default credential (its priority is cleared with it).
+        Returns 404 when no secret/credential exists yet for this provider.
+      requestBody:
+        $ref: '#/components/requestBodies/PatchVaultProviderCredentialRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/VaultProviderCredentialSharedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
       tags:
         - TokenVaultProviders
     delete:
@@ -24308,6 +24515,8 @@ paths:
             properties:
               type:
                 $ref: '#/components/schemas/StringFieldEqualsFilter'
+              managed_by:
+                $ref: '#/components/schemas/ManagedByFieldFilter'
           style: deepObject
       responses:
         '200':
@@ -32630,6 +32839,8 @@ paths:
                 $ref: '#/components/schemas/LegacyStringFieldFilter'
               konnect_managed:
                 $ref: '#/components/schemas/BooleanFieldFilter'
+              managed_by:
+                $ref: '#/components/schemas/ManagedByFieldFilter'
           style: deepObject
       responses:
         '200':
@@ -34891,6 +35102,7 @@ components:
       schema:
         type: string
         format: uuid
+      x-speakeasy-match: id
     DeveloperId:
       schema:
         type: string
@@ -35022,14 +35234,16 @@ components:
         Filtering by `labels` is currently in beta and is subject to change.
       required: false
       style: deepObject
-    eventId:
-      name: eventId
+    eventType:
+      name: eventType
       in: path
       required: true
       description: Formatted string ID of the notification event.
       schema:
         type: string
         example: invoice-ready
+      x-speakeasy-param-computed: false
+      x-speakeasy-param-force-new: true
     ExpandPartials:
       description: Expand partials for the plugin.
       example: true
@@ -35543,6 +35757,7 @@ components:
       schema:
         type: string
         format: uuid
+      x-speakeasy-match: id
     PageAfter:
       name: 'page[after]'
       description: 'Request the next page of data, starting with the item after this parameter.'
@@ -37790,6 +38005,8 @@ components:
           oneOf:
             - $ref: '#/components/schemas/OIDCIdentityProviderConfig'
             - $ref: '#/components/schemas/SAMLIdentityProviderConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       title: Create Identity Provider
     UpdateIdentityProvider:
       x-speakeasy-entity: IdentityProvider
@@ -37805,6 +38022,8 @@ components:
           oneOf:
             - $ref: '#/components/schemas/OIDCIdentityProviderConfig'
             - $ref: '#/components/schemas/SAMLIdentityProviderConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
       title: Update Identity Provider
     IdentityProvider:
       x-speakeasy-entity: IdentityProvider
@@ -37828,6 +38047,8 @@ components:
           $ref: '#/components/schemas/CreatedAt'
         updated_at:
           $ref: '#/components/schemas/UpdatedAt'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       title: Identity Provider
     OIDCIdentityProviderConfig:
       description: The identity provider that contains configuration data for the OIDC authentication integration.
@@ -38312,6 +38533,8 @@ components:
         konnect_managed:
           description: The system account is managed by Konnect (true/false).
           type: boolean
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       example:
         id: 497f6eca-6276-4993-bfeb-53cbbbba6f08
         name: Example System Account
@@ -38319,6 +38542,8 @@ components:
         created_at: '2022-08-24T14:15:22Z'
         updated_at: '2022-10-05T10:33:49Z'
         konnect_managed: false
+        managed_by:
+          tool: terraform
       title: System Account
     SystemAccountAccessToken:
       x-speakeasy-entity: SystemAccountAccessToken
@@ -38474,6 +38699,16 @@ components:
         - $ref: '#/components/schemas/LegacyStringFieldFilter'
         - $ref: '#/components/schemas/StringFieldExistsFilter'
       title: StringFieldFilterWithExists
+    ManagedByFieldFilter:
+      description: |
+        Filters on the resource's `managed_by` field using dot-notation, for example
+        `filter[managed_by.tool]=terraform`.
+        Supported operators are `eq`, `contains`, and `exists`. Well-known keys are `tool`,
+        `service`, `version`, `repository`, and `namespace`.
+      type: object
+      additionalProperties:
+        $ref: '#/components/schemas/LegacyStringFieldFilterWithExists'
+      title: ManagedByFieldFilter
     UUID:
       description: Contains a unique identifier used for this resource.
       type: string
@@ -39262,6 +39497,8 @@ components:
           items:
             $ref: '#/components/schemas/ConfigurationDataPlaneGroup'
           format: set
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         kind:
           $ref: '#/components/schemas/ConfigurationKind'
         type:
@@ -39456,6 +39693,8 @@ components:
           $ref: '#/components/schemas/NetworkAvailabilityZones'
         cidr_block:
           $ref: '#/components/schemas/NetworkCIDRBlock'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/NetworkState'
         state_metadata:
@@ -39526,6 +39765,8 @@ components:
           $ref: '#/components/schemas/NetworkAvailabilityZones'
         cidr_block:
           $ref: '#/components/schemas/NetworkCIDRBlock'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/NetworkCreateState'
       additionalProperties: false
@@ -39543,6 +39784,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/NetworkName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
       additionalProperties: false
       title: PatchNetworkRequest
     TransitGatewayState:
@@ -39912,6 +40155,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -40010,6 +40255,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -40109,6 +40356,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -40165,6 +40414,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -40221,6 +40472,8 @@ components:
       properties:
         id:
           $ref: '#/components/schemas/PrivateDnsId'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         state:
           $ref: '#/components/schemas/PrivateDnsState'
         state_metadata:
@@ -40366,6 +40619,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/PrivateDnsName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
         private_dns_attachment_config:
           $ref: '#/components/schemas/AwsPrivateDnsResolverAttachmentConfig'
     PatchAzurePrivateDnsResolver:
@@ -40373,6 +40628,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/PrivateDnsName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
         private_dns_attachment_config:
           $ref: '#/components/schemas/AzurePrivateDnsResolverAttachmentConfig'
     CreatePrivateDnsRequest:
@@ -40381,6 +40638,8 @@ components:
       properties:
         name:
           $ref: '#/components/schemas/PrivateDnsName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         private_dns_attachment_config:
           oneOf:
             - $ref: '#/components/schemas/AwsPrivateHostedZoneAttachmentConfig'
@@ -40403,6 +40662,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -40466,6 +40727,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -40529,6 +40792,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AwsResourceEndpointAttachmentConfigResponse'
         id:
@@ -40589,6 +40854,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVNETPeeringAttachmentConfig'
         id:
@@ -40649,6 +40916,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVHubPeeringAttachmentConfig'
         id:
@@ -40710,6 +40979,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/GCPVPCPeeringAttachmentConfig'
         id:
@@ -40778,6 +41049,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -40795,6 +41068,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
         transit_gateway_attachment_config:
@@ -40812,6 +41087,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AwsResourceEndpointAttachmentConfig'
       required:
@@ -40826,6 +41103,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVNETPeeringAttachmentConfig'
       required:
@@ -40840,6 +41119,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/AzureVHubPeeringAttachmentConfig'
       required:
@@ -40854,6 +41135,8 @@ components:
           $ref: '#/components/schemas/TransitGatewayName'
         dns_config:
           $ref: '#/components/schemas/TransitGatewayDnsConfig'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         transit_gateway_attachment_config:
           $ref: '#/components/schemas/GCPVPCPeeringAttachmentConfig'
       required:
@@ -40875,6 +41158,8 @@ components:
     PatchAwsResourceEndpointGateway:
       description: Request schema for updating AWS Resource Endpoint.
       properties:
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
         transit_gateway_attachment_config:
           type: object
           additionalProperties: false
@@ -40896,15 +41181,27 @@ components:
       properties:
         cidr_blocks:
           $ref: '#/components/schemas/TransitGatewayCIDRBlocks'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
       required:
         - cidr_blocks
       x-speakeasy-name-override: AWSTransitGateway
+    PatchTransitGatewayMetadata:
+      description: Request schema for updating Transit Gateway metadata.
+      type: object
+      properties:
+        managed_by:
+          $ref: '#/components/schemas/ManagedByUpdate'
+      additionalProperties: false
+      required:
+        - managed_by
     PatchTransitGatewayRequest:
       description: Request schema for updating a transit gateway.
       type: object
       oneOf:
         - $ref: '#/components/schemas/PatchAwsResourceEndpointGateway'
         - $ref: '#/components/schemas/PatchAwsTransitGateway'
+        - $ref: '#/components/schemas/PatchTransitGatewayMetadata'
       title: PatchTransitGatewayRequest
     CustomDomainState:
       description: |
@@ -40944,6 +41241,8 @@ components:
           $ref: '#/components/schemas/ControlPlaneGeo'
         domain:
           $ref: '#/components/schemas/CustomDomainName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         certificate_id:
           description: |
             Certificate ID for the certificate representing this domain and stored on data-planes for this
@@ -41064,6 +41363,8 @@ components:
           $ref: '#/components/schemas/ConfigurationType'
         api_access:
           $ref: '#/components/schemas/ApiAccess'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
       additionalProperties: false
       required:
         - control_plane_id
@@ -41080,6 +41381,8 @@ components:
           $ref: '#/components/schemas/ControlPlaneGeo'
         domain:
           $ref: '#/components/schemas/CustomDomainName'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
         kind:
           $ref: '#/components/schemas/CustomDomainKind'
         type:
@@ -41613,6 +41916,8 @@ components:
           $ref: '#/components/schemas/IDFieldFilter'
         control_plane_geo:
           $ref: '#/components/schemas/ControlPlaneGeoFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: ConfigurationsFilterParameters
     CustomDomainsFilterParameters:
@@ -41626,6 +41931,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/CustomDomainStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: CustomDomainsFilterParameters
     TransitGatewaysFilterParameters:
@@ -41635,6 +41942,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/TransitGatewayStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: TransitGatewaysFilterParameters
     PrivateDnsFilterParameters:
@@ -41644,6 +41953,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/PrivateDnsStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: PrivateDnsFilterParameters
     NetworksFilterParameters:
@@ -41653,6 +41964,8 @@ components:
           $ref: '#/components/schemas/CloudGatewaysStringFieldFilterOverride'
         state:
           $ref: '#/components/schemas/NetworkStateFieldFilter'
+        managed_by:
+          $ref: '#/components/schemas/ManagedByFieldFilter'
       additionalProperties: false
       title: NetworksFilterParameters
     ProviderAccountsFilterParameters:
@@ -42319,6 +42632,7 @@ components:
         signing_secret:
           description: Secret used to verify that an HTTP notification was sent by Kong.
           type: string
+          x-sensitive: true
       required:
         - id
         - name
@@ -42333,6 +42647,7 @@ components:
         signing_secret:
           description: Secret used to verify that an HTTP notification was sent by Kong.
           type: string
+          x-sensitive: true
       additionalProperties: false
       required:
         - signing_secret
@@ -42785,6 +43100,7 @@ components:
         event_type:
           description: Event type sent by this subscription.
           type: string
+          x-speakeasy-param-computed: false
         destination_ids:
           description: IDs of the destinations that receive this event. Deleting a destination removes its ID from this list. The subscription is deleted if no destinations remain.
           type: array
@@ -45079,10 +45395,12 @@ components:
       deprecated: true
       enum:
         - group
+        - project
       nullable: true
       x-enum-varnames:
         - CreateGroupTypeGroup
         - CreateGroupTypeProject
+      x-speakeasy-unknown-values: allow
     CreateGroupBody:
       type: object
       properties:
@@ -45268,6 +45586,8 @@ components:
           $ref: '#/components/schemas/ExpiresAtWritable'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
       additionalProperties: false
       required:
         - type
@@ -45282,6 +45602,8 @@ components:
           $ref: '#/components/schemas/KongPrincipalKeyName'
         expires_at:
           $ref: '#/components/schemas/ExpiresAtWritable'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
       additionalProperties: false
@@ -45295,6 +45617,8 @@ components:
           $ref: '#/components/schemas/KongPrincipalKeyName'
         expires_at:
           $ref: '#/components/schemas/ExpiresAtWritable'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
         managed_by:
           $ref: '#/components/schemas/ManagedByUpdate'
     CreateGroupKeyBody:
@@ -45326,6 +45650,10 @@ components:
           $ref: '#/components/schemas/ExpiresAtWritable'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
+        owner:
+          $ref: '#/components/schemas/KongGroupKeyOwnerRequest'
       additionalProperties: false
       required:
         - type
@@ -45340,8 +45668,12 @@ components:
           $ref: '#/components/schemas/KongPrincipalKeyName'
         expires_at:
           $ref: '#/components/schemas/ExpiresAtWritable'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        owner:
+          $ref: '#/components/schemas/KongGroupKeyOwnerRequest'
       additionalProperties: false
       required:
         - type
@@ -45353,8 +45685,28 @@ components:
           $ref: '#/components/schemas/KongPrincipalKeyName'
         expires_at:
           $ref: '#/components/schemas/ExpiresAtWritable'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
         managed_by:
           $ref: '#/components/schemas/ManagedByUpdate'
+        owner:
+          description: 'Immutable. Omit it or send the current owner, which is `null` for a key without one; any other value is rejected with `invalid_parameters` (400).'
+          allOf:
+            - $ref: '#/components/schemas/KongGroupKeyOwnerRequest'
+          nullable: true
+    KongGroupKeyOwnerRequest:
+      description: 'The principal that owns a project key. Optional: omit it to create a key with no owner. Rejected with `invalid_parameters` (400) when the holder group is not a project group, or when the owner is not a member of the project. Immutable.'
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID_RW'
+        entity_type:
+          description: 'Optional. If present, `id` must refer to an entity of this type. Owners are always principals, so `group` is rejected with a 400.'
+          allOf:
+            - $ref: '#/components/schemas/KongEntityType'
+      nullable: true
+      required:
+        - id
     CreateBasicAuthBody:
       type: object
       properties:
@@ -45639,6 +45991,8 @@ components:
           $ref: '#/components/schemas/ExpiresAtNullable'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
       required:
         - id
         - name
@@ -45663,6 +46017,8 @@ components:
           $ref: '#/components/schemas/ExpiresAtNullable'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
         secret:
           description: |
             The API key secret value. This is only returned when the key is first created
@@ -45677,6 +46033,24 @@ components:
         - updated_at
         - expires_at
         - managed_by
+    KongGroupKeyOwner:
+      description: The principal that owns this project key; `null` when the key has no owner.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        display_name:
+          $ref: '#/components/schemas/KongPrincipalDisplayName'
+        entity_type:
+          $ref: '#/components/schemas/KongEntityType'
+        kind:
+          $ref: '#/components/schemas/KongPrincipalKind'
+      nullable: true
+      readOnly: true
+      required:
+        - id
+        - entity_type
+        - kind
     KongGroupKey:
       description: |
         An API key associated with a group. `metadata` is always returned in key responses; it is never required on requests.
@@ -45694,6 +46068,10 @@ components:
           $ref: '#/components/schemas/ExpiresAtNullable'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
+        owner:
+          $ref: '#/components/schemas/KongGroupKeyOwner'
       required:
         - id
         - name
@@ -45701,6 +46079,7 @@ components:
         - updated_at
         - expires_at
         - managed_by
+        - owner
     KongGroupKeyWithSecret:
       description: |
         An API key associated with a group, returned at creation with its secret. `metadata` is always returned in key responses; it is never required on requests.
@@ -45718,6 +46097,10 @@ components:
           $ref: '#/components/schemas/ExpiresAtNullable'
         managed_by:
           $ref: '#/components/schemas/ManagedBy'
+        metadata:
+          $ref: '#/components/schemas/KongIdentityMetadata'
+        owner:
+          $ref: '#/components/schemas/KongGroupKeyOwner'
         secret:
           description: |
             The API key secret value. This is only returned when the key is first created
@@ -45732,6 +46115,7 @@ components:
         - updated_at
         - expires_at
         - managed_by
+        - owner
     KongPrincipalKeyName:
       description: |
         Human-readable name of the API key. `null` if the key has no name.
@@ -46164,6 +46548,267 @@ components:
         - id
         - display_name
         - email
+    KongPrincipalAuthorizedResourcesFilterParameters:
+      description: Filters for a principal's resource access listing.
+      type: object
+      properties:
+        type:
+          description: 'Filter using **one** of the following operators: `eq`, `oeq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            oeq:
+              description: The field matches any of the provided values.
+              type: string
+        gateway_id:
+          $ref: '#/components/schemas/UuidFieldFilter'
+    ListKongPrincipalAuthorizedResources:
+      description: A paginated list of a principal's access to the organization's AI resources.
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/KongPrincipalAuthorizedResource'
+      required:
+        - meta
+        - data
+    KongPrincipalAuthorizedResource:
+      description: |
+        A resource the principal's access was evaluated against on one AI gateway, with
+        the action that guards it and the decision.
+      discriminator:
+        propertyName: type
+        mapping:
+          Model: '#/components/schemas/KongPrincipalAuthorizedModelResource'
+          MCP: '#/components/schemas/KongPrincipalAuthorizedMcpResource'
+          Tool: '#/components/schemas/KongPrincipalAuthorizedToolResource'
+      oneOf:
+        - $ref: '#/components/schemas/KongPrincipalAuthorizedModelResource'
+        - $ref: '#/components/schemas/KongPrincipalAuthorizedMcpResource'
+        - $ref: '#/components/schemas/KongPrincipalAuthorizedToolResource'
+    KongPrincipalAuthorizedResourceAction:
+      description: |
+        The action guarding the resource: `CallModel` for models, `Connect` for MCP
+        servers (the session and every request but tool calls), and `CallTool` for MCP
+        tools.
+      type: string
+      example: CallModel
+      enum:
+        - CallModel
+        - Connect
+        - CallTool
+      x-speakeasy-unknown-values: allow
+    KongPrincipalAuthorizedResourceDecision:
+      description: |
+        The access decision the access policies make for the principal on the resource:
+        - `allow`: a policy permits the action and none forbids it.
+        - `deny`: a policy forbids the action, or none permits it.
+        - `conditional`: not implemented yet, and not returned. Reserved for a
+          decision that depends on the request, such as its source address or
+          headers, and can only be made when a request is made.
+      type: string
+      example: allow
+      enum:
+        - allow
+        - deny
+        - conditional
+      x-speakeasy-unknown-values: allow
+    KongPrincipalAuthorizedResourcePolicyIds:
+      description: |
+        The `@id` annotations of the policies that determined the decision. An `allow`
+        always lists at least one policy; the list is empty when no policy matched and
+        the decision is the default deny. For a `conditional` decision (not implemented
+        yet), it will also list the policies whose outcome depends on the request.
+
+        A policy generated from an access control list has the id `<acl-id>#<n>`: the
+        ACL's id followed by the index of the policy within it, so the ACL id is the
+        part before `#`. A policy authored in CEDAR keeps the id its author gave it.
+      type: array
+      items:
+        type: string
+      example:
+        - 3f8a1c2e-9b4d-4c6e-8a1f-2d7e5b9c0a41#0
+    KongPrincipalAuthorizedResourceWarning:
+      description: |
+        A caveat on the decision:
+        - `resource_acls_configured`: access control lists are configured on the model
+          or MCP server itself (for a tool, on the tool or its server). They are not
+          evaluated here and may still deny a request the access policies allow.
+      type: string
+      example: resource_acls_configured
+      enum:
+        - resource_acls_configured
+    KongPrincipalAuthorizedResourceWarnings:
+      description: Caveats on the decision. Omitted when there are none.
+      type: array
+      items:
+        $ref: '#/components/schemas/KongPrincipalAuthorizedResourceWarning'
+    KongPrincipalAuthorizedResourceId:
+      description: |
+        The id of the resource on its AI gateway, when it has one. MCP tools have none.
+      type: string
+      format: uuid
+      example: 5b0d3c1e-2a4f-4b6c-8d7e-9f0a1b2c3d4e
+    KongPrincipalAuthorizedResourceGatewayId:
+      description: The id of the AI gateway (control plane) serving the resource.
+      type: string
+      format: uuid
+      example: 1f0c6a2e-7b3d-4e8f-9a1b-2c3d4e5f6a70
+    KongPrincipalAuthorizedMcpServerId:
+      description: |
+        The id of the MCP server as the gateway resolves it — the gateway's configured
+        server tag, or the route name when no tag is set — lower-cased. This is the id
+        policies scope MCP servers and their tools by.
+      type: string
+      example: github
+    KongPrincipalAuthorizedModelResource:
+      description: 'An upstream AI model, matched by the alias configured on it when one exists, else by its name.'
+      type: object
+      properties:
+        type:
+          description: 'The resource''s type, an AI model.'
+          type: string
+          enum:
+            - Model
+        gateway_id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceGatewayId'
+        id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceId'
+        model_id:
+          description: |
+            The model reference access policies match: the model's alias when one is
+            configured, else its name, never the upstream target model. Lower-cased.
+            In a generated Cedar policy this value appears in the `resource.model_id` condition.
+            For a passthrough route, the gateway authorizes the model named in each
+            request instead.
+          type: string
+          example: gpt
+        provider:
+          description: 'The model''s provider kind, such as `openai` or `azure`, lower-cased.'
+          type: string
+          example: openai
+        action:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceAction'
+        decision:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceDecision'
+        policy_ids:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourcePolicyIds'
+        warnings:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceWarnings'
+      example:
+        type: Model
+        gateway_id: 1f0c6a2e-7b3d-4e8f-9a1b-2c3d4e5f6a70
+        id: 5b0d3c1e-2a4f-4b6c-8d7e-9f0a1b2c3d4e
+        model_id: gpt
+        provider: openai
+        action: CallModel
+        decision: allow
+        policy_ids:
+          - 3f8a1c2e-9b4d-4c6e-8a1f-2d7e5b9c0a41#0
+      required:
+        - type
+        - gateway_id
+        - id
+        - model_id
+        - provider
+        - action
+        - decision
+        - policy_ids
+    KongPrincipalAuthorizedMcpResource:
+      description: 'A Model Context Protocol server, matched by its MCP server id.'
+      type: object
+      properties:
+        type:
+          description: 'The resource''s type, an MCP server.'
+          type: string
+          enum:
+            - MCP
+        gateway_id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceGatewayId'
+        id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceId'
+        mcp_server_id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedMcpServerId'
+        name:
+          description: The display name of the MCP server.
+          type: string
+          example: GitHub
+        action:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceAction'
+        decision:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceDecision'
+        policy_ids:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourcePolicyIds'
+        warnings:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceWarnings'
+      example:
+        type: MCP
+        gateway_id: 1f0c6a2e-7b3d-4e8f-9a1b-2c3d4e5f6a70
+        id: 8e2f4a6c-1b3d-4e5f-9a7b-0c1d2e3f4a5b
+        mcp_server_id: github
+        name: GitHub
+        action: Connect
+        decision: deny
+        policy_ids: []
+        warnings:
+          - resource_acls_configured
+      required:
+        - type
+        - gateway_id
+        - id
+        - mcp_server_id
+        - name
+        - action
+        - decision
+        - policy_ids
+    KongPrincipalAuthorizedToolResource:
+      description: 'A tool exposed by an MCP server, matched by its name.'
+      type: object
+      properties:
+        type:
+          description: 'The resource''s type, an MCP tool.'
+          type: string
+          enum:
+            - Tool
+        gateway_id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceGatewayId'
+        name:
+          description: 'The tool name, lower-cased.'
+          type: string
+          example: add_issue_comment
+        mcp_server_id:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedMcpServerId'
+        action:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceAction'
+        decision:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceDecision'
+        policy_ids:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourcePolicyIds'
+        warnings:
+          $ref: '#/components/schemas/KongPrincipalAuthorizedResourceWarnings'
+      example:
+        type: Tool
+        gateway_id: 1f0c6a2e-7b3d-4e8f-9a1b-2c3d4e5f6a70
+        name: add_issue_comment
+        mcp_server_id: github
+        action: CallTool
+        decision: allow
+        policy_ids:
+          - 3f8a1c2e-9b4d-4c6e-8a1f-2d7e5b9c0a41#1
+      required:
+        - type
+        - gateway_id
+        - name
+        - mcp_server_id
+        - action
+        - decision
+        - policy_ids
     KongGroupName:
       description: |
         Human-readable name of the group. Must start and end with a letter or a digit. Letters, digits, and hyphens are allowed in between.
@@ -46231,6 +46876,133 @@ components:
         - managed_by
         - provisioned_by
         - team_manager
+    LookupPrincipalBody:
+      description: |
+        The request payload for looking up a principal by identity.
+        The lookup is read-only and resolves at most one principal.
+      type: object
+      properties:
+        fetch_by:
+          $ref: '#/components/schemas/LookupBy'
+      required:
+        - fetch_by
+    LookupBy:
+      description: |
+        The identity used to look up a principal. The `type` field
+        determines the identity kind and the required fields.
+      discriminator:
+        propertyName: type
+        mapping:
+          custom: '#/components/schemas/LookupByCustom'
+          oidc: '#/components/schemas/LookupByOIDC'
+          auth_server_client: '#/components/schemas/LookupByAuthServerClient'
+          control_plane_consumer: '#/components/schemas/LookupByCPConsumer'
+      oneOf:
+        - $ref: '#/components/schemas/LookupByCustom'
+        - $ref: '#/components/schemas/LookupByOIDC'
+        - $ref: '#/components/schemas/LookupByAuthServerClient'
+        - $ref: '#/components/schemas/LookupByCPConsumer'
+    LookupByCustom:
+      description: |
+        Looks up a principal by a custom identity key/value pair. Reserved
+        `kong:` keys match case-insensitively; customer-defined keys match
+        exactly.
+      type: object
+      properties:
+        type:
+          type: string
+          const: custom
+        key:
+          description: The custom identity key.
+          type: string
+          minLength: 1
+        value:
+          description: The custom identity value.
+          type: string
+          minLength: 1
+      required:
+        - type
+        - key
+        - value
+    LookupByOIDC:
+      description: Looks up a principal by an OIDC issuer and claim.
+      type: object
+      properties:
+        type:
+          type: string
+          const: oidc
+        issuer:
+          description: The OIDC issuer URL that issued the claims.
+          type: string
+          format: uri
+          minLength: 1
+        claim:
+          description: |
+            The OIDC claim to match: an object with the claim name and the
+            expected value.
+          type: object
+          properties:
+            name:
+              description: The name of the OIDC claim.
+              type: string
+              minLength: 1
+            value:
+              description: The value of the OIDC claim.
+              type: string
+              minLength: 1
+          required:
+            - name
+            - value
+      required:
+        - type
+        - issuer
+        - claim
+    LookupByAuthServerClient:
+      description: Looks up a principal by an auth server client identity.
+      type: object
+      properties:
+        type:
+          type: string
+          const: auth_server_client
+        auth_server_id:
+          description: The auth server ID.
+          type: string
+          format: uuid
+        client_id:
+          description: The client ID registered at the auth server.
+          type: string
+          minLength: 1
+      required:
+        - type
+        - auth_server_id
+        - client_id
+    LookupByCPConsumer:
+      description: |
+        Looks up a principal by a Kong consumer identity in a control plane.
+        The control plane ID is part of the lookup because this endpoint has
+        no control-plane context of its own.
+      type: object
+      properties:
+        type:
+          type: string
+          const: control_plane_consumer
+        control_plane_id:
+          description: The control plane the consumer belongs to.
+          type: string
+          minLength: 1
+        consumer_id:
+          description: The unique identifier of the Kong consumer.
+          type: string
+          minLength: 1
+        workspace_id:
+          description: |
+            The workspace within the control plane. When omitted, the lookup
+            matches a consumer identity with no workspace.
+          type: string
+      required:
+        - type
+        - control_plane_id
+        - consumer_id
     KongPrincipalIdentityBody:
       discriminator:
         propertyName: type
@@ -46666,6 +47438,19 @@ components:
           $ref: '#/components/schemas/VaultCredentialSelector'
         priority:
           $ref: '#/components/schemas/VaultCredentialPriority'
+    PatchVaultProviderCredentialBody:
+      description: Partial update of a shared credential. Only the fields present in the body change; omitted fields keep their current values. The stored secret value is not patchable; PUT replaces it.
+      type: object
+      properties:
+        selector:
+          description: 'New CEL expression deciding which callers this credential applies to, or null to remove the selector and make this the provider''s default credential (its priority is cleared with it). Omit to keep the current value.'
+          type: string
+          nullable: true
+          x-omitempty: true
+        priority:
+          description: 'New order for a selector-bearing credential, lowest first. Omit to keep the current value. Setting a priority on a credential with no selector (current or new) is rejected.'
+          type: integer
+          minimum: 0
     VaultCredentialSelector:
       description: 'CEL expression deciding which callers this credential applies to. Omit to make it the provider''s default, which applies to every caller and is considered after all the others.'
       type: string
@@ -47282,6 +48067,7 @@ components:
       enum:
         - group
         - team
+        - project
       nullable: true
       x-speakeasy-unknown-values: allow
     KongGroupKind:
@@ -47301,6 +48087,7 @@ components:
       enum:
         - group
         - team
+        - project
       x-speakeasy-unknown-values: allow
     ExpiresAtNullable:
       description: An ISO-8601 timestamp representation of entity expiration date.
@@ -127085,6 +127872,8 @@ components:
               konnect_managed:
                 description: The system account is managed by Konnect (true/false).
                 type: boolean
+              managed_by:
+                $ref: '#/components/schemas/ManagedBy'
             required:
               - name
               - description
@@ -127102,6 +127891,8 @@ components:
               description:
                 description: Description of the system account.
                 type: string
+              managed_by:
+                $ref: '#/components/schemas/ManagedByUpdate'
       description: The request schema for the update system account request.
     UpdateSystemAccountAccessToken:
       content:
@@ -127631,6 +128422,13 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/CreatePrincipalBody'
+    LookupPrincipalRequest:
+      description: Lookup request for resolving a principal by identity
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LookupPrincipalBody'
     ReplacePrincipalRequest:
       description: Principal to be replaced
       required: true
@@ -127799,6 +128597,13 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/SetVaultProviderCredentialBody'
+    PatchVaultProviderCredentialRequest:
+      description: Shared credential fields to update; omitted fields are unchanged
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PatchVaultProviderCredentialBody'
     CreateVaultKeyRequest:
       description: Vault key to be created
       required: true
@@ -134264,6 +135069,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ListKongPrincipalGroups'
+    ListKongPrincipalAuthorizedResourcesResponse:
+      description: A principal's access to the organization's AI resources
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ListKongPrincipalAuthorizedResources'
     KongGroupResponse:
       description: Response containing a single group object
       content:
@@ -138383,7 +139194,7 @@ x-input-schemas:
     version: 2.2.0
     path: src/konnect/definitions/application-auth-strategies/v2/openapi.yaml
   - title: Konnect Cloud Gateways
-    version: 2.6.0
+    version: 2.7.0
     path: src/konnect/definitions/cloud-gateways/v2/openapi.yaml
   - title: Konnect Control Planes Configuration
     version: 3.16.0
@@ -138395,10 +139206,10 @@ x-input-schemas:
     version: 1.4.0
     path: src/konnect/definitions/houdini-event-gateways/v1/openapi.yaml
   - title: Konnect Identity
-    version: 3.12.0
+    version: 3.12.1
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
-    version: 1.40.0
+    version: 1.41.0
     path: src/konnect/definitions/kong-identity/v2/openapi.yaml
   - title: Konnect Context Mesh
     version: 1.49.0
@@ -138410,13 +139221,13 @@ x-input-schemas:
     version: 1.6.0
     path: src/konnect/definitions/metering-and-billing/v3/openapi.yaml
   - title: Konnect Model Instances
-    version: 1.6.0
+    version: 1.7.1
     path: src/konnect/definitions/model-instances/v1/openapi.yaml
   - title: Konnect Notification Hub
-    version: 1.2.1
+    version: 1.2.2
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.22.3
+    version: 3.22.4
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
