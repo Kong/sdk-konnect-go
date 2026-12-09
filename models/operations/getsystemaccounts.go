@@ -20,6 +20,12 @@ type GetSystemAccountsQueryParamFilter struct {
 	Description *components.LegacyStringFieldFilter `queryParam:"name=description"`
 	// Filter by a boolean value (true/false).
 	KonnectManaged *bool `queryParam:"name=konnect_managed"`
+	// Filters on the resource's `managed_by` field using dot-notation, for example
+	// `filter[managed_by.tool]=terraform`.
+	// Supported operators are `eq`, `contains`, and `exists`. Well-known keys are `tool`,
+	// `service`, `version`, `repository`, and `namespace`.
+	//
+	ManagedBy map[string]components.LegacyStringFieldFilterWithExists `queryParam:"name=managed_by"`
 }
 
 func (g *GetSystemAccountsQueryParamFilter) GetName() *components.LegacyStringFieldFilter {
@@ -41,6 +47,13 @@ func (g *GetSystemAccountsQueryParamFilter) GetKonnectManaged() *bool {
 		return nil
 	}
 	return g.KonnectManaged
+}
+
+func (g *GetSystemAccountsQueryParamFilter) GetManagedBy() map[string]components.LegacyStringFieldFilterWithExists {
+	if g == nil {
+		return nil
+	}
+	return g.ManagedBy
 }
 
 type GetSystemAccountsRequest struct {

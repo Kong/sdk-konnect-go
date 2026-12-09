@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var ListNotificationsServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type ListNotificationsRequest struct {
 	// Request the next page of data, starting with the item before this parameter.
 	PageBefore *string `queryParam:"style=form,explode=true,name=page[before]"`

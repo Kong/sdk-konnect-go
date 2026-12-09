@@ -8,16 +8,20 @@ import (
 	"net/http"
 )
 
-type ListEventSubscriptionsRequest struct {
-	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+var ListEventSubscriptionsServerList = []string{
+	"https://global.api.konghq.com/",
 }
 
-func (l *ListEventSubscriptionsRequest) GetEventID() string {
+type ListEventSubscriptionsRequest struct {
+	// Formatted string ID of the notification event.
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
+}
+
+func (l *ListEventSubscriptionsRequest) GetEventType() string {
 	if l == nil {
 		return ""
 	}
-	return l.EventID
+	return l.EventType
 }
 
 type ListEventSubscriptionsResponse struct {

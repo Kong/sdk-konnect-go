@@ -18,7 +18,7 @@ import (
 	"net/url"
 )
 
-// Destinations - Operations related to http destinations and their deliveries. Only an org admin can use these operations. The destination routes exist only when http destinations are enabled.
+// Destinations - Operations related to webhook destinations and their deliveries. Only an org admin can use these operations. The destination routes exist only when webhook destinations are enabled.
 type Destinations struct {
 	rootSDK          *SDK
 	sdkConfiguration config.SDKConfiguration
@@ -48,12 +48,11 @@ func (s *Destinations) ListDeliveries(ctx context.Context, request operations.Li
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListDeliveriesServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/deliveries")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -320,12 +319,11 @@ func (s *Destinations) ListDestinations(ctx context.Context, request operations.
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListDestinationsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/destinations")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -578,8 +576,8 @@ func (s *Destinations) ListDestinations(ctx context.Context, request operations.
 }
 
 // CreateDestination - Create a destination
-// Creates an HTTP destination for organization event notifications. You can create up to 50 destinations for an organization.
-// The response includes the signing secret. Save it when you create the destination; later responses do not include it.
+// Creates a destination for organization event notifications. You can create up to 50 destinations for an organization.
+// For an HTTP destination, the response includes the signing secret. Save it when you create the destination; later responses do not include it.
 func (s *Destinations) CreateDestination(ctx context.Context, request components.DestinationCreatePayload, opts ...operations.Option) (*operations.CreateDestinationResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -593,12 +591,11 @@ func (s *Destinations) CreateDestination(ctx context.Context, request components
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.CreateDestinationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/destinations")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -893,12 +890,11 @@ func (s *Destinations) GetDestination(ctx context.Context, destinationID string,
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.GetDestinationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -1166,12 +1162,11 @@ func (s *Destinations) UpdateDestination(ctx context.Context, destinationID stri
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.UpdateDestinationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -1489,12 +1484,11 @@ func (s *Destinations) DeleteDestination(ctx context.Context, destinationID stri
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.DeleteDestinationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -1743,12 +1737,11 @@ func (s *Destinations) GetDestinationDelivery(ctx context.Context, destinationID
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.GetDestinationDeliveryServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}/deliveries/{deliveryId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2017,12 +2010,11 @@ func (s *Destinations) ResendDestinationDelivery(ctx context.Context, destinatio
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ResendDestinationDeliveryServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}/deliveries/{deliveryId}/resend", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2352,12 +2344,11 @@ func (s *Destinations) RotateDestinationSecret(ctx context.Context, destinationI
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.RotateDestinationSecretServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}/secret/rotate", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2641,12 +2632,11 @@ func (s *Destinations) ListDestinationSubscriptions(ctx context.Context, request
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListDestinationSubscriptionsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}/subscriptions", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2939,12 +2929,11 @@ func (s *Destinations) TestDestination(ctx context.Context, destinationID string
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.TestDestinationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/destinations/{destinationId}/test", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)

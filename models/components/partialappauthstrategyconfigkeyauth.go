@@ -19,6 +19,15 @@ func (e PartialAppAuthStrategyConfigKeyAuthUnit) ToPointer() *PartialAppAuthStra
 	return &e
 }
 
+// PartialAppAuthStrategyConfigKeyAuthUnitValues returns every known PartialAppAuthStrategyConfigKeyAuthUnit value in schema order.
+func PartialAppAuthStrategyConfigKeyAuthUnitValues() []PartialAppAuthStrategyConfigKeyAuthUnit {
+	return []PartialAppAuthStrategyConfigKeyAuthUnit{
+		PartialAppAuthStrategyConfigKeyAuthUnitDays,
+		PartialAppAuthStrategyConfigKeyAuthUnitWeeks,
+		PartialAppAuthStrategyConfigKeyAuthUnitYears,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *PartialAppAuthStrategyConfigKeyAuthUnit) IsExact() bool {
 	if e != nil {
@@ -68,6 +77,8 @@ type PartialAppAuthStrategyConfigKeyAuth struct {
 	KeyNames []string `json:"key_names,omitempty"`
 	// Default maximum Time-To-Live for keys created under this strategy. Set to null to unset.
 	TTL *PartialAppAuthStrategyConfigKeyAuthTTL `json:"ttl,omitempty"`
+	// Whether admin-imported API keys are accepted for applications using this strategy (the admin key-import endpoint returns 403 while this is false). Defaults to false.
+	AllowKeyImport *bool `default:"false" json:"allow_key_import"`
 }
 
 func (p PartialAppAuthStrategyConfigKeyAuth) MarshalJSON() ([]byte, error) {
@@ -93,4 +104,11 @@ func (p *PartialAppAuthStrategyConfigKeyAuth) GetTTL() *PartialAppAuthStrategyCo
 		return nil
 	}
 	return p.TTL
+}
+
+func (p *PartialAppAuthStrategyConfigKeyAuth) GetAllowKeyImport() *bool {
+	if p == nil {
+		return nil
+	}
+	return p.AllowKeyImport
 }

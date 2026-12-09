@@ -17,6 +17,15 @@ type CreatePrincipalKeyBodyImported struct {
 	Secret string  `json:"secret"`
 	// An ISO-8601 timestamp representation of entity expiration date.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+	//
+	// Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+	// Values must be 1–127 characters long and must not be empty.
+	// Keys and values must not contain spaces or control characters.
+	//
+	ManagedBy map[string]string `json:"managed_by,omitempty"`
+	// A map of metadata key-value pairs associated with this entity. This metadata is passed to the data plane to enrich the execution context. During authentication, metadata is inherited and overridden in a hierarchical manner: Directory metadata is inherited by Principals, which is then inherited and overridden by Credentials.
+	Metadata map[string]KongIdentityMetadata `json:"metadata,omitempty"`
 }
 
 func (c CreatePrincipalKeyBodyImported) MarshalJSON() ([]byte, error) {
@@ -53,4 +62,18 @@ func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() *time.Time {
 		return nil
 	}
 	return c.ExpiresAt
+}
+
+func (c *CreatePrincipalKeyBodyImported) GetManagedBy() map[string]string {
+	if c == nil {
+		return nil
+	}
+	return c.ManagedBy
+}
+
+func (c *CreatePrincipalKeyBodyImported) GetMetadata() map[string]KongIdentityMetadata {
+	if c == nil {
+		return nil
+	}
+	return c.Metadata
 }

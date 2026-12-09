@@ -7,6 +7,12 @@ type PrivateDNSFilterParameters struct {
 	// Filter using **one** of the following operators: `eq`, `oeq`, `neq`, `contains`, `ocontains`
 	Name  *CloudGatewaysStringFieldFilterOverride `queryParam:"name=name"`
 	State *PrivateDNSStateFieldFilter             `queryParam:"name=state"`
+	// Filters on the resource's `managed_by` field using dot-notation, for example
+	// `filter[managed_by.tool]=terraform`.
+	// Supported operators are `eq`, `contains`, and `exists`. Well-known keys are `tool`,
+	// `service`, `version`, `repository`, and `namespace`.
+	//
+	ManagedBy map[string]LegacyStringFieldFilterWithExists `queryParam:"name=managed_by"`
 }
 
 func (p *PrivateDNSFilterParameters) GetName() *CloudGatewaysStringFieldFilterOverride {
@@ -21,4 +27,11 @@ func (p *PrivateDNSFilterParameters) GetState() *PrivateDNSStateFieldFilter {
 		return nil
 	}
 	return p.State
+}
+
+func (p *PrivateDNSFilterParameters) GetManagedBy() map[string]LegacyStringFieldFilterWithExists {
+	if p == nil {
+		return nil
+	}
+	return p.ManagedBy
 }

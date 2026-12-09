@@ -1,6 +1,6 @@
 # AICostNotificationDeliveryDeliveredStatus
 
-Slack's webhook answered with a `2xx` status, or the email was queued for every recipient at Konnect's email service. A later rejection, suppression, or bounce by the email service doesn't change this status.
+Slack's webhook answered with a `2xx` status, the email was queued for every recipient at Konnect's email service, or Konnect Notification Hub accepted the event for delivery. A later rejection, suppression, or bounce by the email service doesn't change this status, and neither does Konnect Notification Hub dropping the event later.
 
 ## Example Usage
 

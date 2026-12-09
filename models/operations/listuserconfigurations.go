@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var ListUserConfigurationsServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type ListUserConfigurationsRequest struct {
 	// Filters a collection of configurations.
 	Filter *components.ConfigurationFilterParameters `queryParam:"style=deepObject,explode=true,name=filter"`

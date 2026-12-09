@@ -3,7 +3,7 @@
 
 package sdkkonnectgo
 
-// Generated from OpenAPI doc version 3.21.1 and generator version 2.961.1
+// Generated from OpenAPI doc version 3.22.4 and generator version 2.969.7
 
 import (
 	"context"
@@ -65,7 +65,7 @@ type SDK struct {
 	UsageEvents *UsageEvents
 	// Exports copy the organization's cost and usage data into files to download. These operations manage one-time exports and export schedules, and download the files.
 	Exports *Exports
-	// Notification channels are the email recipient lists and Slack incoming webhooks that budget alerts go to. These operations manage the channels and send test messages.
+	// Notification channels are the email recipient lists, Slack incoming webhooks, and Konnect webhook channels that budget alerts go to. These operations manage the channels and send test messages.
 	NotificationChannels *NotificationChannels
 	// API related to the management of Konnect AI Gateway resources.
 	AIGateways *AIGateways
@@ -273,9 +273,9 @@ type SDK struct {
 	Mesh               *Mesh
 	// Operations related to notifications
 	Notifications *Notifications
-	// Operations related to org scoped notifications and their org subscriptions. The http channel of an org scoped notification is set up for the whole organization, and no user can switch it on or off. Only an org admin can use these operations. The routes exist only when http destinations are enabled.
+	// Operations related to org scoped notifications and their org subscriptions. The webhook channel of an org scoped notification is set up for the whole organization, and no user can switch it on or off. Only an org admin can use these operations. The routes exist only when webhook destinations are enabled.
 	OrgConfigurations *OrgConfigurations
-	// Operations related to http destinations and their deliveries. Only an org admin can use these operations. The destination routes exist only when http destinations are enabled.
+	// Operations related to webhook destinations and their deliveries. Only an org admin can use these operations. The destination routes exist only when webhook destinations are enabled.
 	Destinations *Destinations
 	// Resource mappings represent the link between a resource and a service.
 	// Once a resource is mapped to a service, a rich view of the resource will be presented on the service page.
@@ -418,13 +418,13 @@ type SDK struct {
 	// directories can be used across multiple control planes.
 	//
 	KongIdentityDirectories *KongIdentityDirectories
-	// Groups organize principals, or other groups, within a directory for authorization purposes.
-	//
-	PrincipalGroup *PrincipalGroup
 	// Principals represent identities within a directory that can be authenticated and authorized.
 	// Each principal can have associated metadata and API keys for authentication purposes.
 	//
 	KongPrincipal *KongPrincipal
+	// Groups organize principals, or other groups, within a directory for authorization purposes.
+	//
+	PrincipalGroup *PrincipalGroup
 	// Credentials are authentication secrets associated with principals. Supported credential types are
 	// API keys (system-generated or imported) and basic auth username/password pairs.
 	//
@@ -615,12 +615,12 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
-		SDKVersion: "0.89.0",
+		SDKVersion: "0.90.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.89.0 2.961.1 3.21.1 github.com/Kong/sdk-konnect-go",
-			SDKVersion:        "0.89.0",
-			GenVersion:        "2.961.1",
-			OpenAPIDocVersion: "3.21.1",
+			UserAgent:         "speakeasy-sdk/go 0.90.0 2.969.7 3.22.4 github.com/Kong/sdk-konnect-go",
+			SDKVersion:        "0.90.0",
+			GenVersion:        "2.969.7",
+			OpenAPIDocVersion: "3.22.4",
 			ServerList:        ServerList,
 		},
 		hooks: hooks.New(),
@@ -755,8 +755,8 @@ func New(opts ...SDKOption) *SDK {
 	sdk.Dashboards = newDashboards(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.DCRProviders = newDCRProviders(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongIdentityDirectories = newKongIdentityDirectories(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.PrincipalGroup = newPrincipalGroup(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongPrincipal = newKongPrincipal(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.PrincipalGroup = newPrincipalGroup(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongPrincipalCredential = newKongPrincipalCredential(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongPrincipalIdentity = newKongPrincipalIdentity(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.TokenVaultCredentials = newTokenVaultCredentials(sdk, sdk.sdkConfiguration, sdk.hooks)

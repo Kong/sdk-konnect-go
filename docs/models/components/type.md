@@ -1,6 +1,6 @@
 # Type
 
-Whether the channel sends email or posts to Slack.
+Whether the channel sends email, posts to Slack, or publishes to Konnect Notification Hub.
 
 ## Example Usage
 
@@ -18,7 +18,8 @@ custom := components.Type("custom_value")
 
 ## Values
 
-| Name        | Value       |
-| ----------- | ----------- |
-| `TypeEmail` | email       |
-| `TypeSlack` | slack       |
+| Name                 | Value                |
+| -------------------- | -------------------- |
+| `TypeEmail`          | email                |
+| `TypeSlack`          | slack                |
+| `TypeKonnectWebhook` | konnect_webhook      |

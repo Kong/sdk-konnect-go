@@ -1,13 +1,29 @@
 # KongGroupMember
 
-Identifies a single member (principal or group) of a group.
 
+## Supported Types
 
+### KongPrincipalEntityGroupMember
 
-## Fields
+```go
+kongGroupMember := components.CreateKongGroupMemberPrincipal(components.KongPrincipalEntityGroupMember{/* values here */})
+```
 
-| Field                                                                                            | Type                                                                                             | Required                                                                                         | Description                                                                                      | Example                                                                                          |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `ID`                                                                                             | `string`                                                                                         | :heavy_check_mark:                                                                               | Contains a unique identifier used for this resource.                                             | 5f9fd312-a987-4628-b4c5-bb4f4fddd5f7                                                             |
-| `Type`                                                                                           | [components.KongGroupMembershipType](../../models/components/konggroupmembershiptype.md)         | :heavy_check_mark:                                                                               | Classifies the kind of member referenced by a group membership entry.<br/>                       |                                                                                                  |
-| `DisplayName`                                                                                    | `*string`                                                                                        | :heavy_minus_sign:                                                                               | Human-readable name of the member. For a principal, its `display_name`; for a group, its `name`. |                                                                                                  |
+### KongGroupEntityGroupMember
+
+```go
+kongGroupMember := components.CreateKongGroupMemberGroup(components.KongGroupEntityGroupMember{/* values here */})
+```
+
+## Union Discrimination
+
+Use the `Type` field to determine which variant is active, then access the corresponding field:
+
+```go
+switch kongGroupMember.Type {
+	case components.KongGroupMemberTypePrincipal:
+		// kongGroupMember.KongPrincipalEntityGroupMember is populated
+	case components.KongGroupMemberTypeGroup:
+		// kongGroupMember.KongGroupEntityGroupMember is populated
+}
+```

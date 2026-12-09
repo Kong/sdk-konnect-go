@@ -11,6 +11,21 @@ import (
 
 // KongPrincipalSDK is a generated interface.
 type KongPrincipalSDK interface {
+	// FetchPrincipal - Look up a Principal by identity
+	// Resolves the single principal that holds the requested identity.
+	// Read-only: the endpoint never creates or modifies principals or
+	// identities.
+	//
+	// The per-directory uniqueness of identities guarantees at most one
+	// match. `404` when no principal holds the identity.
+	//
+	// By default only active principals resolve; set `include_inactive` to
+	// also resolve inactive (deactivated) principals. The response's
+	// `active` field reports the state either way.
+	//
+	// For `custom` identities, reserved `kong:` keys match
+	// case-insensitively; customer-defined keys match exactly.
+	FetchPrincipal(ctx context.Context, request operations.FetchPrincipalRequest, opts ...operations.Option) (*operations.FetchPrincipalResponse, error)
 	// ImportOrgChart - Import user principals from a canonical CSV
 	// Imports user principals in bulk from a canonical CSV file. Each row
 	// creates one user principal — tagged hris_import, stamped with the
@@ -44,6 +59,29 @@ type KongPrincipalSDK interface {
 	// DeletePrincipal - Delete a Principal
 	// Permanently deletes a principal from the directory.
 	DeletePrincipal(ctx context.Context, directoryID string, principalID string, opts ...operations.Option) (*operations.DeletePrincipalResponse, error)
+	// ListPrincipalAuthorizedResources - List a principal's resource access
+	// Lists the AI resources the principal is, or is not, authorized to access:
+	// models, MCP servers, and MCP tools served by the organization's AI gateways that
+	// enforce access policies. It returns one entry per resource per AI gateway
+	// (control plane), denied resources included, with the action that guards the
+	// resource and the access decision. The principal is evaluated against the
+	// organization's access policies with its metadata and every group it belongs to,
+	// including groups inherited through nested teams.
+	//
+	// Only AI gateways with the access policy engine enabled are reported; resources
+	// on other gateways are not. Disabled models and MCP servers are not reported.
+	// Access control lists configured on a model or MCP server itself are not
+	// evaluated and may still deny a request the access policies allow; such entries
+	// carry the `resource_acls_configured` warning.
+	//
+	// Each entry is evaluated on its own: a `Tool` entry does not account for the
+	// `Connect` decision on its MCP server, so a tool reported as `allow` is only
+	// reachable when the server's `Connect` entry is `allow` too.
+	//
+	// A `Model` entry's `model_id`, tool names, and MCP server ids are reported
+	// lower-cased, the way policies match them; an MCP entry's `name` is the
+	// server's display name.
+	ListPrincipalAuthorizedResources(ctx context.Context, request operations.ListPrincipalAuthorizedResourcesRequest, opts ...operations.Option) (*operations.ListPrincipalAuthorizedResourcesResponse, error)
 	// ListPrincipalGroups - List the groups of a principal
 	// Retrieves a paginated list of every group the principal belongs to, of any type, including memberships inherited through nested teams. Results are ordered by when the membership was created, oldest first.
 	ListPrincipalGroups(ctx context.Context, request operations.ListPrincipalGroupsRequest, opts ...operations.Option) (*operations.ListPrincipalGroupsResponse, error)

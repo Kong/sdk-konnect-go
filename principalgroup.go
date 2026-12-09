@@ -360,7 +360,7 @@ func (s *PrincipalGroup) CreateGroup(ctx context.Context, directoryID string, cr
 
 // ListGroups - List all the Groups of a Directory
 // Retrieves a paginated list of all groups within the specified directory.
-// Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, or type.
+// Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, kind, or type.
 func (s *PrincipalGroup) ListGroups(ctx context.Context, request operations.ListGroupsRequest, opts ...operations.Option) (*operations.ListGroupsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1494,7 +1494,7 @@ func (s *PrincipalGroup) CreateGroupKey(ctx context.Context, request operations.
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
-	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "CreatePrincipalKeyBody", "json", `request:"mediaType=application/json"`)
+	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "CreateGroupKeyBody", "json", `request:"mediaType=application/json"`)
 	if err != nil {
 		return nil, err
 	}
@@ -1634,12 +1634,12 @@ func (s *PrincipalGroup) CreateGroupKey(ctx context.Context, request operations.
 				return nil, err
 			}
 
-			var out components.KongPrincipalKeyWithSecret
+			var out components.KongGroupKeyWithSecret
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 				return nil, err
 			}
 
-			res.KongPrincipalKeyWithSecret = &out
+			res.KongGroupKeyWithSecret = &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {
@@ -1949,12 +1949,12 @@ func (s *PrincipalGroup) ListGroupKeys(ctx context.Context, request operations.L
 				return nil, err
 			}
 
-			var out components.ListKongPrincipalKeys
+			var out components.ListKongGroupKeys
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 				return nil, err
 			}
 
-			res.ListKongPrincipalKeys = &out
+			res.ListKongGroupKeys = &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {
@@ -2085,7 +2085,7 @@ func (s *PrincipalGroup) UpdateGroupKey(ctx context.Context, request operations.
 		OAuth2Scopes:     nil,
 		SecuritySource:   s.sdkConfiguration.Security,
 	}
-	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "UpdatePrincipalKeyBody", "json", `request:"mediaType=application/json"`)
+	bodyReader, reqContentType, err := utils.SerializeRequestBody(ctx, request, false, false, "UpdateGroupKeyBody", "json", `request:"mediaType=application/json"`)
 	if err != nil {
 		return nil, err
 	}
@@ -2225,12 +2225,12 @@ func (s *PrincipalGroup) UpdateGroupKey(ctx context.Context, request operations.
 				return nil, err
 			}
 
-			var out components.KongPrincipalKey
+			var out components.KongGroupKey
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 				return nil, err
 			}
 
-			res.KongPrincipalKey = &out
+			res.KongGroupKey = &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {
@@ -2536,12 +2536,12 @@ func (s *PrincipalGroup) GetGroupKey(ctx context.Context, request operations.Get
 				return nil, err
 			}
 
-			var out components.KongPrincipalKey
+			var out components.KongGroupKey
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 				return nil, err
 			}
 
-			res.KongPrincipalKey = &out
+			res.KongGroupKey = &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

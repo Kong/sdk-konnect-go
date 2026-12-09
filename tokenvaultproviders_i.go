@@ -65,6 +65,15 @@ type TokenVaultProvidersSDK interface {
 	// authorization_code providers (the latter re-mints a fresh enrollment URL).
 	// Returns 404 when no secret/credential exists yet for this provider.
 	UpdateVaultProviderCredential(ctx context.Context, request operations.UpdateVaultProviderCredentialRequest, opts ...operations.Option) (*operations.UpdateVaultProviderCredentialResponse, error)
+	// PatchVaultProviderCredential - Partially update a shared credential
+	// Updates only the fields present in the request body and returns 200
+	// with the updated credential body, which lets an admin change a
+	// selector or priority without re-sending the secret. The stored secret
+	// value itself is not patchable; PUT replaces it together with the rest
+	// of the credential. Setting selector to null removes it, making this
+	// the provider's default credential (its priority is cleared with it).
+	// Returns 404 when no secret/credential exists yet for this provider.
+	PatchVaultProviderCredential(ctx context.Context, request operations.PatchVaultProviderCredentialRequest, opts ...operations.Option) (*operations.PatchVaultProviderCredentialResponse, error)
 	// DeleteVaultProviderCredential - Delete a specific provider credential
 	DeleteVaultProviderCredential(ctx context.Context, request operations.DeleteVaultProviderCredentialRequest, opts ...operations.Option) (*operations.DeleteVaultProviderCredentialResponse, error)
 }

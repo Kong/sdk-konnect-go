@@ -8,8 +8,12 @@ import (
 	"net/http"
 )
 
+var RotateDestinationSecretServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type RotateDestinationSecretRequest struct {
-	// ID of the http destination, a UUID v7.
+	// ID of the destination, a UUID v7.
 	DestinationID string `pathParam:"style=simple,explode=false,name=destinationId"`
 }
 

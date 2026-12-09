@@ -4,8 +4,59 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
+
+type AIGatewayModelAPIConfigRouteType string
+
+const (
+	AIGatewayModelAPIConfigRouteTypeAIGatewayModelRouteConfig AIGatewayModelAPIConfigRouteType = "AIGatewayModelRouteConfig"
+)
+
+// AIGatewayModelAPIConfigRoute - The route of the model.
+type AIGatewayModelAPIConfigRoute struct {
+	AIGatewayModelRouteConfig *AIGatewayModelRouteConfig `queryParam:"inline" union:"member"`
+
+	Type AIGatewayModelAPIConfigRouteType
+}
+
+func CreateAIGatewayModelAPIConfigRouteAIGatewayModelRouteConfig(aiGatewayModelRouteConfig AIGatewayModelRouteConfig) AIGatewayModelAPIConfigRoute {
+	typ := AIGatewayModelAPIConfigRouteTypeAIGatewayModelRouteConfig
+
+	return AIGatewayModelAPIConfigRoute{
+		AIGatewayModelRouteConfig: &aiGatewayModelRouteConfig,
+		Type:                      typ,
+	}
+}
+
+func (u *AIGatewayModelAPIConfigRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayModelAPIConfigRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayModelRouteConfig AIGatewayModelRouteConfig = AIGatewayModelRouteConfig{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayModelRouteConfig, "", true, nil); err == nil {
+		u.AIGatewayModelRouteConfig = &aiGatewayModelRouteConfig
+		u.Type = AIGatewayModelAPIConfigRouteTypeAIGatewayModelRouteConfig
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayModelAPIConfigRoute", string(data))
+}
+
+func (u AIGatewayModelAPIConfigRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayModelRouteConfig != nil {
+		return utils.MarshalJSON(u.AIGatewayModelRouteConfig, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayModelAPIConfigRoute: all fields are null")
+}
 
 type ResponseStreaming string
 
@@ -17,6 +68,15 @@ const (
 
 func (e ResponseStreaming) ToPointer() *ResponseStreaming {
 	return &e
+}
+
+// ResponseStreamingValues returns every known ResponseStreaming value in schema order.
+func ResponseStreamingValues() []ResponseStreaming {
+	return []ResponseStreaming{
+		ResponseStreamingAllow,
+		ResponseStreamingAlways,
+		ResponseStreamingDeny,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -32,13 +92,18 @@ func (e *ResponseStreaming) IsExact() bool {
 
 // AIGatewayModelAPIConfigOutput - Routing, logging, and load balancing configuration for the model.
 type AIGatewayModelAPIConfigOutput struct {
-	// Configuration for an AI Gateway route.
-	Route AIGatewayModelRouteConfig `json:"route"`
+	// The route of the model.
+	Route AIGatewayModelAPIConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging           *AIGatewayLoggingConfig `json:"logging,omitempty"`
 	ResponseStreaming *ResponseStreaming      `default:"allow" json:"response_streaming"`
-	// Maximum size of request body to parse. Set to 0 for unlimited.
-	MaxRequestBodySize *int64 `default:"8388608" json:"max_request_body_size"`
+	// The maximum size, in bytes, of a request body that the gateway reads and sends to the model.
+	// A request with a larger body fails. Set to 0 for no limit.
+	// If you do not set a value, the gateway uses the request size limit that the model's providers publish,
+	// with defaults to 8 MB.
+	// If the targets use more than one provider, the gateway uses the highest of these limits.
+	//
+	MaxRequestBodySize *int64 `json:"max_request_body_size,omitempty"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfigOutput `json:"balancer,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
@@ -56,9 +121,9 @@ func (a *AIGatewayModelAPIConfigOutput) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AIGatewayModelAPIConfigOutput) GetRoute() AIGatewayModelRouteConfig {
+func (a *AIGatewayModelAPIConfigOutput) GetRoute() AIGatewayModelAPIConfigRoute {
 	if a == nil {
-		return AIGatewayModelRouteConfig{}
+		return AIGatewayModelAPIConfigRoute{}
 	}
 	return a.Route
 }
@@ -149,13 +214,18 @@ func (a *AIGatewayModelAPIConfigOutput) GetProxy() *AIGatewayProxyConfigOutput {
 
 // AIGatewayModelAPIConfig - Routing, logging, and load balancing configuration for the model.
 type AIGatewayModelAPIConfig struct {
-	// Configuration for an AI Gateway route.
-	Route AIGatewayModelRouteConfig `json:"route"`
+	// The route of the model.
+	Route AIGatewayModelAPIConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging           *AIGatewayLoggingConfig `json:"logging,omitempty"`
 	ResponseStreaming *ResponseStreaming      `default:"allow" json:"response_streaming"`
-	// Maximum size of request body to parse. Set to 0 for unlimited.
-	MaxRequestBodySize *int64 `default:"8388608" json:"max_request_body_size"`
+	// The maximum size, in bytes, of a request body that the gateway reads and sends to the model.
+	// A request with a larger body fails. Set to 0 for no limit.
+	// If you do not set a value, the gateway uses the request size limit that the model's providers publish,
+	// with defaults to 8 MB.
+	// If the targets use more than one provider, the gateway uses the highest of these limits.
+	//
+	MaxRequestBodySize *int64 `json:"max_request_body_size,omitempty"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfig `json:"balancer,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
@@ -173,9 +243,9 @@ func (a *AIGatewayModelAPIConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AIGatewayModelAPIConfig) GetRoute() AIGatewayModelRouteConfig {
+func (a *AIGatewayModelAPIConfig) GetRoute() AIGatewayModelAPIConfigRoute {
 	if a == nil {
-		return AIGatewayModelRouteConfig{}
+		return AIGatewayModelAPIConfigRoute{}
 	}
 	return a.Route
 }

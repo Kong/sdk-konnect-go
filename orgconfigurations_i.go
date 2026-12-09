@@ -23,11 +23,11 @@ type OrgConfigurationsSDK interface {
 	// Create a subscription for an org scoped event.
 	// The event ID to subscribe is placed in the URL. A destination may be used in multiple subscriptions.
 	// Only available to organization administrators.
-	CreateOrgSubscription(ctx context.Context, eventID string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error)
+	CreateOrgSubscription(ctx context.Context, eventType string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error)
 	// GetOrgSubscription - Get an org subscription
 	// Fetch the details of a single org scoped subscription.
 	// Only available to organization administrators.
-	GetOrgSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error)
+	GetOrgSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error)
 	// UpdateOrgSubscription - Update an org subscription
 	// Update the details of an org scoped subscription.
 	// Only available to organization administrators.
@@ -35,5 +35,5 @@ type OrgConfigurationsSDK interface {
 	// DeleteOrgSubscription - Delete an org subscription
 	// Delete an org scoped subscription.
 	// Only available to organization administrators.
-	DeleteOrgSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error)
+	DeleteOrgSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error)
 }

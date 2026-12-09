@@ -49,12 +49,12 @@ func (_m *MockOrgConfigurationsSDK) EXPECT() *MockOrgConfigurationsSDK_Expecter 
 }
 
 // CreateOrgSubscription provides a mock function for the type MockOrgConfigurationsSDK
-func (_mock *MockOrgConfigurationsSDK) CreateOrgSubscription(ctx context.Context, eventID string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error) {
+func (_mock *MockOrgConfigurationsSDK) CreateOrgSubscription(ctx context.Context, eventType string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, orgSubscriptionCreatePayload, opts)
+		tmpRet = _mock.Called(ctx, eventType, orgSubscriptionCreatePayload, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID, orgSubscriptionCreatePayload)
+		tmpRet = _mock.Called(ctx, eventType, orgSubscriptionCreatePayload)
 	}
 	ret := tmpRet
 
@@ -65,17 +65,17 @@ func (_mock *MockOrgConfigurationsSDK) CreateOrgSubscription(ctx context.Context
 	var r0 *operations.CreateOrgSubscriptionResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, components.OrgSubscriptionCreatePayload, ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error)); ok {
-		return returnFunc(ctx, eventID, orgSubscriptionCreatePayload, opts...)
+		return returnFunc(ctx, eventType, orgSubscriptionCreatePayload, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, components.OrgSubscriptionCreatePayload, ...operations.Option) *operations.CreateOrgSubscriptionResponse); ok {
-		r0 = returnFunc(ctx, eventID, orgSubscriptionCreatePayload, opts...)
+		r0 = returnFunc(ctx, eventType, orgSubscriptionCreatePayload, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.CreateOrgSubscriptionResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, components.OrgSubscriptionCreatePayload, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, orgSubscriptionCreatePayload, opts...)
+		r1 = returnFunc(ctx, eventType, orgSubscriptionCreatePayload, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -89,15 +89,15 @@ type MockOrgConfigurationsSDK_CreateOrgSubscription_Call struct {
 
 // CreateOrgSubscription is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload
 //   - opts ...operations.Option
-func (_e *MockOrgConfigurationsSDK_Expecter) CreateOrgSubscription(ctx any, eventID any, orgSubscriptionCreatePayload any, opts ...any) *MockOrgConfigurationsSDK_CreateOrgSubscription_Call {
+func (_e *MockOrgConfigurationsSDK_Expecter) CreateOrgSubscription(ctx any, eventType any, orgSubscriptionCreatePayload any, opts ...any) *MockOrgConfigurationsSDK_CreateOrgSubscription_Call {
 	return &MockOrgConfigurationsSDK_CreateOrgSubscription_Call{Call: _e.mock.On("CreateOrgSubscription",
-		append([]any{ctx, eventID, orgSubscriptionCreatePayload}, opts...)...)}
+		append([]any{ctx, eventType, orgSubscriptionCreatePayload}, opts...)...)}
 }
 
-func (_c *MockOrgConfigurationsSDK_CreateOrgSubscription_Call) Run(run func(ctx context.Context, eventID string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option)) *MockOrgConfigurationsSDK_CreateOrgSubscription_Call {
+func (_c *MockOrgConfigurationsSDK_CreateOrgSubscription_Call) Run(run func(ctx context.Context, eventType string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option)) *MockOrgConfigurationsSDK_CreateOrgSubscription_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -132,18 +132,18 @@ func (_c *MockOrgConfigurationsSDK_CreateOrgSubscription_Call) Return(createOrgS
 	return _c
 }
 
-func (_c *MockOrgConfigurationsSDK_CreateOrgSubscription_Call) RunAndReturn(run func(ctx context.Context, eventID string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error)) *MockOrgConfigurationsSDK_CreateOrgSubscription_Call {
+func (_c *MockOrgConfigurationsSDK_CreateOrgSubscription_Call) RunAndReturn(run func(ctx context.Context, eventType string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error)) *MockOrgConfigurationsSDK_CreateOrgSubscription_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // DeleteOrgSubscription provides a mock function for the type MockOrgConfigurationsSDK
-func (_mock *MockOrgConfigurationsSDK) DeleteOrgSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error) {
+func (_mock *MockOrgConfigurationsSDK) DeleteOrgSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID, opts)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID)
 	}
 	ret := tmpRet
 
@@ -154,17 +154,17 @@ func (_mock *MockOrgConfigurationsSDK) DeleteOrgSubscription(ctx context.Context
 	var r0 *operations.DeleteOrgSubscriptionResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error)); ok {
-		return returnFunc(ctx, eventID, subscriptionID, opts...)
+		return returnFunc(ctx, eventType, subscriptionID, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) *operations.DeleteOrgSubscriptionResponse); ok {
-		r0 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r0 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.DeleteOrgSubscriptionResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r1 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -178,15 +178,15 @@ type MockOrgConfigurationsSDK_DeleteOrgSubscription_Call struct {
 
 // DeleteOrgSubscription is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - subscriptionID string
 //   - opts ...operations.Option
-func (_e *MockOrgConfigurationsSDK_Expecter) DeleteOrgSubscription(ctx any, eventID any, subscriptionID any, opts ...any) *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call {
+func (_e *MockOrgConfigurationsSDK_Expecter) DeleteOrgSubscription(ctx any, eventType any, subscriptionID any, opts ...any) *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call {
 	return &MockOrgConfigurationsSDK_DeleteOrgSubscription_Call{Call: _e.mock.On("DeleteOrgSubscription",
-		append([]any{ctx, eventID, subscriptionID}, opts...)...)}
+		append([]any{ctx, eventType, subscriptionID}, opts...)...)}
 }
 
-func (_c *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call) Run(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option)) *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call {
+func (_c *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call) Run(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option)) *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -221,18 +221,18 @@ func (_c *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call) Return(deleteOrgS
 	return _c
 }
 
-func (_c *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call) RunAndReturn(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error)) *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call {
+func (_c *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call) RunAndReturn(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error)) *MockOrgConfigurationsSDK_DeleteOrgSubscription_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetOrgSubscription provides a mock function for the type MockOrgConfigurationsSDK
-func (_mock *MockOrgConfigurationsSDK) GetOrgSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error) {
+func (_mock *MockOrgConfigurationsSDK) GetOrgSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID, opts)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID)
 	}
 	ret := tmpRet
 
@@ -243,17 +243,17 @@ func (_mock *MockOrgConfigurationsSDK) GetOrgSubscription(ctx context.Context, e
 	var r0 *operations.GetOrgSubscriptionResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) (*operations.GetOrgSubscriptionResponse, error)); ok {
-		return returnFunc(ctx, eventID, subscriptionID, opts...)
+		return returnFunc(ctx, eventType, subscriptionID, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) *operations.GetOrgSubscriptionResponse); ok {
-		r0 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r0 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.GetOrgSubscriptionResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r1 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -267,15 +267,15 @@ type MockOrgConfigurationsSDK_GetOrgSubscription_Call struct {
 
 // GetOrgSubscription is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - subscriptionID string
 //   - opts ...operations.Option
-func (_e *MockOrgConfigurationsSDK_Expecter) GetOrgSubscription(ctx any, eventID any, subscriptionID any, opts ...any) *MockOrgConfigurationsSDK_GetOrgSubscription_Call {
+func (_e *MockOrgConfigurationsSDK_Expecter) GetOrgSubscription(ctx any, eventType any, subscriptionID any, opts ...any) *MockOrgConfigurationsSDK_GetOrgSubscription_Call {
 	return &MockOrgConfigurationsSDK_GetOrgSubscription_Call{Call: _e.mock.On("GetOrgSubscription",
-		append([]any{ctx, eventID, subscriptionID}, opts...)...)}
+		append([]any{ctx, eventType, subscriptionID}, opts...)...)}
 }
 
-func (_c *MockOrgConfigurationsSDK_GetOrgSubscription_Call) Run(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option)) *MockOrgConfigurationsSDK_GetOrgSubscription_Call {
+func (_c *MockOrgConfigurationsSDK_GetOrgSubscription_Call) Run(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option)) *MockOrgConfigurationsSDK_GetOrgSubscription_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -310,7 +310,7 @@ func (_c *MockOrgConfigurationsSDK_GetOrgSubscription_Call) Return(getOrgSubscri
 	return _c
 }
 
-func (_c *MockOrgConfigurationsSDK_GetOrgSubscription_Call) RunAndReturn(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error)) *MockOrgConfigurationsSDK_GetOrgSubscription_Call {
+func (_c *MockOrgConfigurationsSDK_GetOrgSubscription_Call) RunAndReturn(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error)) *MockOrgConfigurationsSDK_GetOrgSubscription_Call {
 	_c.Call.Return(run)
 	return _c
 }

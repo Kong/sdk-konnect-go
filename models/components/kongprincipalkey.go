@@ -8,6 +8,7 @@ import (
 	"time"
 )
 
+// KongPrincipalKey - An API key associated with a principal. `metadata` is always returned in key responses; it is never required on requests.
 type KongPrincipalKey struct {
 	// Contains a unique identifier used for this resource.
 	ID string `json:"id"`
@@ -27,6 +28,8 @@ type KongPrincipalKey struct {
 	// Keys and values must not contain spaces or control characters.
 	//
 	ManagedBy map[string]string `json:"managed_by"`
+	// A map of metadata key-value pairs associated with this entity. This metadata is passed to the data plane to enrich the execution context. During authentication, metadata is inherited and overridden in a hierarchical manner: Directory metadata is inherited by Principals, which is then inherited and overridden by Credentials.
+	Metadata map[string]KongIdentityMetadata `json:"metadata,omitempty"`
 }
 
 func (k KongPrincipalKey) MarshalJSON() ([]byte, error) {
@@ -80,4 +83,11 @@ func (k *KongPrincipalKey) GetManagedBy() map[string]string {
 		return map[string]string{}
 	}
 	return k.ManagedBy
+}
+
+func (k *KongPrincipalKey) GetMetadata() map[string]KongIdentityMetadata {
+	if k == nil {
+		return nil
+	}
+	return k.Metadata
 }

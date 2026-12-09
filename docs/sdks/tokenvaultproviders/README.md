@@ -19,6 +19,7 @@ Vault providers configure credential providers for token-vault enabled directori
 * [ListVaultProviderCredentials](#listvaultprovidercredentials) - List credential metadata for a provider
 * [GetVaultProviderCredential](#getvaultprovidercredential) - Get a specific credential
 * [UpdateVaultProviderCredential](#updatevaultprovidercredential) - Update a shared credential's value
+* [PatchVaultProviderCredential](#patchvaultprovidercredential) - Partially update a shared credential
 * [DeleteVaultProviderCredential](#deletevaultprovidercredential) - Delete a specific provider credential
 
 ## ListCredentialProviderTemplates
@@ -800,6 +801,78 @@ func main() {
 | sdkerrors.UnauthorizedError | 401                         | application/problem+json    |
 | sdkerrors.ForbiddenError    | 403                         | application/problem+json    |
 | sdkerrors.NotFoundError     | 404                         | application/problem+json    |
+| sdkerrors.SDKError          | 4XX, 5XX                    | \*/\*                       |
+
+## PatchVaultProviderCredential
+
+Updates only the fields present in the request body and returns 200
+with the updated credential body, which lets an admin change a
+selector or priority without re-sending the secret. The stored secret
+value itself is not patchable; PUT replaces it together with the rest
+of the credential. Setting selector to null removes it, making this
+the provider's default credential (its priority is cleared with it).
+Returns 404 when no secret/credential exists yet for this provider.
+
+
+### Example Usage
+
+<!-- UsageSnippet language="go" operationID="patchVaultProviderCredential" method="patch" path="/v2/directories/{directoryId}/vault/providers/{providerId}/credentials/{credentialId}" -->
+```go
+package main
+
+import(
+	"context"
+	"github.com/Kong/sdk-konnect-go/models/components"
+	sdkkonnectgo "github.com/Kong/sdk-konnect-go"
+	"github.com/Kong/sdk-konnect-go/models/operations"
+	"log"
+)
+
+func main() {
+    ctx := context.Background()
+
+    s := sdkkonnectgo.New(
+        sdkkonnectgo.WithSecurity(components.Security{
+            PersonalAccessToken: sdkkonnectgo.Pointer("<YOUR_BEARER_TOKEN_HERE>"),
+        }),
+    )
+
+    res, err := s.TokenVaultProviders.PatchVaultProviderCredential(ctx, operations.PatchVaultProviderCredentialRequest{
+        DirectoryID: "f0dc13c8-a80d-44d9-80a7-d71e7b905c37",
+        ProviderID: "926aa4e3-cae3-4d18-9b79-a33f8277a60d",
+        CredentialID: "f372f9d1-7ed7-47c8-8d29-e2fd99409000",
+        PatchVaultProviderCredentialBody: components.PatchVaultProviderCredentialBody{},
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+    if res.VaultProviderCredentialShared != nil {
+        // handle response
+    }
+}
+```
+
+### Parameters
+
+| Parameter                                                                                                        | Type                                                                                                             | Required                                                                                                         | Description                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ctx`                                                                                                            | [context.Context](https://pkg.go.dev/context#Context)                                                            | :heavy_check_mark:                                                                                               | The context to use for the request.                                                                              |
+| `request`                                                                                                        | [operations.PatchVaultProviderCredentialRequest](../../models/operations/patchvaultprovidercredentialrequest.md) | :heavy_check_mark:                                                                                               | The request object to use for the request.                                                                       |
+| `opts`                                                                                                           | [][operations.Option](../../models/operations/option.md)                                                         | :heavy_minus_sign:                                                                                               | The options for this request.                                                                                    |
+
+### Response
+
+**[*operations.PatchVaultProviderCredentialResponse](../../models/operations/patchvaultprovidercredentialresponse.md), error**
+
+### Errors
+
+| Error Type                  | Status Code                 | Content Type                |
+| --------------------------- | --------------------------- | --------------------------- |
+| sdkerrors.BadRequestError   | 400                         | application/problem+json    |
+| sdkerrors.UnauthorizedError | 401                         | application/problem+json    |
+| sdkerrors.ForbiddenError    | 403                         | application/problem+json    |
+| sdkerrors.NotFoundError     | 404                         | application/problem+json    |
+| sdkerrors.ConflictError     | 409                         | application/problem+json    |
 | sdkerrors.SDKError          | 4XX, 5XX                    | \*/\*                       |
 
 ## DeleteVaultProviderCredential

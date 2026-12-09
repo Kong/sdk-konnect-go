@@ -1,7 +1,9 @@
-# CreateGroupBodyType
+# ~~CreateGroupBodyType~~
 
-Type of the group. Immutable after creation.
+Deprecated: use `kind`. Type of the group. Immutable after creation.
 
+
+> :warning: **DEPRECATED**: This will be removed in a future release, please migrate away from it as soon as possible.
 
 ## Example Usage
 
@@ -19,7 +21,7 @@ custom := components.CreateGroupBodyType("custom_value")
 
 ## Values
 
-| Name                       | Value                      |
-| -------------------------- | -------------------------- |
-| `CreateGroupBodyTypeGroup` | group                      |
-| `CreateGroupBodyTypeTeam`  | team                       |
+| Name                         | Value                        |
+| ---------------------------- | ---------------------------- |
+| `CreateGroupBodyTypeGroup`   | group                        |
+| `CreateGroupBodyTypeProject` | project                      |

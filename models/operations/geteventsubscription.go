@@ -8,18 +8,22 @@ import (
 	"net/http"
 )
 
+var GetEventSubscriptionServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type GetEventSubscriptionRequest struct {
 	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
 	// Subscription ID of the user configuration.
 	SubscriptionID string `pathParam:"style=simple,explode=false,name=subscriptionId"`
 }
 
-func (g *GetEventSubscriptionRequest) GetEventID() string {
+func (g *GetEventSubscriptionRequest) GetEventType() string {
 	if g == nil {
 		return ""
 	}
-	return g.EventID
+	return g.EventType
 }
 
 func (g *GetEventSubscriptionRequest) GetSubscriptionID() string {

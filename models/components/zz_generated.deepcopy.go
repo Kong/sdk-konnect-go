@@ -132,6 +132,13 @@ func (in *CreateNetworkRequest) DeepCopyInto(out *CreateNetworkRequest) {
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.ManagedBy != nil {
+		in, out := &in.ManagedBy, &out.ManagedBy
+		*out = make(map[string]string, len(*in))
+		for key, val := range *in {
+			(*out)[key] = val
+		}
+	}
 	if in.State != nil {
 		in, out := &in.State, &out.State
 		*out = new(NetworkCreateState)

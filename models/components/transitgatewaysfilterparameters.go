@@ -7,6 +7,12 @@ type TransitGatewaysFilterParameters struct {
 	// Filter using **one** of the following operators: `eq`, `oeq`, `neq`, `contains`, `ocontains`
 	Name  *CloudGatewaysStringFieldFilterOverride `queryParam:"name=name"`
 	State *TransitGatewayStateFieldFilter         `queryParam:"name=state"`
+	// Filters on the resource's `managed_by` field using dot-notation, for example
+	// `filter[managed_by.tool]=terraform`.
+	// Supported operators are `eq`, `contains`, and `exists`. Well-known keys are `tool`,
+	// `service`, `version`, `repository`, and `namespace`.
+	//
+	ManagedBy map[string]LegacyStringFieldFilterWithExists `queryParam:"name=managed_by"`
 }
 
 func (t *TransitGatewaysFilterParameters) GetName() *CloudGatewaysStringFieldFilterOverride {
@@ -21,4 +27,11 @@ func (t *TransitGatewaysFilterParameters) GetState() *TransitGatewayStateFieldFi
 		return nil
 	}
 	return t.State
+}
+
+func (t *TransitGatewaysFilterParameters) GetManagedBy() map[string]LegacyStringFieldFilterWithExists {
+	if t == nil {
+		return nil
+	}
+	return t.ManagedBy
 }

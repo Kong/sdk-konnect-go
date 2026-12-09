@@ -226,6 +226,89 @@ func (_c *MockKongPrincipalSDK_DeletePrincipal_Call) RunAndReturn(run func(ctx c
 	return _c
 }
 
+// FetchPrincipal provides a mock function for the type MockKongPrincipalSDK
+func (_mock *MockKongPrincipalSDK) FetchPrincipal(ctx context.Context, request operations.FetchPrincipalRequest, opts ...operations.Option) (*operations.FetchPrincipalResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for FetchPrincipal")
+	}
+
+	var r0 *operations.FetchPrincipalResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.FetchPrincipalRequest, ...operations.Option) (*operations.FetchPrincipalResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.FetchPrincipalRequest, ...operations.Option) *operations.FetchPrincipalResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.FetchPrincipalResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.FetchPrincipalRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockKongPrincipalSDK_FetchPrincipal_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'FetchPrincipal'
+type MockKongPrincipalSDK_FetchPrincipal_Call struct {
+	*mock.Call
+}
+
+// FetchPrincipal is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.FetchPrincipalRequest
+//   - opts ...operations.Option
+func (_e *MockKongPrincipalSDK_Expecter) FetchPrincipal(ctx any, request any, opts ...any) *MockKongPrincipalSDK_FetchPrincipal_Call {
+	return &MockKongPrincipalSDK_FetchPrincipal_Call{Call: _e.mock.On("FetchPrincipal",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockKongPrincipalSDK_FetchPrincipal_Call) Run(run func(ctx context.Context, request operations.FetchPrincipalRequest, opts ...operations.Option)) *MockKongPrincipalSDK_FetchPrincipal_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.FetchPrincipalRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.FetchPrincipalRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockKongPrincipalSDK_FetchPrincipal_Call) Return(fetchPrincipalResponse *operations.FetchPrincipalResponse, err error) *MockKongPrincipalSDK_FetchPrincipal_Call {
+	_c.Call.Return(fetchPrincipalResponse, err)
+	return _c
+}
+
+func (_c *MockKongPrincipalSDK_FetchPrincipal_Call) RunAndReturn(run func(ctx context.Context, request operations.FetchPrincipalRequest, opts ...operations.Option) (*operations.FetchPrincipalResponse, error)) *MockKongPrincipalSDK_FetchPrincipal_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetPrincipal provides a mock function for the type MockKongPrincipalSDK
 func (_mock *MockKongPrincipalSDK) GetPrincipal(ctx context.Context, directoryID string, principalID string, opts ...operations.Option) (*operations.GetPrincipalResponse, error) {
 	var tmpRet mock.Arguments
@@ -400,6 +483,89 @@ func (_c *MockKongPrincipalSDK_ImportOrgChart_Call) Return(importOrgChartRespons
 }
 
 func (_c *MockKongPrincipalSDK_ImportOrgChart_Call) RunAndReturn(run func(ctx context.Context, directoryID string, importPrincipalsRequest components.ImportPrincipalsRequest, opts ...operations.Option) (*operations.ImportOrgChartResponse, error)) *MockKongPrincipalSDK_ImportOrgChart_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListPrincipalAuthorizedResources provides a mock function for the type MockKongPrincipalSDK
+func (_mock *MockKongPrincipalSDK) ListPrincipalAuthorizedResources(ctx context.Context, request operations.ListPrincipalAuthorizedResourcesRequest, opts ...operations.Option) (*operations.ListPrincipalAuthorizedResourcesResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListPrincipalAuthorizedResources")
+	}
+
+	var r0 *operations.ListPrincipalAuthorizedResourcesResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListPrincipalAuthorizedResourcesRequest, ...operations.Option) (*operations.ListPrincipalAuthorizedResourcesResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListPrincipalAuthorizedResourcesRequest, ...operations.Option) *operations.ListPrincipalAuthorizedResourcesResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.ListPrincipalAuthorizedResourcesResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.ListPrincipalAuthorizedResourcesRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListPrincipalAuthorizedResources'
+type MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call struct {
+	*mock.Call
+}
+
+// ListPrincipalAuthorizedResources is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.ListPrincipalAuthorizedResourcesRequest
+//   - opts ...operations.Option
+func (_e *MockKongPrincipalSDK_Expecter) ListPrincipalAuthorizedResources(ctx any, request any, opts ...any) *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call {
+	return &MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call{Call: _e.mock.On("ListPrincipalAuthorizedResources",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call) Run(run func(ctx context.Context, request operations.ListPrincipalAuthorizedResourcesRequest, opts ...operations.Option)) *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.ListPrincipalAuthorizedResourcesRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.ListPrincipalAuthorizedResourcesRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call) Return(listPrincipalAuthorizedResourcesResponse *operations.ListPrincipalAuthorizedResourcesResponse, err error) *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call {
+	_c.Call.Return(listPrincipalAuthorizedResourcesResponse, err)
+	return _c
+}
+
+func (_c *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call) RunAndReturn(run func(ctx context.Context, request operations.ListPrincipalAuthorizedResourcesRequest, opts ...operations.Option) (*operations.ListPrincipalAuthorizedResourcesResponse, error)) *MockKongPrincipalSDK_ListPrincipalAuthorizedResources_Call {
 	_c.Call.Return(run)
 	return _c
 }

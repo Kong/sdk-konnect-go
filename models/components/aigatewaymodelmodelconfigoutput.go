@@ -4,8 +4,59 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
+
+type AIGatewayModelModelConfigRouteType string
+
+const (
+	AIGatewayModelModelConfigRouteTypeAIGatewayModelRouteConfig AIGatewayModelModelConfigRouteType = "AIGatewayModelRouteConfig"
+)
+
+// AIGatewayModelModelConfigRoute - The route of the model.
+type AIGatewayModelModelConfigRoute struct {
+	AIGatewayModelRouteConfig *AIGatewayModelRouteConfig `queryParam:"inline" union:"member"`
+
+	Type AIGatewayModelModelConfigRouteType
+}
+
+func CreateAIGatewayModelModelConfigRouteAIGatewayModelRouteConfig(aiGatewayModelRouteConfig AIGatewayModelRouteConfig) AIGatewayModelModelConfigRoute {
+	typ := AIGatewayModelModelConfigRouteTypeAIGatewayModelRouteConfig
+
+	return AIGatewayModelModelConfigRoute{
+		AIGatewayModelRouteConfig: &aiGatewayModelRouteConfig,
+		Type:                      typ,
+	}
+}
+
+func (u *AIGatewayModelModelConfigRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayModelModelConfigRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayModelRouteConfig AIGatewayModelRouteConfig = AIGatewayModelRouteConfig{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayModelRouteConfig, "", true, nil); err == nil {
+		u.AIGatewayModelRouteConfig = &aiGatewayModelRouteConfig
+		u.Type = AIGatewayModelModelConfigRouteTypeAIGatewayModelRouteConfig
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayModelModelConfigRoute", string(data))
+}
+
+func (u AIGatewayModelModelConfigRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayModelRouteConfig != nil {
+		return utils.MarshalJSON(u.AIGatewayModelRouteConfig, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayModelModelConfigRoute: all fields are null")
+}
 
 type AIGatewayModelModelConfigResponseStreaming string
 
@@ -17,6 +68,15 @@ const (
 
 func (e AIGatewayModelModelConfigResponseStreaming) ToPointer() *AIGatewayModelModelConfigResponseStreaming {
 	return &e
+}
+
+// AIGatewayModelModelConfigResponseStreamingValues returns every known AIGatewayModelModelConfigResponseStreaming value in schema order.
+func AIGatewayModelModelConfigResponseStreamingValues() []AIGatewayModelModelConfigResponseStreaming {
+	return []AIGatewayModelModelConfigResponseStreaming{
+		AIGatewayModelModelConfigResponseStreamingAllow,
+		AIGatewayModelModelConfigResponseStreamingAlways,
+		AIGatewayModelModelConfigResponseStreamingDeny,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -55,13 +115,18 @@ func (m *Model) GetNameHeader() *bool {
 
 // AIGatewayModelModelConfigOutput - Routing, logging, and load balancing configuration for the model.
 type AIGatewayModelModelConfigOutput struct {
-	// Configuration for an AI Gateway route.
-	Route AIGatewayModelRouteConfig `json:"route"`
+	// The route of the model.
+	Route AIGatewayModelModelConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging           *AIGatewayLoggingConfig                     `json:"logging,omitempty"`
 	ResponseStreaming *AIGatewayModelModelConfigResponseStreaming `default:"allow" json:"response_streaming"`
-	// Maximum size of request body to parse. Set to 0 for unlimited.
-	MaxRequestBodySize *int64 `default:"8388608" json:"max_request_body_size"`
+	// The maximum size, in bytes, of a request body that the gateway reads and sends to the model.
+	// A request with a larger body fails. Set to 0 for no limit.
+	// If you do not set a value, the gateway uses the request size limit that the model's providers publish,
+	// with defaults to 8 MB.
+	// If the targets use more than one provider, the gateway uses the highest of these limits.
+	//
+	MaxRequestBodySize *int64 `json:"max_request_body_size,omitempty"`
 	Model              *Model `json:"model,omitempty"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfigOutput `json:"balancer,omitempty"`
@@ -80,9 +145,9 @@ func (a *AIGatewayModelModelConfigOutput) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetRoute() AIGatewayModelRouteConfig {
+func (a *AIGatewayModelModelConfigOutput) GetRoute() AIGatewayModelModelConfigRoute {
 	if a == nil {
-		return AIGatewayModelRouteConfig{}
+		return AIGatewayModelModelConfigRoute{}
 	}
 	return a.Route
 }
@@ -180,13 +245,18 @@ func (a *AIGatewayModelModelConfigOutput) GetProxy() *AIGatewayProxyConfigOutput
 
 // AIGatewayModelModelConfig - Routing, logging, and load balancing configuration for the model.
 type AIGatewayModelModelConfig struct {
-	// Configuration for an AI Gateway route.
-	Route AIGatewayModelRouteConfig `json:"route"`
+	// The route of the model.
+	Route AIGatewayModelModelConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging           *AIGatewayLoggingConfig                     `json:"logging,omitempty"`
 	ResponseStreaming *AIGatewayModelModelConfigResponseStreaming `default:"allow" json:"response_streaming"`
-	// Maximum size of request body to parse. Set to 0 for unlimited.
-	MaxRequestBodySize *int64 `default:"8388608" json:"max_request_body_size"`
+	// The maximum size, in bytes, of a request body that the gateway reads and sends to the model.
+	// A request with a larger body fails. Set to 0 for no limit.
+	// If you do not set a value, the gateway uses the request size limit that the model's providers publish,
+	// with defaults to 8 MB.
+	// If the targets use more than one provider, the gateway uses the highest of these limits.
+	//
+	MaxRequestBodySize *int64 `json:"max_request_body_size,omitempty"`
 	Model              *Model `json:"model,omitempty"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfig `json:"balancer,omitempty"`
@@ -205,9 +275,9 @@ func (a *AIGatewayModelModelConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AIGatewayModelModelConfig) GetRoute() AIGatewayModelRouteConfig {
+func (a *AIGatewayModelModelConfig) GetRoute() AIGatewayModelModelConfigRoute {
 	if a == nil {
-		return AIGatewayModelRouteConfig{}
+		return AIGatewayModelModelConfigRoute{}
 	}
 	return a.Route
 }

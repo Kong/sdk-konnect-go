@@ -17,5 +17,6 @@ func TestComponentsCreateNetworkRequestFieldTypes(t *testing.T) {
 	var _ string = value.Region
 	var _ []string = value.AvailabilityZones
 	var _ string = value.CidrBlock
+	var _ map[string]string = value.ManagedBy
 	var _ *components.NetworkCreateState = value.State
 }

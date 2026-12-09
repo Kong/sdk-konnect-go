@@ -8,82 +8,6 @@ import (
 	"net/http"
 )
 
-// QueryParamType - Filter using **one** of the following operators: `eq`, `oeq`
-type QueryParamType struct {
-	// The field exactly matches the provided value.
-	Eq *string `queryParam:"name=eq"`
-	// The field matches any of the provided values.
-	Oeq *string `queryParam:"name=oeq"`
-}
-
-func (q *QueryParamType) GetEq() *string {
-	if q == nil {
-		return nil
-	}
-	return q.Eq
-}
-
-func (q *QueryParamType) GetOeq() *string {
-	if q == nil {
-		return nil
-	}
-	return q.Oeq
-}
-
-// ListGroupsQueryParamFilter - Filter groups by field. Supported filter fields:
-// - `name`: exact match or contains. Example: `filter[name]="PlatformEngineers"` or `filter[name][contains]="Platform"`
-// - `description`: exact match or contains. Example: `filter[description]="platform team"`
-// - `id`: exact match. Example: `filter[id]="<uuid>"`
-// - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
-// - `type`: exact match on one or more group types. Accepted values: `group`, `team`, `project`. Example: `filter[type]="team"` or `filter[type][oeq]="group,team"`
-type ListGroupsQueryParamFilter struct {
-	// Filter using **one** of the following operators: `eq`, `contains`
-	Name *components.LegacyStringFieldFilter `queryParam:"name=name"`
-	// Filter using **one** of the following operators: `eq`, `contains`
-	Description *components.LegacyStringFieldFilter `queryParam:"name=description"`
-	// Filters on the given string field value by exact match.
-	ID *components.StringFieldEqualsFilter `queryParam:"name=id"`
-	// Filters on the given string field value by exact match.
-	Labels *components.StringFieldEqualsFilter `queryParam:"name=labels"`
-	// Filter using **one** of the following operators: `eq`, `oeq`
-	Type *QueryParamType `queryParam:"name=type"`
-}
-
-func (l *ListGroupsQueryParamFilter) GetName() *components.LegacyStringFieldFilter {
-	if l == nil {
-		return nil
-	}
-	return l.Name
-}
-
-func (l *ListGroupsQueryParamFilter) GetDescription() *components.LegacyStringFieldFilter {
-	if l == nil {
-		return nil
-	}
-	return l.Description
-}
-
-func (l *ListGroupsQueryParamFilter) GetID() *components.StringFieldEqualsFilter {
-	if l == nil {
-		return nil
-	}
-	return l.ID
-}
-
-func (l *ListGroupsQueryParamFilter) GetLabels() *components.StringFieldEqualsFilter {
-	if l == nil {
-		return nil
-	}
-	return l.Labels
-}
-
-func (l *ListGroupsQueryParamFilter) GetType() *QueryParamType {
-	if l == nil {
-		return nil
-	}
-	return l.Type
-}
-
 type ListGroupsRequest struct {
 	// ID of the directory
 	DirectoryID string `pathParam:"style=simple,explode=false,name=directoryId"`
@@ -100,9 +24,10 @@ type ListGroupsRequest struct {
 	// - `description`: exact match or contains. Example: `filter[description]="platform team"`
 	// - `id`: exact match. Example: `filter[id]="<uuid>"`
 	// - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
-	// - `type`: exact match on one or more group types. Accepted values: `group`, `team`, `project`. Example: `filter[type]="team"` or `filter[type][oeq]="group,team"`
+	// - `kind`: exact match on one or more group kinds. Accepted values: `group`, `team`, `project`. Example: `filter[kind]="team"` or `filter[kind][oeq]="group,team"`
+	// - `type`: deprecated, use `kind`. Exact match on one or more group types. Accepted values: `group`, `team`, `project`. Example: `filter[type]="team"` or `filter[type][oeq]="group,team"`. `filter[kind]` and `filter[type]` may both be supplied only if they are identical; otherwise the request is rejected with a 400.
 	//
-	Filter *ListGroupsQueryParamFilter `queryParam:"style=deepObject,explode=true,name=filter"`
+	Filter *components.KongGroupFilterParameters `queryParam:"style=deepObject,explode=true,name=filter"`
 }
 
 func (l *ListGroupsRequest) GetDirectoryID() string {
@@ -126,7 +51,7 @@ func (l *ListGroupsRequest) GetSort() *string {
 	return l.Sort
 }
 
-func (l *ListGroupsRequest) GetFilter() *ListGroupsQueryParamFilter {
+func (l *ListGroupsRequest) GetFilter() *components.KongGroupFilterParameters {
 	if l == nil {
 		return nil
 	}

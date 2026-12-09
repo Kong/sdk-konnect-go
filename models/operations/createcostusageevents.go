@@ -22,6 +22,13 @@ const (
 func (e Specversion) ToPointer() *Specversion {
 	return &e
 }
+
+// SpecversionValues returns every known Specversion value in schema order.
+func SpecversionValues() []Specversion {
+	return []Specversion{
+		SpecversionOneDot0,
+	}
+}
 func (e *Specversion) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -46,6 +53,13 @@ const (
 func (e Type) ToPointer() *Type {
 	return &e
 }
+
+// TypeValues returns every known Type value in schema order.
+func TypeValues() []Type {
+	return []Type{
+		TypeAiUsageV1,
+	}
+}
 func (e *Type) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -69,6 +83,13 @@ const (
 
 func (e Datacontenttype) ToPointer() *Datacontenttype {
 	return &e
+}
+
+// DatacontenttypeValues returns every known Datacontenttype value in schema order.
+func DatacontenttypeValues() []Datacontenttype {
+	return []Datacontenttype{
+		DatacontenttypeApplicationJSON,
+	}
 }
 func (e *Datacontenttype) UnmarshalJSON(data []byte) error {
 	var v string
@@ -336,14 +357,16 @@ func (r *ReportedCacheCost) GetCurrency() components.AICostCurrency {
 	return r.Currency
 }
 
-// Context - What served the invocation and how: the `provider` and `model`, the model's registry identifier in `model_id`, the `request_mode`, the provider's `region`, and the calling tool in `client`.
+// Context - What served the invocation and how: the `provider`, the `model` the producer chose to call and the `served_model` the provider reported, the model's registry identifier in `model_id`, the `request_mode`, the provider's `region`, and the calling tool in `client`.
 //
 // The producer omits each field it doesn't know. A field that's present is never empty.
 type Context struct {
 	// The AI provider that served the invocation.
 	Provider *string `json:"provider,omitempty"`
-	// The model that served the invocation, as the provider reports it, after any alias resolution, route selection, fallback, or enforced downgrade. When the provider doesn't report it, the producer omits `model` rather than putting the requested model in its place.
+	// The model the producer chose to call. A gateway reports the model of the target that handled the invocation; when the target names a model, it prices the invocation at that model. When the producer doesn't know which model it called, `model` is the model the provider reported serving.
 	Model *string `json:"model,omitempty"`
+	// The model the provider reported serving, after its own alias resolution, fallback, or downgrade, such as a dated version of an alias. When the provider doesn't report one, the producer omits `served_model` rather than repeating `model`.
+	ServedModel *string `json:"served_model,omitempty"`
 	// The producer's stable identifier for the model in its model registry.
 	ModelID *string `json:"model_id,omitempty"`
 	// How the invocation was served: `stream`, `oneshot`, or `realtime`.
@@ -366,6 +389,13 @@ func (c *Context) GetModel() *string {
 		return nil
 	}
 	return c.Model
+}
+
+func (c *Context) GetServedModel() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ServedModel
 }
 
 func (c *Context) GetModelID() *string {
@@ -579,7 +609,7 @@ func (p *Provenance) GetAdditionalProperties() map[string]string {
 	return p.AdditionalProperties
 }
 
-// CreateCostUsageEventsData - The usage the event reports: `quantities`, `reported_cost`, `reported_cache_cost`, `context`, and `optimization`, plus the `provenance`, `tags`, `groups`, and `teams` that attribute it.
+// CreateCostUsageEventsData - The usage the event reports: `quantities`, `reported_cost`, `reported_cache_cost`, `context`, and `optimization`, plus the `provenance`, `tags`, `groups`, `teams`, and `cost_center` that attribute it.
 type CreateCostUsageEventsData struct {
 	// The quantities the invocation used, keyed by kind. Each value is a count in the kind's unit, such as tokens or milliseconds.
 	//
@@ -595,7 +625,7 @@ type CreateCostUsageEventsData struct {
 	//
 	// An omitted value is unknown, not zero. The event list returns it with a `value` of `"0"`.
 	ReportedCacheCost *ReportedCacheCost `json:"reported_cache_cost,omitempty"`
-	// What served the invocation and how: the `provider` and `model`, the model's registry identifier in `model_id`, the `request_mode`, the provider's `region`, and the calling tool in `client`.
+	// What served the invocation and how: the `provider`, the `model` the producer chose to call and the `served_model` the provider reported, the model's registry identifier in `model_id`, the `request_mode`, the provider's `region`, and the calling tool in `client`.
 	//
 	// The producer omits each field it doesn't know. A field that's present is never empty.
 	Context Context `json:"context"`
@@ -617,6 +647,10 @@ type CreateCostUsageEventsData struct {
 	//
 	// At most 200 references, each listed once. A UUID is lowercase. The service sorts the references lexicographically.
 	Teams []string `json:"teams,omitempty"`
+	// The person's Kong Identity cost center at the time of the request, as the producer supplies it. The service doesn't verify it, and it keeps the value of the request after the person's cost center changes. A `cost-center` tag is an ordinary tag and doesn't fill `cost_center`.
+	//
+	// Every caller who can read the usage reads the value, whatever their Kong Identity permissions. It has 1 to 256 characters, none of them a control character, and keeps its text and case. An omitted value means the usage has no cost center.
+	CostCenter *string `json:"cost_center,omitempty"`
 }
 
 func (c *CreateCostUsageEventsData) GetQuantities() Quantities {
@@ -682,6 +716,13 @@ func (c *CreateCostUsageEventsData) GetTeams() []string {
 	return c.Teams
 }
 
+func (c *CreateCostUsageEventsData) GetCostCenter() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CostCenter
+}
+
 type Data struct {
 	// The CloudEvents version that the event follows. Always `1.0`.
 	Specversion Specversion `json:"specversion"`
@@ -713,7 +754,7 @@ type Data struct {
 	Traceparent *string `json:"traceparent,omitempty"`
 	// The W3C Trace Context `tracestate` that goes with `traceparent`.
 	Tracestate *string `json:"tracestate,omitempty"`
-	// The usage the event reports: `quantities`, `reported_cost`, `reported_cache_cost`, `context`, and `optimization`, plus the `provenance`, `tags`, `groups`, and `teams` that attribute it.
+	// The usage the event reports: `quantities`, `reported_cost`, `reported_cache_cost`, `context`, and `optimization`, plus the `provenance`, `tags`, `groups`, `teams`, and `cost_center` that attribute it.
 	Data CreateCostUsageEventsData `json:"data"`
 }
 

@@ -7,21 +7,30 @@ import (
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
 
-// Reason - The reason this discount was applied.
-type Reason string
+// BillingInvoiceLineAmountDiscountReason - The reason this discount was applied.
+type BillingInvoiceLineAmountDiscountReason string
 
 const (
-	ReasonMaximumSpend       Reason = "maximum_spend"
-	ReasonRatecardPercentage Reason = "ratecard_percentage"
-	ReasonRatecardUsage      Reason = "ratecard_usage"
+	BillingInvoiceLineAmountDiscountReasonMaximumSpend       BillingInvoiceLineAmountDiscountReason = "maximum_spend"
+	BillingInvoiceLineAmountDiscountReasonRatecardPercentage BillingInvoiceLineAmountDiscountReason = "ratecard_percentage"
+	BillingInvoiceLineAmountDiscountReasonRatecardUsage      BillingInvoiceLineAmountDiscountReason = "ratecard_usage"
 )
 
-func (e Reason) ToPointer() *Reason {
+func (e BillingInvoiceLineAmountDiscountReason) ToPointer() *BillingInvoiceLineAmountDiscountReason {
 	return &e
 }
 
+// BillingInvoiceLineAmountDiscountReasonValues returns every known BillingInvoiceLineAmountDiscountReason value in schema order.
+func BillingInvoiceLineAmountDiscountReasonValues() []BillingInvoiceLineAmountDiscountReason {
+	return []BillingInvoiceLineAmountDiscountReason{
+		BillingInvoiceLineAmountDiscountReasonMaximumSpend,
+		BillingInvoiceLineAmountDiscountReasonRatecardPercentage,
+		BillingInvoiceLineAmountDiscountReasonRatecardUsage,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Reason) IsExact() bool {
+func (e *BillingInvoiceLineAmountDiscountReason) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "maximum_spend", "ratecard_percentage", "ratecard_usage":
@@ -60,7 +69,7 @@ type BillingInvoiceLineAmountDiscount struct {
 	// Unique identifier for the discount.
 	ID string `json:"id"`
 	// The reason this discount was applied.
-	Reason Reason `json:"reason"`
+	Reason BillingInvoiceLineAmountDiscountReason `json:"reason"`
 	// Optional human-readable description of the discount.
 	Description *string `json:"description,omitempty"`
 	// External identifiers for this discount.
@@ -87,9 +96,9 @@ func (b *BillingInvoiceLineAmountDiscount) GetID() string {
 	return b.ID
 }
 
-func (b *BillingInvoiceLineAmountDiscount) GetReason() Reason {
+func (b *BillingInvoiceLineAmountDiscount) GetReason() BillingInvoiceLineAmountDiscountReason {
 	if b == nil {
-		return Reason("")
+		return BillingInvoiceLineAmountDiscountReason("")
 	}
 	return b.Reason
 }

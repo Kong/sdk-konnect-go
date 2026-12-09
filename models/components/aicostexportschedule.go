@@ -22,6 +22,14 @@ func (e AICostExportScheduleFormat) ToPointer() *AICostExportScheduleFormat {
 	return &e
 }
 
+// AICostExportScheduleFormatValues returns every known AICostExportScheduleFormat value in schema order.
+func AICostExportScheduleFormatValues() []AICostExportScheduleFormat {
+	return []AICostExportScheduleFormat{
+		AICostExportScheduleFormatParquet,
+		AICostExportScheduleFormatCsv,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AICostExportScheduleFormat) IsExact() bool {
 	if e != nil {
@@ -44,6 +52,15 @@ const (
 
 func (e AICostExportSchedule2Compression) ToPointer() *AICostExportSchedule2Compression {
 	return &e
+}
+
+// AICostExportSchedule2CompressionValues returns every known AICostExportSchedule2Compression value in schema order.
+func AICostExportSchedule2CompressionValues() []AICostExportSchedule2Compression {
+	return []AICostExportSchedule2Compression{
+		AICostExportSchedule2CompressionNone,
+		AICostExportSchedule2CompressionGzip,
+		AICostExportSchedule2CompressionZstd,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -72,6 +89,15 @@ func (e AICostExportScheduleCadence) ToPointer() *AICostExportScheduleCadence {
 	return &e
 }
 
+// AICostExportScheduleCadenceValues returns every known AICostExportScheduleCadence value in schema order.
+func AICostExportScheduleCadenceValues() []AICostExportScheduleCadence {
+	return []AICostExportScheduleCadence{
+		AICostExportScheduleCadenceDaily,
+		AICostExportScheduleCadenceWeekly,
+		AICostExportScheduleCadenceMonthly,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AICostExportScheduleCadence) IsExact() bool {
 	if e != nil {
@@ -93,6 +119,14 @@ const (
 
 func (e AICostExportSchedule2Status) ToPointer() *AICostExportSchedule2Status {
 	return &e
+}
+
+// AICostExportSchedule2StatusValues returns every known AICostExportSchedule2Status value in schema order.
+func AICostExportSchedule2StatusValues() []AICostExportSchedule2Status {
+	return []AICostExportSchedule2Status{
+		AICostExportSchedule2StatusActive,
+		AICostExportSchedule2StatusPaused,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -118,6 +152,14 @@ func (e AICostExportScheduleDataset) ToPointer() *AICostExportScheduleDataset {
 	return &e
 }
 
+// AICostExportScheduleDatasetValues returns every known AICostExportScheduleDataset value in schema order.
+func AICostExportScheduleDatasetValues() []AICostExportScheduleDataset {
+	return []AICostExportScheduleDataset{
+		AICostExportScheduleDatasetUsageEvents,
+		AICostExportScheduleDatasetFocus,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AICostExportScheduleDataset) IsExact() bool {
 	if e != nil {
@@ -127,6 +169,110 @@ func (e *AICostExportScheduleDataset) IsExact() bool {
 		}
 	}
 	return false
+}
+
+// AICostExportScheduleSchemaVersion - The schema version of each export's data files within the dataset, which fixes their columns and values.
+type AICostExportScheduleSchemaVersion int64
+
+const (
+	AICostExportScheduleSchemaVersionOne AICostExportScheduleSchemaVersion = 1
+	AICostExportScheduleSchemaVersionTwo AICostExportScheduleSchemaVersion = 2
+)
+
+func (e AICostExportScheduleSchemaVersion) ToPointer() *AICostExportScheduleSchemaVersion {
+	return &e
+}
+
+// AICostExportScheduleSchemaVersionValues returns every known AICostExportScheduleSchemaVersion value in schema order.
+func AICostExportScheduleSchemaVersionValues() []AICostExportScheduleSchemaVersion {
+	return []AICostExportScheduleSchemaVersion{
+		AICostExportScheduleSchemaVersionOne,
+		AICostExportScheduleSchemaVersionTwo,
+	}
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AICostExportScheduleSchemaVersion) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case 1, 2:
+			return true
+		}
+	}
+	return false
+}
+
+type AICostExportScheduleFocusType string
+
+const (
+	AICostExportScheduleFocusTypeAICostFocusOptions AICostExportScheduleFocusType = "AICostFocusOptions"
+	AICostExportScheduleFocusTypeStr                AICostExportScheduleFocusType = "str"
+)
+
+// AICostExportScheduleFocus - The FOCUS options of each export, with defaults applied.
+//
+// `null` unless `dataset` is `focus`.
+type AICostExportScheduleFocus struct {
+	AICostFocusOptions *AICostFocusOptions `queryParam:"inline" union:"member"`
+	Str                *string             `queryParam:"inline" union:"member"`
+
+	Type AICostExportScheduleFocusType
+}
+
+func CreateAICostExportScheduleFocusAICostFocusOptions(aiCostFocusOptions AICostFocusOptions) AICostExportScheduleFocus {
+	typ := AICostExportScheduleFocusTypeAICostFocusOptions
+
+	return AICostExportScheduleFocus{
+		AICostFocusOptions: &aiCostFocusOptions,
+		Type:               typ,
+	}
+}
+
+func CreateAICostExportScheduleFocusStr(str string) AICostExportScheduleFocus {
+	typ := AICostExportScheduleFocusTypeStr
+
+	return AICostExportScheduleFocus{
+		Str:  &str,
+		Type: typ,
+	}
+}
+
+func (u *AICostExportScheduleFocus) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AICostExportScheduleFocus{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiCostFocusOptions AICostFocusOptions = AICostFocusOptions{}
+	if err := utils.UnmarshalJSON(data, &aiCostFocusOptions, "", true, nil); err == nil {
+		u.AICostFocusOptions = &aiCostFocusOptions
+		u.Type = AICostExportScheduleFocusTypeAICostFocusOptions
+		return nil
+	}
+
+	var str string = ""
+	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
+		u.Str = &str
+		u.Type = AICostExportScheduleFocusTypeStr
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AICostExportScheduleFocus", string(data))
+}
+
+func (u AICostExportScheduleFocus) MarshalJSON() ([]byte, error) {
+	if u.AICostFocusOptions != nil {
+		return utils.MarshalJSON(u.AICostFocusOptions, "", true)
+	}
+
+	if u.Str != nil {
+		return utils.MarshalJSON(u.Str, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AICostExportScheduleFocus: all fields are null")
 }
 
 type Two struct {
@@ -153,11 +299,11 @@ type Two struct {
 	// The data that each export holds.
 	Dataset AICostExportScheduleDataset `json:"dataset"`
 	// The schema version of each export's data files within the dataset, which fixes their columns and values.
-	SchemaVersion AICostExportSchemaVersion `json:"schema_version"`
+	SchemaVersion AICostExportScheduleSchemaVersion `json:"schema_version"`
 	// The FOCUS options of each export, with defaults applied.
 	//
 	// `null` unless `dataset` is `focus`.
-	Focus *AICostFocusOptions `json:"focus"`
+	Focus *AICostExportScheduleFocus `json:"focus"`
 	// The filters of each export. `{}` for none.
 	Filters any `json:"filters"`
 	// Key-value metadata on the schedule. The schedule list can filter by label. Each export that the schedule creates copies the labels as they are at that moment.
@@ -241,14 +387,14 @@ func (t *Two) GetDataset() AICostExportScheduleDataset {
 	return t.Dataset
 }
 
-func (t *Two) GetSchemaVersion() AICostExportSchemaVersion {
+func (t *Two) GetSchemaVersion() AICostExportScheduleSchemaVersion {
 	if t == nil {
-		return AICostExportSchemaVersion(0)
+		return AICostExportScheduleSchemaVersion(0)
 	}
 	return t.SchemaVersion
 }
 
-func (t *Two) GetFocus() *AICostFocusOptions {
+func (t *Two) GetFocus() *AICostExportScheduleFocus {
 	if t == nil {
 		return nil
 	}
@@ -309,6 +455,14 @@ func (e AICostExportSchedule1Format) ToPointer() *AICostExportSchedule1Format {
 	return &e
 }
 
+// AICostExportSchedule1FormatValues returns every known AICostExportSchedule1Format value in schema order.
+func AICostExportSchedule1FormatValues() []AICostExportSchedule1Format {
+	return []AICostExportSchedule1Format{
+		AICostExportSchedule1FormatParquet,
+		AICostExportSchedule1FormatCsv,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AICostExportSchedule1Format) IsExact() bool {
 	if e != nil {
@@ -331,6 +485,15 @@ const (
 
 func (e AICostExportScheduleCompression) ToPointer() *AICostExportScheduleCompression {
 	return &e
+}
+
+// AICostExportScheduleCompressionValues returns every known AICostExportScheduleCompression value in schema order.
+func AICostExportScheduleCompressionValues() []AICostExportScheduleCompression {
+	return []AICostExportScheduleCompression{
+		AICostExportScheduleCompressionNone,
+		AICostExportScheduleCompressionGzip,
+		AICostExportScheduleCompressionZstd,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -359,6 +522,15 @@ func (e Cadence) ToPointer() *Cadence {
 	return &e
 }
 
+// CadenceValues returns every known Cadence value in schema order.
+func CadenceValues() []Cadence {
+	return []Cadence{
+		CadenceDaily,
+		CadenceWeekly,
+		CadenceMonthly,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Cadence) IsExact() bool {
 	if e != nil {
@@ -380,6 +552,14 @@ const (
 
 func (e AICostExportScheduleStatus) ToPointer() *AICostExportScheduleStatus {
 	return &e
+}
+
+// AICostExportScheduleStatusValues returns every known AICostExportScheduleStatus value in schema order.
+func AICostExportScheduleStatusValues() []AICostExportScheduleStatus {
+	return []AICostExportScheduleStatus{
+		AICostExportScheduleStatusActive,
+		AICostExportScheduleStatusPaused,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -405,6 +585,14 @@ func (e Dataset) ToPointer() *Dataset {
 	return &e
 }
 
+// DatasetValues returns every known Dataset value in schema order.
+func DatasetValues() []Dataset {
+	return []Dataset{
+		DatasetUsageEvents,
+		DatasetFocus,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Dataset) IsExact() bool {
 	if e != nil {
@@ -414,6 +602,110 @@ func (e *Dataset) IsExact() bool {
 		}
 	}
 	return false
+}
+
+// SchemaVersion - The schema version of each export's data files within the dataset, which fixes their columns and values.
+type SchemaVersion int64
+
+const (
+	SchemaVersionOne SchemaVersion = 1
+	SchemaVersionTwo SchemaVersion = 2
+)
+
+func (e SchemaVersion) ToPointer() *SchemaVersion {
+	return &e
+}
+
+// SchemaVersionValues returns every known SchemaVersion value in schema order.
+func SchemaVersionValues() []SchemaVersion {
+	return []SchemaVersion{
+		SchemaVersionOne,
+		SchemaVersionTwo,
+	}
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *SchemaVersion) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case 1, 2:
+			return true
+		}
+	}
+	return false
+}
+
+type FocusType string
+
+const (
+	FocusTypeAICostFocusOptions FocusType = "AICostFocusOptions"
+	FocusTypeStr                FocusType = "str"
+)
+
+// Focus - The FOCUS options of each export, with defaults applied.
+//
+// `null` unless `dataset` is `focus`.
+type Focus struct {
+	AICostFocusOptions *AICostFocusOptions `queryParam:"inline" union:"member"`
+	Str                *string             `queryParam:"inline" union:"member"`
+
+	Type FocusType
+}
+
+func CreateFocusAICostFocusOptions(aiCostFocusOptions AICostFocusOptions) Focus {
+	typ := FocusTypeAICostFocusOptions
+
+	return Focus{
+		AICostFocusOptions: &aiCostFocusOptions,
+		Type:               typ,
+	}
+}
+
+func CreateFocusStr(str string) Focus {
+	typ := FocusTypeStr
+
+	return Focus{
+		Str:  &str,
+		Type: typ,
+	}
+}
+
+func (u *Focus) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = Focus{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiCostFocusOptions AICostFocusOptions = AICostFocusOptions{}
+	if err := utils.UnmarshalJSON(data, &aiCostFocusOptions, "", true, nil); err == nil {
+		u.AICostFocusOptions = &aiCostFocusOptions
+		u.Type = FocusTypeAICostFocusOptions
+		return nil
+	}
+
+	var str string = ""
+	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
+		u.Str = &str
+		u.Type = FocusTypeStr
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for Focus", string(data))
+}
+
+func (u Focus) MarshalJSON() ([]byte, error) {
+	if u.AICostFocusOptions != nil {
+		return utils.MarshalJSON(u.AICostFocusOptions, "", true)
+	}
+
+	if u.Str != nil {
+		return utils.MarshalJSON(u.Str, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type Focus: all fields are null")
 }
 
 type AICostExportSchedule1 struct {
@@ -440,11 +732,11 @@ type AICostExportSchedule1 struct {
 	// The data that each export holds.
 	Dataset Dataset `json:"dataset"`
 	// The schema version of each export's data files within the dataset, which fixes their columns and values.
-	SchemaVersion AICostExportSchemaVersion `json:"schema_version"`
+	SchemaVersion SchemaVersion `json:"schema_version"`
 	// The FOCUS options of each export, with defaults applied.
 	//
 	// `null` unless `dataset` is `focus`.
-	Focus *AICostFocusOptions `json:"focus"`
+	Focus *Focus `json:"focus"`
 	// The filters of each export. `{}` for none.
 	Filters any `json:"filters"`
 	// Key-value metadata on the schedule. The schedule list can filter by label. Each export that the schedule creates copies the labels as they are at that moment.
@@ -528,14 +820,14 @@ func (a *AICostExportSchedule1) GetDataset() Dataset {
 	return a.Dataset
 }
 
-func (a *AICostExportSchedule1) GetSchemaVersion() AICostExportSchemaVersion {
+func (a *AICostExportSchedule1) GetSchemaVersion() SchemaVersion {
 	if a == nil {
-		return AICostExportSchemaVersion(0)
+		return SchemaVersion(0)
 	}
 	return a.SchemaVersion
 }
 
-func (a *AICostExportSchedule1) GetFocus() *AICostFocusOptions {
+func (a *AICostExportSchedule1) GetFocus() *Focus {
 	if a == nil {
 		return nil
 	}

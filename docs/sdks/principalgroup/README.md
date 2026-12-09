@@ -99,7 +99,7 @@ func main() {
 ## ListGroups
 
 Retrieves a paginated list of all groups within the specified directory.
-Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, or type.
+Results can be sorted by name, created_at, or updated_at, and filtered by name, description, id, labels, kind, or type.
 
 
 ### Example Usage
@@ -389,14 +389,14 @@ func main() {
     res, err := s.PrincipalGroup.CreateGroupKey(ctx, operations.CreateGroupKeyRequest{
         DirectoryID: "f6cd2cb2-efde-4ac3-801f-c24253cac0df",
         GroupID: "8fe53b37-b65e-4ab7-b8f7-d71fafc853d8",
-        CreatePrincipalKeyBody: components.CreateCreatePrincipalKeyBodyV1(
-            components.CreatePrincipalKeyBodyv1{},
+        CreateGroupKeyBody: components.CreateCreateGroupKeyBodyV1(
+            components.CreateGroupKeyBodyv1{},
         ),
     })
     if err != nil {
         log.Fatal(err)
     }
-    if res.KongPrincipalKeyWithSecret != nil {
+    if res.KongGroupKeyWithSecret != nil {
         // handle response
     }
 }
@@ -467,7 +467,7 @@ func main() {
     if err != nil {
         log.Fatal(err)
     }
-    if res.ListKongPrincipalKeys != nil {
+    if res.ListKongGroupKeys != nil {
         // handle response
     }
 }
@@ -528,17 +528,20 @@ func main() {
         DirectoryID: "3252ac7c-01bd-49f4-8e40-024b357f0aa2",
         GroupID: "dfe79694-0010-43f0-bff6-6fc3fe8581c3",
         APIKeyID: "ef777c9a-e52d-4c42-95d9-a8833d75cfdd",
-        UpdatePrincipalKeyBody: components.UpdatePrincipalKeyBody{
+        UpdateGroupKeyBody: components.UpdateGroupKeyBody{
             ExpiresAt: types.MustNewTimeFromString("2022-11-04T20:10:06.927Z"),
             ManagedBy: map[string]*string{
                 "owner": sdkkonnectgo.Pointer("terraform"),
+            },
+            Owner: &components.Owner{
+                ID: "5f9fd312-a987-4628-b4c5-bb4f4fddd5f7",
             },
         },
     })
     if err != nil {
         log.Fatal(err)
     }
-    if res.KongPrincipalKey != nil {
+    if res.KongGroupKey != nil {
         // handle response
     }
 }
@@ -604,7 +607,7 @@ func main() {
     if err != nil {
         log.Fatal(err)
     }
-    if res.KongPrincipalKey != nil {
+    if res.KongGroupKey != nil {
         // handle response
     }
 }
@@ -796,9 +799,8 @@ func main() {
         DirectoryID: "5bd0e5c2-a2dc-4dbd-a623-64d8dca780bf",
         GroupID: "abdaa2cb-9f3e-46ba-a3b6-89a1b8f72bf5",
         CreateGroupMembershipEntryBody: components.CreateGroupMembershipEntryBody{
-            Member: components.KongGroupMemberInput{
+            Member: components.KongGroupMemberRequest{
                 ID: "5f9fd312-a987-4628-b4c5-bb4f4fddd5f7",
-                Type: components.KongGroupMembershipTypePrincipal,
             },
         },
     })
@@ -806,7 +808,13 @@ func main() {
         log.Fatal(err)
     }
     if res.KongGroupMembershipEntry != nil {
-        // handle response
+        switch res.KongGroupMembershipEntry.Member.Type {
+            case components.KongGroupMemberTypePrincipal:
+                // res.KongGroupMembershipEntry.Member.KongPrincipalEntityGroupMember is populated
+            case components.KongGroupMemberTypeGroup:
+                // res.KongGroupMembershipEntry.Member.KongGroupEntityGroupMember is populated
+        }
+
     }
 }
 ```
@@ -870,7 +878,13 @@ func main() {
         log.Fatal(err)
     }
     if res.KongGroupMembershipEntry != nil {
-        // handle response
+        switch res.KongGroupMembershipEntry.Member.Type {
+            case components.KongGroupMemberTypePrincipal:
+                // res.KongGroupMembershipEntry.Member.KongPrincipalEntityGroupMember is populated
+            case components.KongGroupMemberTypeGroup:
+                // res.KongGroupMembershipEntry.Member.KongGroupEntityGroupMember is populated
+        }
+
     }
 }
 ```

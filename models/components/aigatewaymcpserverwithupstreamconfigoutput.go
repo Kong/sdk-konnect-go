@@ -4,8 +4,59 @@
 package components
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
+
+type AIGatewayMCPServerWithUpstreamConfigRouteType string
+
+const (
+	AIGatewayMCPServerWithUpstreamConfigRouteTypeAIGatewayMCPServerRouteWithMatcher AIGatewayMCPServerWithUpstreamConfigRouteType = "AIGatewayMCPServerRouteWithMatcher"
+)
+
+// AIGatewayMCPServerWithUpstreamConfigRoute - The route of the MCP server.
+type AIGatewayMCPServerWithUpstreamConfigRoute struct {
+	AIGatewayMCPServerRouteWithMatcher *AIGatewayMCPServerRouteWithMatcher `queryParam:"inline" union:"member"`
+
+	Type AIGatewayMCPServerWithUpstreamConfigRouteType
+}
+
+func CreateAIGatewayMCPServerWithUpstreamConfigRouteAIGatewayMCPServerRouteWithMatcher(aiGatewayMCPServerRouteWithMatcher AIGatewayMCPServerRouteWithMatcher) AIGatewayMCPServerWithUpstreamConfigRoute {
+	typ := AIGatewayMCPServerWithUpstreamConfigRouteTypeAIGatewayMCPServerRouteWithMatcher
+
+	return AIGatewayMCPServerWithUpstreamConfigRoute{
+		AIGatewayMCPServerRouteWithMatcher: &aiGatewayMCPServerRouteWithMatcher,
+		Type:                               typ,
+	}
+}
+
+func (u *AIGatewayMCPServerWithUpstreamConfigRoute) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayMCPServerWithUpstreamConfigRoute{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiGatewayMCPServerRouteWithMatcher AIGatewayMCPServerRouteWithMatcher = AIGatewayMCPServerRouteWithMatcher{}
+	if err := utils.UnmarshalJSON(data, &aiGatewayMCPServerRouteWithMatcher, "", true, nil); err == nil {
+		u.AIGatewayMCPServerRouteWithMatcher = &aiGatewayMCPServerRouteWithMatcher
+		u.Type = AIGatewayMCPServerWithUpstreamConfigRouteTypeAIGatewayMCPServerRouteWithMatcher
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayMCPServerWithUpstreamConfigRoute", string(data))
+}
+
+func (u AIGatewayMCPServerWithUpstreamConfigRoute) MarshalJSON() ([]byte, error) {
+	if u.AIGatewayMCPServerRouteWithMatcher != nil {
+		return utils.MarshalJSON(u.AIGatewayMCPServerRouteWithMatcher, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayMCPServerWithUpstreamConfigRoute: all fields are null")
+}
 
 // AIGatewayMCPServerWithUpstreamConfigLogging - Configuration for AI Gateway logging.
 type AIGatewayMCPServerWithUpstreamConfigLogging struct {
@@ -74,6 +125,14 @@ const (
 
 func (e AIGatewayMCPServerWithUpstreamConfigStrategy) ToPointer() *AIGatewayMCPServerWithUpstreamConfigStrategy {
 	return &e
+}
+
+// AIGatewayMCPServerWithUpstreamConfigStrategyValues returns every known AIGatewayMCPServerWithUpstreamConfigStrategy value in schema order.
+func AIGatewayMCPServerWithUpstreamConfigStrategyValues() []AIGatewayMCPServerWithUpstreamConfigStrategy {
+	return []AIGatewayMCPServerWithUpstreamConfigStrategy{
+		AIGatewayMCPServerWithUpstreamConfigStrategyClient,
+		AIGatewayMCPServerWithUpstreamConfigStrategyRedis,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -194,11 +253,8 @@ func (a *AIGatewayMCPServerWithUpstreamConfigServer) GetTimeout() *int64 {
 
 // AIGatewayMCPServerWithUpstreamConfigOutput - Routing, logging, and server configuration for the MCP Server.
 type AIGatewayMCPServerWithUpstreamConfigOutput struct {
-	// Route configuration for an MCP Server that terminates its own listener. At least one
-	// of `hosts`, `paths`, `methods`, or `headers` must be set so the route can match
-	// incoming requests.
-	//
-	Route AIGatewayMCPServerRouteWithMatcher `json:"route"`
+	// The route of the MCP server.
+	Route AIGatewayMCPServerWithUpstreamConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging *AIGatewayMCPServerWithUpstreamConfigLogging `json:"logging,omitempty"`
 	// Maximum size of request body to parse. Set to 0 for unlimited.
@@ -209,8 +265,6 @@ type AIGatewayMCPServerWithUpstreamConfigOutput struct {
 	// This is the same as a Kong Gateway Service URL: ${scheme}://${host}:${port}/${path}
 	//
 	URL *string `json:"url,omitempty"`
-	// Configuration applied when proxying to the upstream service, including authentication.
-	Upstream *AIGatewayUpstreamConfigOutput `json:"upstream,omitempty"`
 	// Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
 	// referenced by name. Each entry must be the `name` of an existing AI Certificate on the same
 	// AI Gateway.
@@ -232,6 +286,8 @@ type AIGatewayMCPServerWithUpstreamConfigOutput struct {
 	// If unset, the default trust store is used to verify the upstream's TLS certificate.
 	//
 	CaCertificates []string `json:"ca_certificates,omitempty"`
+	// Configuration applied when proxying to the upstream service, including authentication.
+	Upstream *AIGatewayUpstreamConfigOutput `json:"upstream,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
 	Proxy *AIGatewayProxyConfigOutput `json:"proxy,omitempty"`
 }
@@ -247,9 +303,9 @@ func (a *AIGatewayMCPServerWithUpstreamConfigOutput) UnmarshalJSON(data []byte) 
 	return nil
 }
 
-func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetRoute() AIGatewayMCPServerRouteWithMatcher {
+func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetRoute() AIGatewayMCPServerWithUpstreamConfigRoute {
 	if a == nil {
-		return AIGatewayMCPServerRouteWithMatcher{}
+		return AIGatewayMCPServerWithUpstreamConfigRoute{}
 	}
 	return a.Route
 }
@@ -282,13 +338,6 @@ func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetURL() *string {
 	return a.URL
 }
 
-func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetUpstream() *AIGatewayUpstreamConfigOutput {
-	if a == nil {
-		return nil
-	}
-	return a.Upstream
-}
-
 func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetCertificates() []string {
 	if a == nil {
 		return nil
@@ -301,6 +350,13 @@ func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetCaCertificates() []strin
 		return nil
 	}
 	return a.CaCertificates
+}
+
+func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetUpstream() *AIGatewayUpstreamConfigOutput {
+	if a == nil {
+		return nil
+	}
+	return a.Upstream
 }
 
 func (a *AIGatewayMCPServerWithUpstreamConfigOutput) GetProxy() *AIGatewayProxyConfigOutput {
@@ -417,11 +473,8 @@ func (s *Server) GetTimeout() *int64 {
 
 // AIGatewayMCPServerWithUpstreamConfig - Routing, logging, and server configuration for the MCP Server.
 type AIGatewayMCPServerWithUpstreamConfig struct {
-	// Route configuration for an MCP Server that terminates its own listener. At least one
-	// of `hosts`, `paths`, `methods`, or `headers` must be set so the route can match
-	// incoming requests.
-	//
-	Route AIGatewayMCPServerRouteWithMatcher `json:"route"`
+	// The route of the MCP server.
+	Route AIGatewayMCPServerWithUpstreamConfigRoute `json:"route"`
 	// Configuration for AI Gateway logging.
 	Logging *AIGatewayMCPServerWithUpstreamConfigLogging `json:"logging,omitempty"`
 	// Maximum size of request body to parse. Set to 0 for unlimited.
@@ -432,8 +485,6 @@ type AIGatewayMCPServerWithUpstreamConfig struct {
 	// This is the same as a Kong Gateway Service URL: ${scheme}://${host}:${port}/${path}
 	//
 	URL *string `json:"url,omitempty"`
-	// Configuration applied when proxying to the upstream service, including authentication.
-	Upstream *AIGatewayUpstreamConfig `json:"upstream,omitempty"`
 	// Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
 	// referenced by name. Each entry must be the `name` of an existing AI Certificate on the same
 	// AI Gateway.
@@ -455,6 +506,8 @@ type AIGatewayMCPServerWithUpstreamConfig struct {
 	// If unset, the default trust store is used to verify the upstream's TLS certificate.
 	//
 	CaCertificates []string `json:"ca_certificates,omitempty"`
+	// Configuration applied when proxying to the upstream service, including authentication.
+	Upstream *AIGatewayUpstreamConfig `json:"upstream,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
 	Proxy *AIGatewayProxyConfig `json:"proxy,omitempty"`
 }
@@ -470,9 +523,9 @@ func (a *AIGatewayMCPServerWithUpstreamConfig) UnmarshalJSON(data []byte) error 
 	return nil
 }
 
-func (a *AIGatewayMCPServerWithUpstreamConfig) GetRoute() AIGatewayMCPServerRouteWithMatcher {
+func (a *AIGatewayMCPServerWithUpstreamConfig) GetRoute() AIGatewayMCPServerWithUpstreamConfigRoute {
 	if a == nil {
-		return AIGatewayMCPServerRouteWithMatcher{}
+		return AIGatewayMCPServerWithUpstreamConfigRoute{}
 	}
 	return a.Route
 }
@@ -505,13 +558,6 @@ func (a *AIGatewayMCPServerWithUpstreamConfig) GetURL() *string {
 	return a.URL
 }
 
-func (a *AIGatewayMCPServerWithUpstreamConfig) GetUpstream() *AIGatewayUpstreamConfig {
-	if a == nil {
-		return nil
-	}
-	return a.Upstream
-}
-
 func (a *AIGatewayMCPServerWithUpstreamConfig) GetCertificates() []string {
 	if a == nil {
 		return nil
@@ -524,6 +570,13 @@ func (a *AIGatewayMCPServerWithUpstreamConfig) GetCaCertificates() []string {
 		return nil
 	}
 	return a.CaCertificates
+}
+
+func (a *AIGatewayMCPServerWithUpstreamConfig) GetUpstream() *AIGatewayUpstreamConfig {
+	if a == nil {
+		return nil
+	}
+	return a.Upstream
 }
 
 func (a *AIGatewayMCPServerWithUpstreamConfig) GetProxy() *AIGatewayProxyConfig {

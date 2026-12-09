@@ -32,6 +32,28 @@ type ApplicationsSDK interface {
 	// ListCredentialsByApplication - List Credentials by Application
 	// Lists all credentials for an application. This endpoint returns both API key credentials and DCR credentials, depending on the auth strategy the application uses: - For DCR applications: Credential information is retrieved from the identity provider using provider-specific APIs - For Key-Auth applications: Returns information about credentials Basic information about the credential is returned, but not the credential secret itself.
 	ListCredentialsByApplication(ctx context.Context, request operations.ListCredentialsByApplicationRequest, opts ...operations.Option) (*operations.ListCredentialsByApplicationResponse, error)
+	// ImportApplicationCredential - Import an Application Credential
+	// Imports an existing API key credential for an application. This operation is import-only;
+	// Konnect does not generate a new key, so the exact key value must be supplied in the request.
+	//
+	// **Important notes:**
+	//   - The application's auth strategy TTL starts at import. Keys that never expired at the
+	//     source will hard-stop working if the strategy has a TTL, and expiration reminder emails
+	//     go only to the application's developers.
+	//   - Keys with leading or trailing whitespace or control characters are rejected.
+	//   - Key import is opt-in per auth strategy: the application's key-auth strategy must have
+	//     `allow_key_import` enabled, otherwise the request is rejected with `403`.
+	//   - Clients that send the key in the request body (`key_in_body`) must switch to sending it
+	//     in a header or query parameter; application auth does not read the request body.
+	//   - Do not run `key-auth` or `key-auth-enc` and ACE on the same route. Key-auth runs first,
+	//     and ACE re-authenticates unless anonymous authentication is set.
+	//   - Auth strategy key names (header and query names) must match what clients already send.
+	//   - Imported keys must be unique across the Konnect organization to ensure a key can only
+	//     represent a single application.
+	//   - Developers can rename or delete imported keys.
+	//   - Returns `403` when the application already has the maximum number of credentials, and
+	//     `409` when the key is already in use in the organization or the display name clashes.
+	ImportApplicationCredential(ctx context.Context, request operations.ImportApplicationCredentialRequest, opts ...operations.Option) (*operations.ImportApplicationCredentialResponse, error)
 	// ListDevelopersByApplication - List Developers by Application
 	// Lists each developer that can access the given application for this portal.
 	ListDevelopersByApplication(ctx context.Context, request operations.ListDevelopersByApplicationRequest, opts ...operations.Option) (*operations.ListDevelopersByApplicationResponse, error)
