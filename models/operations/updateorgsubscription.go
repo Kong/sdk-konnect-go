@@ -8,20 +8,24 @@ import (
 	"net/http"
 )
 
+var UpdateOrgSubscriptionServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type UpdateOrgSubscriptionRequest struct {
 	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
 	// ID of the org subscription, a UUID v7.
 	SubscriptionID string `pathParam:"style=simple,explode=false,name=subscriptionId"`
 	// Request body schema for updating an org subscription.
 	OrgSubscriptionUpdatePayload components.OrgSubscriptionUpdatePayload `request:"mediaType=application/json"`
 }
 
-func (u *UpdateOrgSubscriptionRequest) GetEventID() string {
+func (u *UpdateOrgSubscriptionRequest) GetEventType() string {
 	if u == nil {
 		return ""
 	}
-	return u.EventID
+	return u.EventType
 }
 
 func (u *UpdateOrgSubscriptionRequest) GetSubscriptionID() string {

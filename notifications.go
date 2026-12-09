@@ -52,12 +52,11 @@ func (s *Notifications) ListUserConfigurations(ctx context.Context, filter *comp
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListUserConfigurationsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/configurations")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -311,9 +310,9 @@ func (s *Notifications) ListUserConfigurations(ctx context.Context, filter *comp
 
 // ListEventSubscriptions - List event subscriptions
 // List event subscriptions.
-func (s *Notifications) ListEventSubscriptions(ctx context.Context, eventID string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error) {
+func (s *Notifications) ListEventSubscriptions(ctx context.Context, eventType string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error) {
 	request := operations.ListEventSubscriptionsRequest{
-		EventID: eventID,
+		EventType: eventType,
 	}
 
 	o := operations.Options{}
@@ -328,13 +327,12 @@ func (s *Notifications) ListEventSubscriptions(ctx context.Context, eventID stri
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListEventSubscriptionsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventId}/subscriptions", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventType}/subscriptions", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -604,9 +602,9 @@ func (s *Notifications) ListEventSubscriptions(ctx context.Context, eventID stri
 
 // CreateEventSubscription - Create a new subscription for an event
 // Create a new user scoped subscription for an event. A user subscription accepts the IN_APP and EMAIL channels only. A request with another channel answers 400. The http channel is available for org scoped notifications only.
-func (s *Notifications) CreateEventSubscription(ctx context.Context, eventID string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error) {
+func (s *Notifications) CreateEventSubscription(ctx context.Context, eventType string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error) {
 	request := operations.CreateEventSubscriptionRequest{
-		EventID:           eventID,
+		EventType:         eventType,
 		EventSubscription: eventSubscription,
 	}
 
@@ -622,13 +620,12 @@ func (s *Notifications) CreateEventSubscription(ctx context.Context, eventID str
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.CreateEventSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventId}/subscriptions", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventType}/subscriptions", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -905,9 +902,9 @@ func (s *Notifications) CreateEventSubscription(ctx context.Context, eventID str
 
 // GetEventSubscription - Get subscription for an event
 // Get subscription for an event.
-func (s *Notifications) GetEventSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error) {
+func (s *Notifications) GetEventSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error) {
 	request := operations.GetEventSubscriptionRequest{
-		EventID:        eventID,
+		EventType:      eventType,
 		SubscriptionID: subscriptionID,
 	}
 
@@ -923,13 +920,12 @@ func (s *Notifications) GetEventSubscription(ctx context.Context, eventID string
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.GetEventSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventId}/subscriptions/{subscriptionId}", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventType}/subscriptions/{subscriptionId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1212,13 +1208,12 @@ func (s *Notifications) UpdateEventSubscription(ctx context.Context, request ope
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.UpdateEventSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventId}/subscriptions/{subscriptionId}", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventType}/subscriptions/{subscriptionId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1495,9 +1490,9 @@ func (s *Notifications) UpdateEventSubscription(ctx context.Context, request ope
 
 // DeleteEventSubscription - Delete subscription associated with event
 // Delete subscription associated with event.
-func (s *Notifications) DeleteEventSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error) {
+func (s *Notifications) DeleteEventSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error) {
 	request := operations.DeleteEventSubscriptionRequest{
-		EventID:        eventID,
+		EventType:      eventType,
 		SubscriptionID: subscriptionID,
 	}
 
@@ -1513,13 +1508,12 @@ func (s *Notifications) DeleteEventSubscription(ctx context.Context, eventID str
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.DeleteEventSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventId}/subscriptions/{subscriptionId}", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/{eventType}/subscriptions/{subscriptionId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1762,12 +1756,11 @@ func (s *Notifications) ListNotifications(ctx context.Context, request operation
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListNotificationsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/inbox")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2038,12 +2031,11 @@ func (s *Notifications) GetNotificationDetails(ctx context.Context, notification
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.GetNotificationDetailsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/inbox/{notificationId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2311,12 +2303,11 @@ func (s *Notifications) UpdateNotification(ctx context.Context, notificationID s
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.UpdateNotificationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/inbox/{notificationId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2611,12 +2602,11 @@ func (s *Notifications) DeleteNotification(ctx context.Context, notificationID s
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.DeleteNotificationServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/inbox/{notificationId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -2860,12 +2850,11 @@ func (s *Notifications) BulkNotifications(ctx context.Context, request *componen
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.BulkNotificationsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/inbox/bulk")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)

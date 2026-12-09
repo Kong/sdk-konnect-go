@@ -97,6 +97,13 @@ type IdentityProvider struct {
 	CreatedAt *time.Time `json:"created_at,omitempty"`
 	// An ISO-8601 timestamp representation of entity update date.
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+	// Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+	//
+	// Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+	// Values must be 1–127 characters long and must not be empty.
+	// Keys and values must not contain spaces or control characters.
+	//
+	ManagedBy map[string]string `json:"managed_by,omitempty"`
 }
 
 func (i IdentityProvider) MarshalJSON() ([]byte, error) {
@@ -157,4 +164,11 @@ func (i *IdentityProvider) GetUpdatedAt() *time.Time {
 		return nil
 	}
 	return i.UpdatedAt
+}
+
+func (i *IdentityProvider) GetManagedBy() map[string]string {
+	if i == nil {
+		return nil
+	}
+	return i.ManagedBy
 }

@@ -7,18 +7,22 @@ import (
 	"net/http"
 )
 
+var DeleteOrgSubscriptionServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type DeleteOrgSubscriptionRequest struct {
 	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
 	// ID of the org subscription, a UUID v7.
 	SubscriptionID string `pathParam:"style=simple,explode=false,name=subscriptionId"`
 }
 
-func (d *DeleteOrgSubscriptionRequest) GetEventID() string {
+func (d *DeleteOrgSubscriptionRequest) GetEventType() string {
 	if d == nil {
 		return ""
 	}
-	return d.EventID
+	return d.EventType
 }
 
 func (d *DeleteOrgSubscriptionRequest) GetSubscriptionID() string {

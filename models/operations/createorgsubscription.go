@@ -8,18 +8,22 @@ import (
 	"net/http"
 )
 
+var CreateOrgSubscriptionServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type CreateOrgSubscriptionRequest struct {
 	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
 	// Request body schema for creating an org subscription.
 	OrgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload `request:"mediaType=application/json"`
 }
 
-func (c *CreateOrgSubscriptionRequest) GetEventID() string {
+func (c *CreateOrgSubscriptionRequest) GetEventType() string {
 	if c == nil {
 		return ""
 	}
-	return c.EventID
+	return c.EventType
 }
 
 func (c *CreateOrgSubscriptionRequest) GetOrgSubscriptionCreatePayload() components.OrgSubscriptionCreatePayload {

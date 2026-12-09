@@ -12,7 +12,16 @@ import (
 // PatchAzurePrivateDNSResolver - Request schema for updating a Private DNS Azure Resolver.
 type PatchAzurePrivateDNSResolver struct {
 	// Human-readable name of the Private DNS.
-	Name                       *string                                  `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
+	// Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+	//
+	// Set a key's value to `null` to remove it.
+	//
+	// Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+	// Values must be 1–127 characters long. Value can be null.
+	// Keys and values must not contain spaces or control characters.
+	//
+	ManagedBy                  map[string]*string                       `json:"managed_by,omitempty"`
 	PrivateDNSAttachmentConfig *AzurePrivateDNSResolverAttachmentConfig `json:"private_dns_attachment_config,omitempty"`
 }
 
@@ -34,6 +43,13 @@ func (p *PatchAzurePrivateDNSResolver) GetName() *string {
 	return p.Name
 }
 
+func (p *PatchAzurePrivateDNSResolver) GetManagedBy() map[string]*string {
+	if p == nil {
+		return nil
+	}
+	return p.ManagedBy
+}
+
 func (p *PatchAzurePrivateDNSResolver) GetPrivateDNSAttachmentConfig() *AzurePrivateDNSResolverAttachmentConfig {
 	if p == nil {
 		return nil
@@ -44,7 +60,16 @@ func (p *PatchAzurePrivateDNSResolver) GetPrivateDNSAttachmentConfig() *AzurePri
 // PatchAwsPrivateDNSResolver - Request schema for updating a Private DNS AWS Resolver.
 type PatchAwsPrivateDNSResolver struct {
 	// Human-readable name of the Private DNS.
-	Name                       *string                                `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
+	// Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
+	//
+	// Set a key's value to `null` to remove it.
+	//
+	// Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
+	// Values must be 1–127 characters long. Value can be null.
+	// Keys and values must not contain spaces or control characters.
+	//
+	ManagedBy                  map[string]*string                     `json:"managed_by,omitempty"`
 	PrivateDNSAttachmentConfig *AwsPrivateDNSResolverAttachmentConfig `json:"private_dns_attachment_config,omitempty"`
 }
 
@@ -64,6 +89,13 @@ func (p *PatchAwsPrivateDNSResolver) GetName() *string {
 		return nil
 	}
 	return p.Name
+}
+
+func (p *PatchAwsPrivateDNSResolver) GetManagedBy() map[string]*string {
+	if p == nil {
+		return nil
+	}
+	return p.ManagedBy
 }
 
 func (p *PatchAwsPrivateDNSResolver) GetPrivateDNSAttachmentConfig() *AwsPrivateDNSResolverAttachmentConfig {

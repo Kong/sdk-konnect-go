@@ -21,7 +21,8 @@ custom := components.CreateGroupBodyKind("custom_value")
 
 ## Values
 
-| Name                       | Value                      |
-| -------------------------- | -------------------------- |
-| `CreateGroupBodyKindGroup` | group                      |
-| `CreateGroupBodyKindTeam`  | team                       |
+| Name                         | Value                        |
+| ---------------------------- | ---------------------------- |
+| `CreateGroupBodyKindGroup`   | group                        |
+| `CreateGroupBodyKindTeam`    | team                         |
+| `CreateGroupBodyKindProject` | project                      |

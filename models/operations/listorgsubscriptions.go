@@ -8,20 +8,24 @@ import (
 	"net/http"
 )
 
+var ListOrgSubscriptionsServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type ListOrgSubscriptionsRequest struct {
 	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
 	// Request the next page of data, starting with the item before this parameter.
 	PageBefore *string `queryParam:"style=form,explode=true,name=page[before]"`
 	// Request the next page of data, starting with the item after this parameter.
 	PageAfter *string `queryParam:"style=form,explode=true,name=page[after]"`
 }
 
-func (l *ListOrgSubscriptionsRequest) GetEventID() string {
+func (l *ListOrgSubscriptionsRequest) GetEventType() string {
 	if l == nil {
 		return ""
 	}
-	return l.EventID
+	return l.EventType
 }
 
 func (l *ListOrgSubscriptionsRequest) GetPageBefore() *string {

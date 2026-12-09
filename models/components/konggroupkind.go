@@ -17,19 +17,29 @@ package components
 type KongGroupKind string
 
 const (
-	KongGroupKindGroup KongGroupKind = "group"
-	KongGroupKindTeam  KongGroupKind = "team"
+	KongGroupKindGroup   KongGroupKind = "group"
+	KongGroupKindTeam    KongGroupKind = "team"
+	KongGroupKindProject KongGroupKind = "project"
 )
 
 func (e KongGroupKind) ToPointer() *KongGroupKind {
 	return &e
 }
 
+// KongGroupKindValues returns every known KongGroupKind value in schema order.
+func KongGroupKindValues() []KongGroupKind {
+	return []KongGroupKind{
+		KongGroupKindGroup,
+		KongGroupKindTeam,
+		KongGroupKindProject,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *KongGroupKind) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "group", "team":
+		case "group", "team", "project":
 			return true
 		}
 	}

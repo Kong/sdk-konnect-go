@@ -533,6 +533,9 @@ func main() {
             ManagedBy: map[string]*string{
                 "owner": sdkkonnectgo.Pointer("terraform"),
             },
+            Owner: &components.Owner{
+                ID: "5f9fd312-a987-4628-b4c5-bb4f4fddd5f7",
+            },
         },
     })
     if err != nil {

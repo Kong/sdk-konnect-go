@@ -28,7 +28,8 @@ custom := components.KongGroupKind("custom_value")
 
 ## Values
 
-| Name                 | Value                |
-| -------------------- | -------------------- |
-| `KongGroupKindGroup` | group                |
-| `KongGroupKindTeam`  | team                 |
+| Name                   | Value                  |
+| ---------------------- | ---------------------- |
+| `KongGroupKindGroup`   | group                  |
+| `KongGroupKindTeam`    | team                   |
+| `KongGroupKindProject` | project                |
