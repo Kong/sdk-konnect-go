@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var CreateDestinationServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type CreateDestinationResponse struct {
 	// HTTP response content type for this operation
 	ContentType string

@@ -22,7 +22,8 @@ custom := components.KongGroupType("custom_value")
 
 ## Values
 
-| Name                 | Value                |
-| -------------------- | -------------------- |
-| `KongGroupTypeGroup` | group                |
-| `KongGroupTypeTeam`  | team                 |
+| Name                   | Value                  |
+| ---------------------- | ---------------------- |
+| `KongGroupTypeGroup`   | group                  |
+| `KongGroupTypeTeam`    | team                   |
+| `KongGroupTypeProject` | project                |

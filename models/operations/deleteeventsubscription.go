@@ -7,18 +7,22 @@ import (
 	"net/http"
 )
 
+var DeleteEventSubscriptionServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type DeleteEventSubscriptionRequest struct {
 	// Formatted string ID of the notification event.
-	EventID string `pathParam:"style=simple,explode=false,name=eventId"`
+	EventType string `pathParam:"style=simple,explode=false,name=eventType"`
 	// Subscription ID of the user configuration.
 	SubscriptionID string `pathParam:"style=simple,explode=false,name=subscriptionId"`
 }
 
-func (d *DeleteEventSubscriptionRequest) GetEventID() string {
+func (d *DeleteEventSubscriptionRequest) GetEventType() string {
 	if d == nil {
 		return ""
 	}
-	return d.EventID
+	return d.EventType
 }
 
 func (d *DeleteEventSubscriptionRequest) GetSubscriptionID() string {

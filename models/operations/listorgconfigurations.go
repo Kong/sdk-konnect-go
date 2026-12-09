@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var ListOrgConfigurationsServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type ListOrgConfigurationsResponse struct {
 	// HTTP response content type for this operation
 	ContentType string

@@ -180,35 +180,12 @@ func main() {
 		}),
 	)
 
-	res, err := s.CloudGateways.CreateAddOn(ctx, components.CreateAddOnRequest{
-		Name: "my-add-on",
-		Owner: components.CreateAddOnOwnerControlPlaneGroupAddOnOwner(
-			components.ControlPlaneGroupAddOnOwner{
-				ControlPlaneGroupID:  "123e4567-e89b-12d3-a456-426614174000",
-				ControlPlaneGroupGeo: components.ControlPlaneGeoSg,
-			},
-		),
-		Config: components.CreateCreateAddOnConfigManagedCache(
-			components.ManagedCache{
-				CapacityConfig: components.CreateManagedCacheCapacityConfigTiered(
-					components.Tiered{
-						Tier: components.TierSmall,
-					},
-				),
-			},
-		),
-	}, operations.WithServerURL("https://global.api.konghq.com/"))
+	res, err := s.Notifications.ListUserConfigurations(ctx, nil, operations.WithServerURL("https://global.api.konghq.com/"))
 	if err != nil {
 		log.Fatal(err)
 	}
-	if res.AddOnResponse != nil {
-		switch res.AddOnResponse.Owner.Type {
-		case components.AddOnOwnerTypeControlPlaneAddOnOwner:
-			// res.AddOnResponse.Owner.ControlPlaneAddOnOwner is populated
-		case components.AddOnOwnerTypeControlPlaneGroupAddOnOwner:
-			// res.AddOnResponse.Owner.ControlPlaneGroupAddOnOwner is populated
-		}
-
+	if res.UserConfigurationListResponse != nil {
+		// handle response
 	}
 }
 

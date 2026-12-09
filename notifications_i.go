@@ -16,19 +16,19 @@ type NotificationsSDK interface {
 	ListUserConfigurations(ctx context.Context, filter *components.ConfigurationFilterParameters, opts ...operations.Option) (*operations.ListUserConfigurationsResponse, error)
 	// ListEventSubscriptions - List event subscriptions
 	// List event subscriptions.
-	ListEventSubscriptions(ctx context.Context, eventID string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error)
+	ListEventSubscriptions(ctx context.Context, eventType string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error)
 	// CreateEventSubscription - Create a new subscription for an event
 	// Create a new user scoped subscription for an event. A user subscription accepts the IN_APP and EMAIL channels only. A request with another channel answers 400. The http channel is available for org scoped notifications only.
-	CreateEventSubscription(ctx context.Context, eventID string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error)
+	CreateEventSubscription(ctx context.Context, eventType string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error)
 	// GetEventSubscription - Get subscription for an event
 	// Get subscription for an event.
-	GetEventSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error)
+	GetEventSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error)
 	// UpdateEventSubscription - Update subscription for an event
 	// Update a user scoped subscription for an event. A user subscription accepts the IN_APP and EMAIL channels only. A request with another channel answers 400.
 	UpdateEventSubscription(ctx context.Context, request operations.UpdateEventSubscriptionRequest, opts ...operations.Option) (*operations.UpdateEventSubscriptionResponse, error)
 	// DeleteEventSubscription - Delete subscription associated with event
 	// Delete subscription associated with event.
-	DeleteEventSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error)
+	DeleteEventSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error)
 	// ListNotifications - List available notifications
 	// List available notifications.
 	ListNotifications(ctx context.Context, request operations.ListNotificationsRequest, opts ...operations.Option) (*operations.ListNotificationsResponse, error)

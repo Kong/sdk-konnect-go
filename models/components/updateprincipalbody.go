@@ -17,6 +17,15 @@ func (e UpdatePrincipalBodyKind) ToPointer() *UpdatePrincipalBodyKind {
 	return &e
 }
 
+// UpdatePrincipalBodyKindValues returns every known UpdatePrincipalBodyKind value in schema order.
+func UpdatePrincipalBodyKindValues() []UpdatePrincipalBodyKind {
+	return []UpdatePrincipalBodyKind{
+		UpdatePrincipalBodyKindPrincipal,
+		UpdatePrincipalBodyKindUser,
+		UpdatePrincipalBodyKindAgent,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *UpdatePrincipalBodyKind) IsExact() bool {
 	if e != nil {

@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var ResendDestinationDeliveryServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type ResendDestinationDeliveryRequest struct {
 	// ID of the destination, a UUID v7.
 	DestinationID string `pathParam:"style=simple,explode=false,name=destinationId"`

@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var UpdateNotificationServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type UpdateNotificationRequest struct {
 	// ID of the notification.
 	NotificationID string `pathParam:"style=simple,explode=false,name=notificationId"`

@@ -10,19 +10,29 @@ package components
 type ReplaceGroupBodyType string
 
 const (
-	ReplaceGroupBodyTypeGroup ReplaceGroupBodyType = "group"
-	ReplaceGroupBodyTypeTeam  ReplaceGroupBodyType = "team"
+	ReplaceGroupBodyTypeGroup   ReplaceGroupBodyType = "group"
+	ReplaceGroupBodyTypeTeam    ReplaceGroupBodyType = "team"
+	ReplaceGroupBodyTypeProject ReplaceGroupBodyType = "project"
 )
 
 func (e ReplaceGroupBodyType) ToPointer() *ReplaceGroupBodyType {
 	return &e
 }
 
+// ReplaceGroupBodyTypeValues returns every known ReplaceGroupBodyType value in schema order.
+func ReplaceGroupBodyTypeValues() []ReplaceGroupBodyType {
+	return []ReplaceGroupBodyType{
+		ReplaceGroupBodyTypeGroup,
+		ReplaceGroupBodyTypeTeam,
+		ReplaceGroupBodyTypeProject,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ReplaceGroupBodyType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "group", "team":
+		case "group", "team", "project":
 			return true
 		}
 	}
@@ -35,19 +45,29 @@ func (e *ReplaceGroupBodyType) IsExact() bool {
 type ReplaceGroupBodyKind string
 
 const (
-	ReplaceGroupBodyKindGroup ReplaceGroupBodyKind = "group"
-	ReplaceGroupBodyKindTeam  ReplaceGroupBodyKind = "team"
+	ReplaceGroupBodyKindGroup   ReplaceGroupBodyKind = "group"
+	ReplaceGroupBodyKindTeam    ReplaceGroupBodyKind = "team"
+	ReplaceGroupBodyKindProject ReplaceGroupBodyKind = "project"
 )
 
 func (e ReplaceGroupBodyKind) ToPointer() *ReplaceGroupBodyKind {
 	return &e
 }
 
+// ReplaceGroupBodyKindValues returns every known ReplaceGroupBodyKind value in schema order.
+func ReplaceGroupBodyKindValues() []ReplaceGroupBodyKind {
+	return []ReplaceGroupBodyKind{
+		ReplaceGroupBodyKindGroup,
+		ReplaceGroupBodyKindTeam,
+		ReplaceGroupBodyKindProject,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ReplaceGroupBodyKind) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "group", "team":
+		case "group", "team", "project":
 			return true
 		}
 	}

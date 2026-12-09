@@ -20,6 +20,15 @@ func (e BillingInvoiceLineAmountDiscountReason) ToPointer() *BillingInvoiceLineA
 	return &e
 }
 
+// BillingInvoiceLineAmountDiscountReasonValues returns every known BillingInvoiceLineAmountDiscountReason value in schema order.
+func BillingInvoiceLineAmountDiscountReasonValues() []BillingInvoiceLineAmountDiscountReason {
+	return []BillingInvoiceLineAmountDiscountReason{
+		BillingInvoiceLineAmountDiscountReasonMaximumSpend,
+		BillingInvoiceLineAmountDiscountReasonRatecardPercentage,
+		BillingInvoiceLineAmountDiscountReasonRatecardUsage,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *BillingInvoiceLineAmountDiscountReason) IsExact() bool {
 	if e != nil {

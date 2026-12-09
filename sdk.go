@@ -3,7 +3,7 @@
 
 package sdkkonnectgo
 
-// Generated from OpenAPI doc version 3.22.3 and generator version 2.954.8
+// Generated from OpenAPI doc version 3.22.4 and generator version 2.969.7
 
 import (
 	"context"
@@ -418,13 +418,13 @@ type SDK struct {
 	// directories can be used across multiple control planes.
 	//
 	KongIdentityDirectories *KongIdentityDirectories
-	// Groups organize principals, or other groups, within a directory for authorization purposes.
-	//
-	PrincipalGroup *PrincipalGroup
 	// Principals represent identities within a directory that can be authenticated and authorized.
 	// Each principal can have associated metadata and API keys for authentication purposes.
 	//
 	KongPrincipal *KongPrincipal
+	// Groups organize principals, or other groups, within a directory for authorization purposes.
+	//
+	PrincipalGroup *PrincipalGroup
 	// Credentials are authentication secrets associated with principals. Supported credential types are
 	// API keys (system-generated or imported) and basic auth username/password pairs.
 	//
@@ -617,10 +617,10 @@ func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
 		SDKVersion: "0.90.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.90.0 2.954.8 3.22.3 github.com/Kong/sdk-konnect-go",
+			UserAgent:         "speakeasy-sdk/go 0.90.0 2.969.7 3.22.4 github.com/Kong/sdk-konnect-go",
 			SDKVersion:        "0.90.0",
-			GenVersion:        "2.954.8",
-			OpenAPIDocVersion: "3.22.3",
+			GenVersion:        "2.969.7",
+			OpenAPIDocVersion: "3.22.4",
 			ServerList:        ServerList,
 		},
 		hooks: hooks.New(),
@@ -755,8 +755,8 @@ func New(opts ...SDKOption) *SDK {
 	sdk.Dashboards = newDashboards(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.DCRProviders = newDCRProviders(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongIdentityDirectories = newKongIdentityDirectories(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.PrincipalGroup = newPrincipalGroup(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongPrincipal = newKongPrincipal(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.PrincipalGroup = newPrincipalGroup(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongPrincipalCredential = newKongPrincipalCredential(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.KongPrincipalIdentity = newKongPrincipalIdentity(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.TokenVaultCredentials = newTokenVaultCredentials(sdk, sdk.sdkConfiguration, sdk.hooks)

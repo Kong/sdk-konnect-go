@@ -132,12 +132,12 @@ func (_c *MockNotificationsSDK_BulkNotifications_Call) RunAndReturn(run func(ctx
 }
 
 // CreateEventSubscription provides a mock function for the type MockNotificationsSDK
-func (_mock *MockNotificationsSDK) CreateEventSubscription(ctx context.Context, eventID string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error) {
+func (_mock *MockNotificationsSDK) CreateEventSubscription(ctx context.Context, eventType string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, eventSubscription, opts)
+		tmpRet = _mock.Called(ctx, eventType, eventSubscription, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID, eventSubscription)
+		tmpRet = _mock.Called(ctx, eventType, eventSubscription)
 	}
 	ret := tmpRet
 
@@ -148,17 +148,17 @@ func (_mock *MockNotificationsSDK) CreateEventSubscription(ctx context.Context, 
 	var r0 *operations.CreateEventSubscriptionResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *components.EventSubscription, ...operations.Option) (*operations.CreateEventSubscriptionResponse, error)); ok {
-		return returnFunc(ctx, eventID, eventSubscription, opts...)
+		return returnFunc(ctx, eventType, eventSubscription, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *components.EventSubscription, ...operations.Option) *operations.CreateEventSubscriptionResponse); ok {
-		r0 = returnFunc(ctx, eventID, eventSubscription, opts...)
+		r0 = returnFunc(ctx, eventType, eventSubscription, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.CreateEventSubscriptionResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, *components.EventSubscription, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, eventSubscription, opts...)
+		r1 = returnFunc(ctx, eventType, eventSubscription, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -172,15 +172,15 @@ type MockNotificationsSDK_CreateEventSubscription_Call struct {
 
 // CreateEventSubscription is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - eventSubscription *components.EventSubscription
 //   - opts ...operations.Option
-func (_e *MockNotificationsSDK_Expecter) CreateEventSubscription(ctx any, eventID any, eventSubscription any, opts ...any) *MockNotificationsSDK_CreateEventSubscription_Call {
+func (_e *MockNotificationsSDK_Expecter) CreateEventSubscription(ctx any, eventType any, eventSubscription any, opts ...any) *MockNotificationsSDK_CreateEventSubscription_Call {
 	return &MockNotificationsSDK_CreateEventSubscription_Call{Call: _e.mock.On("CreateEventSubscription",
-		append([]any{ctx, eventID, eventSubscription}, opts...)...)}
+		append([]any{ctx, eventType, eventSubscription}, opts...)...)}
 }
 
-func (_c *MockNotificationsSDK_CreateEventSubscription_Call) Run(run func(ctx context.Context, eventID string, eventSubscription *components.EventSubscription, opts ...operations.Option)) *MockNotificationsSDK_CreateEventSubscription_Call {
+func (_c *MockNotificationsSDK_CreateEventSubscription_Call) Run(run func(ctx context.Context, eventType string, eventSubscription *components.EventSubscription, opts ...operations.Option)) *MockNotificationsSDK_CreateEventSubscription_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -215,18 +215,18 @@ func (_c *MockNotificationsSDK_CreateEventSubscription_Call) Return(createEventS
 	return _c
 }
 
-func (_c *MockNotificationsSDK_CreateEventSubscription_Call) RunAndReturn(run func(ctx context.Context, eventID string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error)) *MockNotificationsSDK_CreateEventSubscription_Call {
+func (_c *MockNotificationsSDK_CreateEventSubscription_Call) RunAndReturn(run func(ctx context.Context, eventType string, eventSubscription *components.EventSubscription, opts ...operations.Option) (*operations.CreateEventSubscriptionResponse, error)) *MockNotificationsSDK_CreateEventSubscription_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // DeleteEventSubscription provides a mock function for the type MockNotificationsSDK
-func (_mock *MockNotificationsSDK) DeleteEventSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error) {
+func (_mock *MockNotificationsSDK) DeleteEventSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID, opts)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID)
 	}
 	ret := tmpRet
 
@@ -237,17 +237,17 @@ func (_mock *MockNotificationsSDK) DeleteEventSubscription(ctx context.Context, 
 	var r0 *operations.DeleteEventSubscriptionResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error)); ok {
-		return returnFunc(ctx, eventID, subscriptionID, opts...)
+		return returnFunc(ctx, eventType, subscriptionID, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) *operations.DeleteEventSubscriptionResponse); ok {
-		r0 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r0 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.DeleteEventSubscriptionResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r1 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -261,15 +261,15 @@ type MockNotificationsSDK_DeleteEventSubscription_Call struct {
 
 // DeleteEventSubscription is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - subscriptionID string
 //   - opts ...operations.Option
-func (_e *MockNotificationsSDK_Expecter) DeleteEventSubscription(ctx any, eventID any, subscriptionID any, opts ...any) *MockNotificationsSDK_DeleteEventSubscription_Call {
+func (_e *MockNotificationsSDK_Expecter) DeleteEventSubscription(ctx any, eventType any, subscriptionID any, opts ...any) *MockNotificationsSDK_DeleteEventSubscription_Call {
 	return &MockNotificationsSDK_DeleteEventSubscription_Call{Call: _e.mock.On("DeleteEventSubscription",
-		append([]any{ctx, eventID, subscriptionID}, opts...)...)}
+		append([]any{ctx, eventType, subscriptionID}, opts...)...)}
 }
 
-func (_c *MockNotificationsSDK_DeleteEventSubscription_Call) Run(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option)) *MockNotificationsSDK_DeleteEventSubscription_Call {
+func (_c *MockNotificationsSDK_DeleteEventSubscription_Call) Run(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option)) *MockNotificationsSDK_DeleteEventSubscription_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -304,7 +304,7 @@ func (_c *MockNotificationsSDK_DeleteEventSubscription_Call) Return(deleteEventS
 	return _c
 }
 
-func (_c *MockNotificationsSDK_DeleteEventSubscription_Call) RunAndReturn(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error)) *MockNotificationsSDK_DeleteEventSubscription_Call {
+func (_c *MockNotificationsSDK_DeleteEventSubscription_Call) RunAndReturn(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteEventSubscriptionResponse, error)) *MockNotificationsSDK_DeleteEventSubscription_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -393,12 +393,12 @@ func (_c *MockNotificationsSDK_DeleteNotification_Call) RunAndReturn(run func(ct
 }
 
 // GetEventSubscription provides a mock function for the type MockNotificationsSDK
-func (_mock *MockNotificationsSDK) GetEventSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error) {
+func (_mock *MockNotificationsSDK) GetEventSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID, opts)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID, subscriptionID)
+		tmpRet = _mock.Called(ctx, eventType, subscriptionID)
 	}
 	ret := tmpRet
 
@@ -409,17 +409,17 @@ func (_mock *MockNotificationsSDK) GetEventSubscription(ctx context.Context, eve
 	var r0 *operations.GetEventSubscriptionResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) (*operations.GetEventSubscriptionResponse, error)); ok {
-		return returnFunc(ctx, eventID, subscriptionID, opts...)
+		return returnFunc(ctx, eventType, subscriptionID, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) *operations.GetEventSubscriptionResponse); ok {
-		r0 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r0 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.GetEventSubscriptionResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, subscriptionID, opts...)
+		r1 = returnFunc(ctx, eventType, subscriptionID, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -433,15 +433,15 @@ type MockNotificationsSDK_GetEventSubscription_Call struct {
 
 // GetEventSubscription is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - subscriptionID string
 //   - opts ...operations.Option
-func (_e *MockNotificationsSDK_Expecter) GetEventSubscription(ctx any, eventID any, subscriptionID any, opts ...any) *MockNotificationsSDK_GetEventSubscription_Call {
+func (_e *MockNotificationsSDK_Expecter) GetEventSubscription(ctx any, eventType any, subscriptionID any, opts ...any) *MockNotificationsSDK_GetEventSubscription_Call {
 	return &MockNotificationsSDK_GetEventSubscription_Call{Call: _e.mock.On("GetEventSubscription",
-		append([]any{ctx, eventID, subscriptionID}, opts...)...)}
+		append([]any{ctx, eventType, subscriptionID}, opts...)...)}
 }
 
-func (_c *MockNotificationsSDK_GetEventSubscription_Call) Run(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option)) *MockNotificationsSDK_GetEventSubscription_Call {
+func (_c *MockNotificationsSDK_GetEventSubscription_Call) Run(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option)) *MockNotificationsSDK_GetEventSubscription_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -476,7 +476,7 @@ func (_c *MockNotificationsSDK_GetEventSubscription_Call) Return(getEventSubscri
 	return _c
 }
 
-func (_c *MockNotificationsSDK_GetEventSubscription_Call) RunAndReturn(run func(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error)) *MockNotificationsSDK_GetEventSubscription_Call {
+func (_c *MockNotificationsSDK_GetEventSubscription_Call) RunAndReturn(run func(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetEventSubscriptionResponse, error)) *MockNotificationsSDK_GetEventSubscription_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -565,12 +565,12 @@ func (_c *MockNotificationsSDK_GetNotificationDetails_Call) RunAndReturn(run fun
 }
 
 // ListEventSubscriptions provides a mock function for the type MockNotificationsSDK
-func (_mock *MockNotificationsSDK) ListEventSubscriptions(ctx context.Context, eventID string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error) {
+func (_mock *MockNotificationsSDK) ListEventSubscriptions(ctx context.Context, eventType string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error) {
 	var tmpRet mock.Arguments
 	if len(opts) > 0 {
-		tmpRet = _mock.Called(ctx, eventID, opts)
+		tmpRet = _mock.Called(ctx, eventType, opts)
 	} else {
-		tmpRet = _mock.Called(ctx, eventID)
+		tmpRet = _mock.Called(ctx, eventType)
 	}
 	ret := tmpRet
 
@@ -581,17 +581,17 @@ func (_mock *MockNotificationsSDK) ListEventSubscriptions(ctx context.Context, e
 	var r0 *operations.ListEventSubscriptionsResponse
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, ...operations.Option) (*operations.ListEventSubscriptionsResponse, error)); ok {
-		return returnFunc(ctx, eventID, opts...)
+		return returnFunc(ctx, eventType, opts...)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, ...operations.Option) *operations.ListEventSubscriptionsResponse); ok {
-		r0 = returnFunc(ctx, eventID, opts...)
+		r0 = returnFunc(ctx, eventType, opts...)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*operations.ListEventSubscriptionsResponse)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string, ...operations.Option) error); ok {
-		r1 = returnFunc(ctx, eventID, opts...)
+		r1 = returnFunc(ctx, eventType, opts...)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -605,14 +605,14 @@ type MockNotificationsSDK_ListEventSubscriptions_Call struct {
 
 // ListEventSubscriptions is a helper method to define mock.On call
 //   - ctx context.Context
-//   - eventID string
+//   - eventType string
 //   - opts ...operations.Option
-func (_e *MockNotificationsSDK_Expecter) ListEventSubscriptions(ctx any, eventID any, opts ...any) *MockNotificationsSDK_ListEventSubscriptions_Call {
+func (_e *MockNotificationsSDK_Expecter) ListEventSubscriptions(ctx any, eventType any, opts ...any) *MockNotificationsSDK_ListEventSubscriptions_Call {
 	return &MockNotificationsSDK_ListEventSubscriptions_Call{Call: _e.mock.On("ListEventSubscriptions",
-		append([]any{ctx, eventID}, opts...)...)}
+		append([]any{ctx, eventType}, opts...)...)}
 }
 
-func (_c *MockNotificationsSDK_ListEventSubscriptions_Call) Run(run func(ctx context.Context, eventID string, opts ...operations.Option)) *MockNotificationsSDK_ListEventSubscriptions_Call {
+func (_c *MockNotificationsSDK_ListEventSubscriptions_Call) Run(run func(ctx context.Context, eventType string, opts ...operations.Option)) *MockNotificationsSDK_ListEventSubscriptions_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -642,7 +642,7 @@ func (_c *MockNotificationsSDK_ListEventSubscriptions_Call) Return(listEventSubs
 	return _c
 }
 
-func (_c *MockNotificationsSDK_ListEventSubscriptions_Call) RunAndReturn(run func(ctx context.Context, eventID string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error)) *MockNotificationsSDK_ListEventSubscriptions_Call {
+func (_c *MockNotificationsSDK_ListEventSubscriptions_Call) RunAndReturn(run func(ctx context.Context, eventType string, opts ...operations.Option) (*operations.ListEventSubscriptionsResponse, error)) *MockNotificationsSDK_ListEventSubscriptions_Call {
 	_c.Call.Return(run)
 	return _c
 }

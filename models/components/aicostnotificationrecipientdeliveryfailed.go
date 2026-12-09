@@ -22,6 +22,14 @@ func (e AICostNotificationRecipientDeliveryFailedRecipient) ToPointer() *AICostN
 	return &e
 }
 
+// AICostNotificationRecipientDeliveryFailedRecipientValues returns every known AICostNotificationRecipientDeliveryFailedRecipient value in schema order.
+func AICostNotificationRecipientDeliveryFailedRecipientValues() []AICostNotificationRecipientDeliveryFailedRecipient {
+	return []AICostNotificationRecipientDeliveryFailedRecipient{
+		AICostNotificationRecipientDeliveryFailedRecipientSubject,
+		AICostNotificationRecipientDeliveryFailedRecipientTeamManager,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AICostNotificationRecipientDeliveryFailedRecipient) IsExact() bool {
 	if e != nil {
@@ -42,6 +50,13 @@ const (
 
 func (e AICostNotificationRecipientDeliveryFailedStatus) ToPointer() *AICostNotificationRecipientDeliveryFailedStatus {
 	return &e
+}
+
+// AICostNotificationRecipientDeliveryFailedStatusValues returns every known AICostNotificationRecipientDeliveryFailedStatus value in schema order.
+func AICostNotificationRecipientDeliveryFailedStatusValues() []AICostNotificationRecipientDeliveryFailedStatus {
+	return []AICostNotificationRecipientDeliveryFailedStatus{
+		AICostNotificationRecipientDeliveryFailedStatusFailed,
+	}
 }
 func (e *AICostNotificationRecipientDeliveryFailedStatus) UnmarshalJSON(data []byte) error {
 	var v string
@@ -73,6 +88,20 @@ const (
 
 func (e Error) ToPointer() *Error {
 	return &e
+}
+
+// ErrorValues returns every known Error value in schema order.
+func ErrorValues() []Error {
+	return []Error{
+		ErrorNotAUser,
+		ErrorNoEmailAddress,
+		ErrorNoTeamManager,
+		ErrorRecipientLookupFailed,
+		ErrorMailboxPublishFailed,
+		ErrorEmailRenderFailed,
+		ErrorTransportError,
+		ErrorAttemptsExhausted,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

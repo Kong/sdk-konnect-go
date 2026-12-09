@@ -49,12 +49,11 @@ func (s *OrgConfigurations) ListOrgConfigurations(ctx context.Context, opts ...o
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListOrgConfigurationsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
+
 	opURL, err := url.JoinPath(baseURL, "/v1/notifications/configurations/organization")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
@@ -297,13 +296,12 @@ func (s *OrgConfigurations) ListOrgSubscriptions(ctx context.Context, request op
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.ListOrgSubscriptionsServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventId}/subscriptions", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventType}/subscriptions", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -579,9 +577,9 @@ func (s *OrgConfigurations) ListOrgSubscriptions(ctx context.Context, request op
 // Create a subscription for an org scoped event.
 // The event ID to subscribe is placed in the URL. A destination may be used in multiple subscriptions.
 // Only available to organization administrators.
-func (s *OrgConfigurations) CreateOrgSubscription(ctx context.Context, eventID string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error) {
+func (s *OrgConfigurations) CreateOrgSubscription(ctx context.Context, eventType string, orgSubscriptionCreatePayload components.OrgSubscriptionCreatePayload, opts ...operations.Option) (*operations.CreateOrgSubscriptionResponse, error) {
 	request := operations.CreateOrgSubscriptionRequest{
-		EventID:                      eventID,
+		EventType:                    eventType,
 		OrgSubscriptionCreatePayload: orgSubscriptionCreatePayload,
 	}
 
@@ -597,13 +595,12 @@ func (s *OrgConfigurations) CreateOrgSubscription(ctx context.Context, eventID s
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.CreateOrgSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventId}/subscriptions", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventType}/subscriptions", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -881,9 +878,9 @@ func (s *OrgConfigurations) CreateOrgSubscription(ctx context.Context, eventID s
 // GetOrgSubscription - Get an org subscription
 // Fetch the details of a single org scoped subscription.
 // Only available to organization administrators.
-func (s *OrgConfigurations) GetOrgSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error) {
+func (s *OrgConfigurations) GetOrgSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.GetOrgSubscriptionResponse, error) {
 	request := operations.GetOrgSubscriptionRequest{
-		EventID:        eventID,
+		EventType:      eventType,
 		SubscriptionID: subscriptionID,
 	}
 
@@ -899,13 +896,12 @@ func (s *OrgConfigurations) GetOrgSubscription(ctx context.Context, eventID stri
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.GetOrgSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1168,13 +1164,12 @@ func (s *OrgConfigurations) UpdateOrgSubscription(ctx context.Context, request o
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.UpdateOrgSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1452,9 +1447,9 @@ func (s *OrgConfigurations) UpdateOrgSubscription(ctx context.Context, request o
 // DeleteOrgSubscription - Delete an org subscription
 // Delete an org scoped subscription.
 // Only available to organization administrators.
-func (s *OrgConfigurations) DeleteOrgSubscription(ctx context.Context, eventID string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error) {
+func (s *OrgConfigurations) DeleteOrgSubscription(ctx context.Context, eventType string, subscriptionID string, opts ...operations.Option) (*operations.DeleteOrgSubscriptionResponse, error) {
 	request := operations.DeleteOrgSubscriptionRequest{
-		EventID:        eventID,
+		EventType:      eventType,
 		SubscriptionID: subscriptionID,
 	}
 
@@ -1470,13 +1465,12 @@ func (s *OrgConfigurations) DeleteOrgSubscription(ctx context.Context, eventID s
 		}
 	}
 
-	var baseURL string
-	if o.ServerURL == nil {
-		baseURL = utils.ReplaceParameters(s.sdkConfiguration.GetServerDetails())
-	} else {
+	baseURL := utils.ReplaceParameters(operations.DeleteOrgSubscriptionServerList[0], map[string]string{})
+	if o.ServerURL != nil {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}", request, nil)
+
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}

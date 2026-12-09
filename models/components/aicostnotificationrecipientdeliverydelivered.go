@@ -22,6 +22,14 @@ func (e AICostNotificationRecipientDeliveryDeliveredRecipient) ToPointer() *AICo
 	return &e
 }
 
+// AICostNotificationRecipientDeliveryDeliveredRecipientValues returns every known AICostNotificationRecipientDeliveryDeliveredRecipient value in schema order.
+func AICostNotificationRecipientDeliveryDeliveredRecipientValues() []AICostNotificationRecipientDeliveryDeliveredRecipient {
+	return []AICostNotificationRecipientDeliveryDeliveredRecipient{
+		AICostNotificationRecipientDeliveryDeliveredRecipientSubject,
+		AICostNotificationRecipientDeliveryDeliveredRecipientTeamManager,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AICostNotificationRecipientDeliveryDeliveredRecipient) IsExact() bool {
 	if e != nil {
@@ -42,6 +50,13 @@ const (
 
 func (e AICostNotificationRecipientDeliveryDeliveredStatus) ToPointer() *AICostNotificationRecipientDeliveryDeliveredStatus {
 	return &e
+}
+
+// AICostNotificationRecipientDeliveryDeliveredStatusValues returns every known AICostNotificationRecipientDeliveryDeliveredStatus value in schema order.
+func AICostNotificationRecipientDeliveryDeliveredStatusValues() []AICostNotificationRecipientDeliveryDeliveredStatus {
+	return []AICostNotificationRecipientDeliveryDeliveredStatus{
+		AICostNotificationRecipientDeliveryDeliveredStatusDelivered,
+	}
 }
 func (e *AICostNotificationRecipientDeliveryDeliveredStatus) UnmarshalJSON(data []byte) error {
 	var v string

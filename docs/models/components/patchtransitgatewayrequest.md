@@ -17,6 +17,12 @@ patchTransitGatewayRequest := components.CreatePatchTransitGatewayRequestPatchAW
 patchTransitGatewayRequest := components.CreatePatchTransitGatewayRequestPatchAWSTransitGatewayAWSTransitGateway(components.PatchAWSTransitGatewayAWSTransitGateway{/* values here */})
 ```
 
+### PatchTransitGatewayMetadata
+
+```go
+patchTransitGatewayRequest := components.CreatePatchTransitGatewayRequestPatchTransitGatewayMetadata(components.PatchTransitGatewayMetadata{/* values here */})
+```
+
 ## Union Discrimination
 
 Use the `Type` field to determine which variant is active, then access the corresponding field:
@@ -27,5 +33,7 @@ switch patchTransitGatewayRequest.Type {
 		// patchTransitGatewayRequest.PatchAWSResourceEndpointGatewayAWSResourceEndpointGateway is populated
 	case components.PatchTransitGatewayRequestTypePatchAWSTransitGatewayAWSTransitGateway:
 		// patchTransitGatewayRequest.PatchAWSTransitGatewayAWSTransitGateway is populated
+	case components.PatchTransitGatewayRequestTypePatchTransitGatewayMetadata:
+		// patchTransitGatewayRequest.PatchTransitGatewayMetadata is populated
 }
 ```

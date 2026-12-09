@@ -896,6 +896,89 @@ func (_c *MockTokenVaultProvidersSDK_ListVaultProviders_Call) RunAndReturn(run f
 	return _c
 }
 
+// PatchVaultProviderCredential provides a mock function for the type MockTokenVaultProvidersSDK
+func (_mock *MockTokenVaultProvidersSDK) PatchVaultProviderCredential(ctx context.Context, request operations.PatchVaultProviderCredentialRequest, opts ...operations.Option) (*operations.PatchVaultProviderCredentialResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for PatchVaultProviderCredential")
+	}
+
+	var r0 *operations.PatchVaultProviderCredentialResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.PatchVaultProviderCredentialRequest, ...operations.Option) (*operations.PatchVaultProviderCredentialResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.PatchVaultProviderCredentialRequest, ...operations.Option) *operations.PatchVaultProviderCredentialResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.PatchVaultProviderCredentialResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.PatchVaultProviderCredentialRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'PatchVaultProviderCredential'
+type MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call struct {
+	*mock.Call
+}
+
+// PatchVaultProviderCredential is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.PatchVaultProviderCredentialRequest
+//   - opts ...operations.Option
+func (_e *MockTokenVaultProvidersSDK_Expecter) PatchVaultProviderCredential(ctx any, request any, opts ...any) *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call {
+	return &MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call{Call: _e.mock.On("PatchVaultProviderCredential",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call) Run(run func(ctx context.Context, request operations.PatchVaultProviderCredentialRequest, opts ...operations.Option)) *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.PatchVaultProviderCredentialRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.PatchVaultProviderCredentialRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call) Return(patchVaultProviderCredentialResponse *operations.PatchVaultProviderCredentialResponse, err error) *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call {
+	_c.Call.Return(patchVaultProviderCredentialResponse, err)
+	return _c
+}
+
+func (_c *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call) RunAndReturn(run func(ctx context.Context, request operations.PatchVaultProviderCredentialRequest, opts ...operations.Option) (*operations.PatchVaultProviderCredentialResponse, error)) *MockTokenVaultProvidersSDK_PatchVaultProviderCredential_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ReplaceVaultProvider provides a mock function for the type MockTokenVaultProvidersSDK
 func (_mock *MockTokenVaultProvidersSDK) ReplaceVaultProvider(ctx context.Context, request operations.ReplaceVaultProviderRequest, opts ...operations.Option) (*operations.ReplaceVaultProviderResponse, error) {
 	var tmpRet mock.Arguments

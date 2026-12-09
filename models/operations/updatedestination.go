@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var UpdateDestinationServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type UpdateDestinationRequest struct {
 	// ID of the destination, a UUID v7.
 	DestinationID string `pathParam:"style=simple,explode=false,name=destinationId"`

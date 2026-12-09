@@ -24,6 +24,8 @@ type CreatePrincipalKeyBodyImported struct {
 	// Keys and values must not contain spaces or control characters.
 	//
 	ManagedBy map[string]string `json:"managed_by,omitempty"`
+	// A map of metadata key-value pairs associated with this entity. This metadata is passed to the data plane to enrich the execution context. During authentication, metadata is inherited and overridden in a hierarchical manner: Directory metadata is inherited by Principals, which is then inherited and overridden by Credentials.
+	Metadata map[string]KongIdentityMetadata `json:"metadata,omitempty"`
 }
 
 func (c CreatePrincipalKeyBodyImported) MarshalJSON() ([]byte, error) {
@@ -67,4 +69,11 @@ func (c *CreatePrincipalKeyBodyImported) GetManagedBy() map[string]string {
 		return nil
 	}
 	return c.ManagedBy
+}
+
+func (c *CreatePrincipalKeyBodyImported) GetMetadata() map[string]KongIdentityMetadata {
+	if c == nil {
+		return nil
+	}
+	return c.Metadata
 }

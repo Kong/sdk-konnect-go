@@ -8,6 +8,10 @@ import (
 	"net/http"
 )
 
+var ListDeliveriesServerList = []string{
+	"https://global.api.konghq.com/",
+}
+
 type ListDeliveriesRequest struct {
 	// Request the next page of data, starting with the item before this parameter.
 	PageBefore *string `queryParam:"style=form,explode=true,name=page[before]"`

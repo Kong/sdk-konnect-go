@@ -19,6 +19,13 @@ const (
 func (e KongPrincipalEntityGroupMemberEntityType) ToPointer() *KongPrincipalEntityGroupMemberEntityType {
 	return &e
 }
+
+// KongPrincipalEntityGroupMemberEntityTypeValues returns every known KongPrincipalEntityGroupMemberEntityType value in schema order.
+func KongPrincipalEntityGroupMemberEntityTypeValues() []KongPrincipalEntityGroupMemberEntityType {
+	return []KongPrincipalEntityGroupMemberEntityType{
+		KongPrincipalEntityGroupMemberEntityTypePrincipal,
+	}
+}
 func (e *KongPrincipalEntityGroupMemberEntityType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {

@@ -76,7 +76,7 @@ Only available to organization administrators.
 
 ### Example Usage
 
-<!-- UsageSnippet language="go" operationID="list-org-subscriptions" method="get" path="/v1/notifications/configurations/organization/{eventId}/subscriptions" -->
+<!-- UsageSnippet language="go" operationID="list-org-subscriptions" method="get" path="/v1/notifications/configurations/organization/{eventType}/subscriptions" -->
 ```go
 package main
 
@@ -98,7 +98,7 @@ func main() {
     )
 
     res, err := s.OrgConfigurations.ListOrgSubscriptions(ctx, operations.ListOrgSubscriptionsRequest{
-        EventID: "invoice-ready",
+        EventType: "invoice-ready",
         PageBefore: sdkkonnectgo.Pointer("ewogICJpZCI6ICJoZWxsbyB3b3JsZCIKfQ"),
         PageAfter: sdkkonnectgo.Pointer("ewogICJpZCI6ICJoZWxsbyB3b3JsZCIKfQ"),
     })
@@ -141,7 +141,7 @@ Only available to organization administrators.
 
 ### Example Usage
 
-<!-- UsageSnippet language="go" operationID="create-org-subscription" method="post" path="/v1/notifications/configurations/organization/{eventId}/subscriptions" -->
+<!-- UsageSnippet language="go" operationID="create-org-subscription" method="post" path="/v1/notifications/configurations/organization/{eventType}/subscriptions" -->
 ```go
 package main
 
@@ -187,7 +187,7 @@ func main() {
 | Parameter                                                                                          | Type                                                                                               | Required                                                                                           | Description                                                                                        | Example                                                                                            |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `ctx`                                                                                              | [context.Context](https://pkg.go.dev/context#Context)                                              | :heavy_check_mark:                                                                                 | The context to use for the request.                                                                |                                                                                                    |
-| `eventID`                                                                                          | `string`                                                                                           | :heavy_check_mark:                                                                                 | Formatted string ID of the notification event.                                                     | invoice-ready                                                                                      |
+| `eventType`                                                                                        | `string`                                                                                           | :heavy_check_mark:                                                                                 | Formatted string ID of the notification event.                                                     | invoice-ready                                                                                      |
 | `orgSubscriptionCreatePayload`                                                                     | [components.OrgSubscriptionCreatePayload](../../models/components/orgsubscriptioncreatepayload.md) | :heavy_check_mark:                                                                                 | Request body schema for creating an org subscription.                                              |                                                                                                    |
 | `opts`                                                                                             | [][operations.Option](../../models/operations/option.md)                                           | :heavy_minus_sign:                                                                                 | The options for this request.                                                                      |                                                                                                    |
 
@@ -212,7 +212,7 @@ Only available to organization administrators.
 
 ### Example Usage
 
-<!-- UsageSnippet language="go" operationID="get-org-subscription" method="get" path="/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}" -->
+<!-- UsageSnippet language="go" operationID="get-org-subscription" method="get" path="/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}" -->
 ```go
 package main
 
@@ -247,7 +247,7 @@ func main() {
 | Parameter                                                | Type                                                     | Required                                                 | Description                                              | Example                                                  |
 | -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
 | `ctx`                                                    | [context.Context](https://pkg.go.dev/context#Context)    | :heavy_check_mark:                                       | The context to use for the request.                      |                                                          |
-| `eventID`                                                | `string`                                                 | :heavy_check_mark:                                       | Formatted string ID of the notification event.           | invoice-ready                                            |
+| `eventType`                                              | `string`                                                 | :heavy_check_mark:                                       | Formatted string ID of the notification event.           | invoice-ready                                            |
 | `subscriptionID`                                         | `string`                                                 | :heavy_check_mark:                                       | ID of the org subscription, a UUID v7.                   |                                                          |
 | `opts`                                                   | [][operations.Option](../../models/operations/option.md) | :heavy_minus_sign:                                       | The options for this request.                            |                                                          |
 
@@ -271,7 +271,7 @@ Only available to organization administrators.
 
 ### Example Usage
 
-<!-- UsageSnippet language="go" operationID="update-org-subscription" method="patch" path="/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}" -->
+<!-- UsageSnippet language="go" operationID="update-org-subscription" method="patch" path="/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}" -->
 ```go
 package main
 
@@ -293,7 +293,7 @@ func main() {
     )
 
     res, err := s.OrgConfigurations.UpdateOrgSubscription(ctx, operations.UpdateOrgSubscriptionRequest{
-        EventID: "invoice-ready",
+        EventType: "invoice-ready",
         SubscriptionID: "9c1c16fb-7821-4b7f-9ce9-8d6216959572",
         OrgSubscriptionUpdatePayload: components.OrgSubscriptionUpdatePayload{},
     })
@@ -335,7 +335,7 @@ Only available to organization administrators.
 
 ### Example Usage
 
-<!-- UsageSnippet language="go" operationID="delete-org-subscription" method="delete" path="/v1/notifications/configurations/organization/{eventId}/subscriptions/{subscriptionId}" -->
+<!-- UsageSnippet language="go" operationID="delete-org-subscription" method="delete" path="/v1/notifications/configurations/organization/{eventType}/subscriptions/{subscriptionId}" -->
 ```go
 package main
 
@@ -370,7 +370,7 @@ func main() {
 | Parameter                                                | Type                                                     | Required                                                 | Description                                              | Example                                                  |
 | -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
 | `ctx`                                                    | [context.Context](https://pkg.go.dev/context#Context)    | :heavy_check_mark:                                       | The context to use for the request.                      |                                                          |
-| `eventID`                                                | `string`                                                 | :heavy_check_mark:                                       | Formatted string ID of the notification event.           | invoice-ready                                            |
+| `eventType`                                              | `string`                                                 | :heavy_check_mark:                                       | Formatted string ID of the notification event.           | invoice-ready                                            |
 | `subscriptionID`                                         | `string`                                                 | :heavy_check_mark:                                       | ID of the org subscription, a UUID v7.                   |                                                          |
 | `opts`                                                   | [][operations.Option](../../models/operations/option.md) | :heavy_minus_sign:                                       | The options for this request.                            |                                                          |
 

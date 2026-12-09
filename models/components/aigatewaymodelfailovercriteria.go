@@ -58,6 +58,35 @@ func (e AIGatewayModelFailoverCriteria) ToPointer() *AIGatewayModelFailoverCrite
 	return &e
 }
 
+// AIGatewayModelFailoverCriteriaValues returns every known AIGatewayModelFailoverCriteria value in schema order.
+func AIGatewayModelFailoverCriteriaValues() []AIGatewayModelFailoverCriteria {
+	return []AIGatewayModelFailoverCriteria{
+		AIGatewayModelFailoverCriteriaError,
+		AIGatewayModelFailoverCriteriaHttp400,
+		AIGatewayModelFailoverCriteriaHttp401,
+		AIGatewayModelFailoverCriteriaHttp402,
+		AIGatewayModelFailoverCriteriaHttp403,
+		AIGatewayModelFailoverCriteriaHttp404,
+		AIGatewayModelFailoverCriteriaHttp405,
+		AIGatewayModelFailoverCriteriaHttp408,
+		AIGatewayModelFailoverCriteriaHttp409,
+		AIGatewayModelFailoverCriteriaHttp413,
+		AIGatewayModelFailoverCriteriaHttp415,
+		AIGatewayModelFailoverCriteriaHttp422,
+		AIGatewayModelFailoverCriteriaHttp429,
+		AIGatewayModelFailoverCriteriaHttp500,
+		AIGatewayModelFailoverCriteriaHttp502,
+		AIGatewayModelFailoverCriteriaHttp503,
+		AIGatewayModelFailoverCriteriaHttp504,
+		AIGatewayModelFailoverCriteriaHttp522,
+		AIGatewayModelFailoverCriteriaHttp529,
+		AIGatewayModelFailoverCriteriaHttp5xx,
+		AIGatewayModelFailoverCriteriaInvalidHeader,
+		AIGatewayModelFailoverCriteriaNonIdempotent,
+		AIGatewayModelFailoverCriteriaTimeout,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AIGatewayModelFailoverCriteria) IsExact() bool {
 	if e != nil {

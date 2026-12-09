@@ -21,7 +21,8 @@ custom := components.ReplaceGroupBodyKind("custom_value")
 
 ## Values
 
-| Name                        | Value                       |
-| --------------------------- | --------------------------- |
-| `ReplaceGroupBodyKindGroup` | group                       |
-| `ReplaceGroupBodyKindTeam`  | team                        |
+| Name                          | Value                         |
+| ----------------------------- | ----------------------------- |
+| `ReplaceGroupBodyKindGroup`   | group                         |
+| `ReplaceGroupBodyKindTeam`    | team                          |
+| `ReplaceGroupBodyKindProject` | project                       |
