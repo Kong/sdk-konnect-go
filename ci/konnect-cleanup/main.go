@@ -7,7 +7,6 @@ import (
 	sdkkonnectgo "github.com/Kong/sdk-konnect-go"
 	sdkkonnectcomp "github.com/Kong/sdk-konnect-go/models/components"
 	sdkkonnectops "github.com/Kong/sdk-konnect-go/models/operations"
-	sdkkonnectpkg "github.com/Kong/sdk-konnect-go/pkg"
 	sdkkonnectcfg "github.com/Kong/sdk-konnect-go/pkg/sdkcfg"
 )
 
@@ -19,7 +18,7 @@ func main() {
 	sdk := sdkkonnectgo.New(
 		sdkkonnectgo.WithSecurity(
 			sdkkonnectcomp.Security{
-				PersonalAccessToken: sdkkonnectgo.String(pat),
+				PersonalAccessToken: new(pat),
 			},
 		),
 		sdkkonnectgo.WithServerURL(url),
@@ -29,7 +28,7 @@ func main() {
 		ControlPlanes.
 		ListControlPlanes(ctx,
 			sdkkonnectops.ListControlPlanesRequest{
-				FilterLabels: sdkkonnectpkg.Ptr("test_name,test_run_id,sdk-konnect-go:true"),
+				FilterLabels: new("test_name,test_run_id,sdk-konnect-go:true"),
 			},
 		)
 	if err != nil {

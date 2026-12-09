@@ -36,7 +36,7 @@ func SDK(t *testing.T, apiType APIType, opts ...func(*sdkkonnectgo.SDK)) *sdkkon
 	sdk := sdkkonnectgo.New(
 		sdkkonnectgo.WithSecurity(
 			sdkkonnectcomp.Security{
-				PersonalAccessToken: sdkkonnectgo.String(pat),
+				PersonalAccessToken: new(pat),
 			},
 		),
 		sdkkonnectgo.WithServerURL(url),

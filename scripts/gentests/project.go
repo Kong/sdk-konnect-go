@@ -27,10 +27,10 @@ func readModulePath(goModPath string) (string, error) {
 		return "", fmt.Errorf("read go.mod: %w", err)
 	}
 
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "module ") {
-			modulePath := strings.TrimSpace(strings.TrimPrefix(trimmed, "module "))
+		if after, ok := strings.CutPrefix(trimmed, "module "); ok {
+			modulePath := strings.TrimSpace(after)
 			if modulePath == "" {
 				break
 			}

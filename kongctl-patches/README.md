@@ -163,6 +163,24 @@ backs it. If a future upstream regression reintroduces hardcoded identity
 servers, this test fails and a targeted overlay removing `servers` for the
 affected tags (as previously prototyped) should be reinstated.
 
+Key-auth PATCH (`PartialAppAuthStrategyConfigKeyAuth`, introduced in SDK
+v0.90.0) preserves omitted `allow_key_import`. Updating only `key_names` or
+`ttl` must not reset an existing strategy's import setting to `false`.
+Explicit `true` and `false` remain supported. The overlay only changes the
+partial-update schema; the create schema keeps its `false` default.
+
+`konggroupmember.go`'s generated discriminator (SDK v0.90.0) requires the new
+`entity_type` field and rejects legacy group-membership responses that only
+send the deprecated `type`. A targeted replacement falls back to `type` when
+`entity_type` is absent, so both response shapes keep decoding. The selected
+variant's own generated `UnmarshalJSON`
+(`kongprincipalentitygroupmember.go`/`konggroupentitygroupmember.go`) also
+hardcodes `entity_type` and `kind` as required fields; a second targeted
+replacement drops both from that list, keeping only `id` required, since
+legacy responses have neither. Remove these replacements once upstream
+guarantees `entity_type`/`kind` are always present, or once this repo no
+longer needs to read data from before their rollout.
+
 ## Prepare and generate a patched SDK
 
 Use a separate, clean SDK checkout based on the release being upgraded. Install

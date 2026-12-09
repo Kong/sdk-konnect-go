@@ -35,6 +35,7 @@ workflow:
                 - location: ./kongctl-patches/overlays/update-portal-audit-log-webhook-patch-defaults.yaml
                 - location: ./kongctl-patches/overlays/update-portal-identity-provider-defaults.yaml
                 - location: ./kongctl-patches/overlays/update-portal-patch-defaults.yaml
+                - location: ./kongctl-patches/overlays/update-app-auth-strategy-key-auth-import-defaults.yaml
             registry:
                 location: registry.speakeasyapi.dev/kong/kong/konnect
     targets:

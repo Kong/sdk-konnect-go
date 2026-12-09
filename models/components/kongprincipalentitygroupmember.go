@@ -57,7 +57,8 @@ func (k KongPrincipalEntityGroupMember) MarshalJSON() ([]byte, error) {
 }
 
 func (k *KongPrincipalEntityGroupMember) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &k, "", false, []string{"id", "type", "entity_type", "kind"}); err != nil {
+	// entity_type and kind are absent on legacy group-membership responses.
+	if err := utils.UnmarshalJSON(data, &k, "", false, []string{"id"}); err != nil {
 		return err
 	}
 	return nil

@@ -6,7 +6,6 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	sdkkonnectgo "github.com/Kong/sdk-konnect-go"
 	sdkkonnectcomp "github.com/Kong/sdk-konnect-go/models/components"
 	sdkkonnectops "github.com/Kong/sdk-konnect-go/models/operations"
 )
@@ -34,7 +33,7 @@ func TestConsumerCreateGetDeleteList(t *testing.T) {
 	require.NotEmpty(t, respCreate.ControlPlane.Name)
 
 	reqConsumer := sdkkonnectcomp.Consumer{
-		Username: sdkkonnectgo.Pointer("test-username"),
+		Username: new("test-username"),
 		Tags: []string{
 			"sdk-konnect-go",
 			"test_name:" + NamePrefix(t),
@@ -73,7 +72,7 @@ func TestConsumerCreateGetDeleteList(t *testing.T) {
 
 	listReq := sdkkonnectops.ListConsumerRequest{
 		ControlPlaneID: respCreate.ControlPlane.ID,
-		Tags:           sdkkonnectgo.String("sdk-konnect-go,test_run_id:" + runID),
+		Tags:           new("sdk-konnect-go,test_run_id:" + runID),
 	}
 	respListConsumer, err := sdk.Consumers.ListConsumer(ctx, listReq)
 	require.NoError(t, err)

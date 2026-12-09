@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
-  docChecksum: b24e97b41f81d3f24d9c649c3db6a6ff
+  docChecksum: 86bd57cd43184ad26039bd6db3c890bd
   docVersion: 3.22.4
   speakeasyVersion: 1.808.1
   generationVersion: 2.960.8
   releaseVersion: 0.90.0
   configChecksum: 7ad99b0898371d385ef69a2614db3211
 persistentEdits:
-  generation_id: c979b536-34cd-4bd0-ba51-9429a7ff9cf7
-  pristine_commit_hash: a8f3f9ac8ce45b74c4049a9134188b17627a7950
-  pristine_tree_hash: 585860c0a3cee03820eef0f90a9fec55324618b0
+  generation_id: 3b816ab5-8dc5-49c4-8b35-29aab6203e15
+  pristine_commit_hash: b0b13da4fcbb634d870eb03b6d2ffb3060075e30
+  pristine_tree_hash: 641f8f1cef95c6af4c0f30c6dda0da7ac8467b5f
 features:
   go:
     acceptHeaders: 2.81.2
@@ -37062,8 +37062,8 @@ trackedFiles:
     pristine_git_object: 5a94cb27eef8a42cbace5f2085d680efd04db300
   models/components/partialappauthstrategyconfigkeyauth.go:
     id: 6dbf656ed008
-    last_write_checksum: sha1:5a2cb98ec2037fc5c515ce094cbb82e52b2afde4
-    pristine_git_object: af78258f5e05f8a25b2c057da4c3b1f68935f677
+    last_write_checksum: sha1:491ea6d2dbaaaa97bb41dcbf5c28d305f85573fb
+    pristine_git_object: 1d75336b3c3555b4359af17e2b0ca1884617b0e0
   models/components/partialappauthstrategyconfigopenidconnect.go:
     id: b6baa81e7651
     last_write_checksum: sha1:e8e7b75a69cb1a85f7fb526241baea2fae43a247

@@ -38,8 +38,8 @@ func credentialExpirationField(value reflect.Value) reflect.Value {
 	}
 	// A key create body is a discriminated union. Only the selected variant
 	// exists after decoding the public request body.
-	for i := range value.NumField() {
-		field := value.Field(i)
+	for _, field := range value.Fields() {
+		field := field
 		if field.Kind() == reflect.Pointer && !field.IsNil() && field.Elem().Kind() == reflect.Struct {
 			if found := credentialExpirationField(field.Elem()); found.IsValid() {
 				return found

@@ -58,6 +58,8 @@ func (u *KongGroupMember) UnmarshalJSON(data []byte) (err error) {
 
 	type discriminator struct {
 		EntityType string `json:"entity_type"`
+		// Deprecated: legacy responses only send `type`.
+		Type string `json:"type"`
 	}
 
 	dis := new(discriminator)
@@ -65,7 +67,12 @@ func (u *KongGroupMember) UnmarshalJSON(data []byte) (err error) {
 		return fmt.Errorf("could not unmarshal discriminator: %w", err)
 	}
 
-	switch dis.EntityType {
+	selector := dis.EntityType
+	if selector == "" {
+		selector = dis.Type
+	}
+
+	switch selector {
 	case "principal":
 		kongPrincipalEntityGroupMember := new(KongPrincipalEntityGroupMember)
 		if err := utils.UnmarshalJSON(data, &kongPrincipalEntityGroupMember, "", true, nil); err != nil {
