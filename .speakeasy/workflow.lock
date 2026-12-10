@@ -1,4 +1,4 @@
-speakeasyVersion: 1.814.2
+speakeasyVersion: 1.808.1
 sources:
     konnect:
         sourceNamespace: konnect
@@ -12,15 +12,28 @@ targets:
         sourceNamespace: konnect
         sourceRevisionDigest: sha256:c639a509989846db09eb72fa0384d9d4cc7717a96710ef0075f7e4f85d3e5bed
         sourceBlobDigest: sha256:1d37bad2d56ec14c07aa336eab140bce5c3865b8072372dbd43c751527fa0e1d
-        codeSamplesNamespace: konnect-go-code-samples
-        codeSamplesRevisionDigest: sha256:6901ab474939ae79c1cbda633d470d7c7820dc22250190a0cc3b9199f2452d40
 workflow:
     workflowVersion: 1.0.0
-    speakeasyVersion: latest
+    speakeasyVersion: 1.808.1
     sources:
         konnect:
             inputs:
                 - location: ./openapi.yaml
+            overlays:
+                - location: ./kongctl-patches/overlays/ai-gateway-pgvector-connection-defaults.yaml
+                - location: ./kongctl-patches/overlays/ai-gateway-update-runtime-defaults.yaml
+                - location: ./kongctl-patches/overlays/backend-cluster-tls-defaults.yaml
+                - location: ./kongctl-patches/overlays/organization-team-konnect-managed-defaults.yaml
+                - location: ./kongctl-patches/overlays/patch-custom-portal-email-template-defaults.yaml
+                - location: ./kongctl-patches/overlays/portal-ai-settings-patch-defaults.yaml
+                - location: ./kongctl-patches/overlays/portal-customization-spec-renderer-defaults.yaml
+                - location: ./kongctl-patches/overlays/portal-customization-theme-defaults.yaml
+                - location: ./kongctl-patches/overlays/portal-team-konnect-managed-defaults.yaml
+                - location: ./kongctl-patches/overlays/update-dcr-config-http-defaults.yaml
+                - location: ./kongctl-patches/overlays/update-portal-audit-log-webhook-patch-defaults.yaml
+                - location: ./kongctl-patches/overlays/update-portal-identity-provider-defaults.yaml
+                - location: ./kongctl-patches/overlays/update-portal-patch-defaults.yaml
+                - location: ./kongctl-patches/overlays/update-app-auth-strategy-key-auth-import-defaults.yaml
             registry:
                 location: registry.speakeasyapi.dev/kong/kong/konnect
     targets:
@@ -28,9 +41,3 @@ workflow:
             target: go
             source: konnect
             output: .
-            codeSamples:
-                registry:
-                    location: registry.speakeasyapi.dev/kong/kong/konnect-go-code-samples
-                labelOverride:
-                    fixedValue: Go (SDK)
-                blocking: false

@@ -18,13 +18,6 @@ const (
 func (e LLMQueryDatasource) ToPointer() *LLMQueryDatasource {
 	return &e
 }
-
-// LLMQueryDatasourceValues returns every known LLMQueryDatasource value in schema order.
-func LLMQueryDatasourceValues() []LLMQueryDatasource {
-	return []LLMQueryDatasource{
-		LLMQueryDatasourceLlmUsage,
-	}
-}
 func (e *LLMQueryDatasource) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -75,39 +68,6 @@ func (e LLMQueryDimensions) ToPointer() *LLMQueryDimensions {
 	return &e
 }
 
-// LLMQueryDimensionsValues returns every known LLMQueryDimensions value in schema order.
-func LLMQueryDimensionsValues() []LLMQueryDimensions {
-	return []LLMQueryDimensions{
-		LLMQueryDimensionsControlPlane,
-		LLMQueryDimensionsControlPlaneGroup,
-		LLMQueryDimensionsGatewayService,
-		LLMQueryDimensionsConsumer,
-		LLMQueryDimensionsAiGateway,
-		LLMQueryDimensionsAiGatewayConsumer,
-		LLMQueryDimensionsAiGatewayConsumerGroup,
-		LLMQueryDimensionsAiGatewayDataPlaneNode,
-		LLMQueryDimensionsAiGatewayMcpServer,
-		LLMQueryDimensionsAiGatewayModel,
-		LLMQueryDimensionsAiGatewayAgent,
-		LLMQueryDimensionsApplication,
-		LLMQueryDimensionsCacheStatus,
-		LLMQueryDimensionsOidcCredential,
-		LLMQueryDimensionsRoute,
-		LLMQueryDimensionsAiProvider,
-		LLMQueryDimensionsAiResponseModel,
-		LLMQueryDimensionsAiRequestModel,
-		LLMQueryDimensionsLlmCacheStatus,
-		LLMQueryDimensionsLlmEmbeddingsProvider,
-		LLMQueryDimensionsLlmEmbeddingsModel,
-		LLMQueryDimensionsTime,
-		LLMQueryDimensionsPrincipal,
-		LLMQueryDimensionsRealm,
-		LLMQueryDimensionsStatusCode,
-		LLMQueryDimensionsStatusCodeGrouped,
-		LLMQueryDimensionsAiPlugin,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *LLMQueryDimensions) IsExact() bool {
 	if e != nil {
@@ -135,6 +95,20 @@ type LLMQuery struct {
 	// If granularity is not specified and "time" is in the dimensions list, a default will be chosen based on the time range requested.
 	//
 	// Different relative times support different granularities:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - 15m => tenSecondly, thirtySecondly, minutely
 	//   - 1h  => tenSecondly, thirtySecondly, minutely, fiveMinutely, tenMinutely
 	//   - 6h  => thirtySecondly, minutely, fiveMinutely, tenMinutely, thirtyMinutely, hourly
@@ -144,6 +118,20 @@ type LLMQuery struct {
 	//   - 30d => hourly, twoHourly, twelveHourly, daily, weekly
 	//
 	// For special time ranges:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - current_week, previous_week   => thirtyMinutely, hourly, twoHourly, twelveHourly, daily
 	//   - current_month, previous_month => hourly, twoHourly, twelveHourly, daily, weekly
 	//

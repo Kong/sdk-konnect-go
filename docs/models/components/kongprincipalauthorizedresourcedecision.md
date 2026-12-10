@@ -4,6 +4,20 @@ The access decision the access policies make for the principal on the resource:
 - `allow`: a policy permits the action and none forbids it.
 - `deny`: a policy forbids the action, or none permits it.
 - `conditional`: not implemented yet, and not returned. Reserved for a
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   decision that depends on the request, such as its source address or
   headers, and can only be made when a request is made.
 

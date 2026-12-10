@@ -19,14 +19,6 @@ func (e KongGroupKeyOwnerRequestEntityType) ToPointer() *KongGroupKeyOwnerReques
 	return &e
 }
 
-// KongGroupKeyOwnerRequestEntityTypeValues returns every known KongGroupKeyOwnerRequestEntityType value in schema order.
-func KongGroupKeyOwnerRequestEntityTypeValues() []KongGroupKeyOwnerRequestEntityType {
-	return []KongGroupKeyOwnerRequestEntityType{
-		KongGroupKeyOwnerRequestEntityTypePrincipal,
-		KongGroupKeyOwnerRequestEntityTypeGroup,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *KongGroupKeyOwnerRequestEntityType) IsExact() bool {
 	if e != nil {

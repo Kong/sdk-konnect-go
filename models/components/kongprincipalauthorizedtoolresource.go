@@ -19,13 +19,6 @@ const (
 func (e KongPrincipalAuthorizedToolResourceType) ToPointer() *KongPrincipalAuthorizedToolResourceType {
 	return &e
 }
-
-// KongPrincipalAuthorizedToolResourceTypeValues returns every known KongPrincipalAuthorizedToolResourceType value in schema order.
-func KongPrincipalAuthorizedToolResourceTypeValues() []KongPrincipalAuthorizedToolResourceType {
-	return []KongPrincipalAuthorizedToolResourceType{
-		KongPrincipalAuthorizedToolResourceTypeTool,
-	}
-}
 func (e *KongPrincipalAuthorizedToolResourceType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -62,6 +55,20 @@ type KongPrincipalAuthorizedToolResource struct {
 	// - `allow`: a policy permits the action and none forbids it.
 	// - `deny`: a policy forbids the action, or none permits it.
 	// - `conditional`: not implemented yet, and not returned. Reserved for a
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   decision that depends on the request, such as its source address or
 	//   headers, and can only be made when a request is made.
 	//

@@ -17,14 +17,6 @@ func (e CreateGroupBodyType) ToPointer() *CreateGroupBodyType {
 	return &e
 }
 
-// CreateGroupBodyTypeValues returns every known CreateGroupBodyType value in schema order.
-func CreateGroupBodyTypeValues() []CreateGroupBodyType {
-	return []CreateGroupBodyType{
-		CreateGroupBodyTypeGroup,
-		CreateGroupBodyTypeProject,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *CreateGroupBodyType) IsExact() bool {
 	if e != nil {
@@ -49,15 +41,6 @@ const (
 
 func (e CreateGroupBodyKind) ToPointer() *CreateGroupBodyKind {
 	return &e
-}
-
-// CreateGroupBodyKindValues returns every known CreateGroupBodyKind value in schema order.
-func CreateGroupBodyKindValues() []CreateGroupBodyKind {
-	return []CreateGroupBodyKind{
-		CreateGroupBodyKindGroup,
-		CreateGroupBodyKindTeam,
-		CreateGroupBodyKindProject,
-	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

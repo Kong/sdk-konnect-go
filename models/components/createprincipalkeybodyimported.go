@@ -5,6 +5,7 @@ package components
 
 import (
 	"github.com/Kong/sdk-konnect-go/internal/utils"
+	"github.com/Kong/sdk-konnect-go/optionalnullable"
 	"time"
 )
 
@@ -16,7 +17,7 @@ type CreatePrincipalKeyBodyImported struct {
 	Name   *string `json:"name,omitempty"`
 	Secret string  `json:"secret"`
 	// An ISO-8601 timestamp representation of entity expiration date.
-	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	ExpiresAt optionalnullable.OptionalNullable[time.Time] `json:"expires_at,omitempty"`
 	// Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
 	//
 	// Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
@@ -57,7 +58,7 @@ func (c *CreatePrincipalKeyBodyImported) GetSecret() string {
 	return c.Secret
 }
 
-func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() *time.Time {
+func (c *CreatePrincipalKeyBodyImported) GetExpiresAt() optionalnullable.OptionalNullable[time.Time] {
 	if c == nil {
 		return nil
 	}

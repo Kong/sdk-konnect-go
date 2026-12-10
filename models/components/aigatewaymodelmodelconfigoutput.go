@@ -70,15 +70,6 @@ func (e AIGatewayModelModelConfigResponseStreaming) ToPointer() *AIGatewayModelM
 	return &e
 }
 
-// AIGatewayModelModelConfigResponseStreamingValues returns every known AIGatewayModelModelConfigResponseStreaming value in schema order.
-func AIGatewayModelModelConfigResponseStreamingValues() []AIGatewayModelModelConfigResponseStreaming {
-	return []AIGatewayModelModelConfigResponseStreaming{
-		AIGatewayModelModelConfigResponseStreamingAllow,
-		AIGatewayModelModelConfigResponseStreamingAlways,
-		AIGatewayModelModelConfigResponseStreamingDeny,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AIGatewayModelModelConfigResponseStreaming) IsExact() bool {
 	if e != nil {
@@ -93,6 +84,10 @@ func (e *AIGatewayModelModelConfigResponseStreaming) IsExact() bool {
 type Model struct {
 	// Display the model name selected in the X-Kong-LLM-Model response header
 	NameHeader *bool `default:"true" json:"name_header"`
+	// Whether the model is included when listing the models available through the gateway. Set to `false` to hide the model from the list while still serving requests for it.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Listed *bool `json:"listed,omitempty"`
 }
 
 func (m Model) MarshalJSON() ([]byte, error) {
@@ -111,6 +106,13 @@ func (m *Model) GetNameHeader() *bool {
 		return nil
 	}
 	return m.NameHeader
+}
+
+func (m *Model) GetListed() *bool {
+	if m == nil {
+		return nil
+	}
+	return m.Listed
 }
 
 // AIGatewayModelModelConfigOutput - Routing, logging, and load balancing configuration for the model.
@@ -194,37 +196,37 @@ func (a *AIGatewayModelModelConfigOutput) GetBalancerConsistentHashing() *AIGate
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerLeastConnections() *AIGatewayModelBalancerLeastConnectionsConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerLeastConnections() *AIGatewayModelBalancerLeastConnectionsConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerLeastConnectionsConfig
+		return v.AIGatewayModelBalancerLeastConnectionsConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestLatency() *AIGatewayModelBalancerLowestLatencyConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestLatency() *AIGatewayModelBalancerLowestLatencyConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerLowestLatencyConfig
+		return v.AIGatewayModelBalancerLowestLatencyConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestUsage() *AIGatewayModelBalancerLowestUsageConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestUsage() *AIGatewayModelBalancerLowestUsageConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerLowestUsageConfig
+		return v.AIGatewayModelBalancerLowestUsageConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerPriority() *AIGatewayModelBalancerPriorityConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerPriority() *AIGatewayModelBalancerPriorityConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerPriorityConfig
+		return v.AIGatewayModelBalancerPriorityConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerRoundRobin() *AIGatewayModelBalancerRoundRobinConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerRoundRobin() *AIGatewayModelBalancerRoundRobinConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerRoundRobinConfig
+		return v.AIGatewayModelBalancerRoundRobinConfigOutput
 	}
 	return nil
 }

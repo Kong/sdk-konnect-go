@@ -381,9 +381,9 @@ type ListCostBudgetBalancesResponse struct {
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
 	// A page of balances.
-	Object *ListCostBudgetBalancesResponseBody
-	// A page of balances.
 	Res *string
+	// A page of balances.
+	Object *ListCostBudgetBalancesResponseBody
 }
 
 func (l *ListCostBudgetBalancesResponse) GetContentType() string {
@@ -407,16 +407,16 @@ func (l *ListCostBudgetBalancesResponse) GetRawResponse() *http.Response {
 	return l.RawResponse
 }
 
-func (l *ListCostBudgetBalancesResponse) GetObject() *ListCostBudgetBalancesResponseBody {
-	if l == nil {
-		return nil
-	}
-	return l.Object
-}
-
 func (l *ListCostBudgetBalancesResponse) GetRes() *string {
 	if l == nil {
 		return nil
 	}
 	return l.Res
+}
+
+func (l *ListCostBudgetBalancesResponse) GetObject() *ListCostBudgetBalancesResponseBody {
+	if l == nil {
+		return nil
+	}
+	return l.Object
 }

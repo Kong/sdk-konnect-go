@@ -19,13 +19,6 @@ const (
 func (e KongPrincipalAuthorizedModelResourceType) ToPointer() *KongPrincipalAuthorizedModelResourceType {
 	return &e
 }
-
-// KongPrincipalAuthorizedModelResourceTypeValues returns every known KongPrincipalAuthorizedModelResourceType value in schema order.
-func KongPrincipalAuthorizedModelResourceTypeValues() []KongPrincipalAuthorizedModelResourceType {
-	return []KongPrincipalAuthorizedModelResourceType{
-		KongPrincipalAuthorizedModelResourceTypeModel,
-	}
-}
 func (e *KongPrincipalAuthorizedModelResourceType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -67,6 +60,20 @@ type KongPrincipalAuthorizedModelResource struct {
 	// - `allow`: a policy permits the action and none forbids it.
 	// - `deny`: a policy forbids the action, or none permits it.
 	// - `conditional`: not implemented yet, and not returned. Reserved for a
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   decision that depends on the request, such as its source address or
 	//   headers, and can only be made when a request is made.
 	//

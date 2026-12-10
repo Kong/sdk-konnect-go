@@ -9,9 +9,10 @@ import (
 )
 
 // KongPrincipalAuthorizedResourceWarning - A caveat on the decision:
-//   - `resource_acls_configured`: access control lists are configured on the model
-//     or MCP server itself (for a tool, on the tool or its server). They are not
-//     evaluated here and may still deny a request the access policies allow.
+// - `resource_acls_configured`: access control lists are configured on the model
+//
+//	or MCP server itself (for a tool, on the tool or its server). They are not
+//	evaluated here and may still deny a request the access policies allow.
 type KongPrincipalAuthorizedResourceWarning string
 
 const (
@@ -20,13 +21,6 @@ const (
 
 func (e KongPrincipalAuthorizedResourceWarning) ToPointer() *KongPrincipalAuthorizedResourceWarning {
 	return &e
-}
-
-// KongPrincipalAuthorizedResourceWarningValues returns every known KongPrincipalAuthorizedResourceWarning value in schema order.
-func KongPrincipalAuthorizedResourceWarningValues() []KongPrincipalAuthorizedResourceWarning {
-	return []KongPrincipalAuthorizedResourceWarning{
-		KongPrincipalAuthorizedResourceWarningResourceAclsConfigured,
-	}
 }
 func (e *KongPrincipalAuthorizedResourceWarning) UnmarshalJSON(data []byte) error {
 	var v string

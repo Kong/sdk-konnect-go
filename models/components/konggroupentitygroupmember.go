@@ -19,13 +19,6 @@ const (
 func (e KongGroupEntityGroupMemberEntityType) ToPointer() *KongGroupEntityGroupMemberEntityType {
 	return &e
 }
-
-// KongGroupEntityGroupMemberEntityTypeValues returns every known KongGroupEntityGroupMemberEntityType value in schema order.
-func KongGroupEntityGroupMemberEntityTypeValues() []KongGroupEntityGroupMemberEntityType {
-	return []KongGroupEntityGroupMemberEntityType{
-		KongGroupEntityGroupMemberEntityTypeGroup,
-	}
-}
 func (e *KongGroupEntityGroupMemberEntityType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -72,7 +65,8 @@ func (k KongGroupEntityGroupMember) MarshalJSON() ([]byte, error) {
 }
 
 func (k *KongGroupEntityGroupMember) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &k, "", false, []string{"id", "type", "entity_type", "kind"}); err != nil {
+	// entity_type and kind are absent on legacy group-membership responses.
+	if err := utils.UnmarshalJSON(data, &k, "", false, []string{"id"}); err != nil {
 		return err
 	}
 	return nil

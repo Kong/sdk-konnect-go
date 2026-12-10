@@ -21,19 +21,36 @@ func (e CreateAIGatewayAgentRequestType) ToPointer() *CreateAIGatewayAgentReques
 	return &e
 }
 
-// CreateAIGatewayAgentRequestTypeValues returns every known CreateAIGatewayAgentRequestType value in schema order.
-func CreateAIGatewayAgentRequestTypeValues() []CreateAIGatewayAgentRequestType {
-	return []CreateAIGatewayAgentRequestType{
-		CreateAIGatewayAgentRequestTypeA2a,
-		CreateAIGatewayAgentRequestTypeHTTP,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *CreateAIGatewayAgentRequestType) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "a2a", "http":
+			return true
+		}
+	}
+	return false
+}
+
+// CreateAIGatewayAgentRequestProtocol - The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+//
+// **Requires a minimum runtime version of `2.4`**.
+type CreateAIGatewayAgentRequestProtocol string
+
+const (
+	CreateAIGatewayAgentRequestProtocolHTTP  CreateAIGatewayAgentRequestProtocol = "http"
+	CreateAIGatewayAgentRequestProtocolHTTPS CreateAIGatewayAgentRequestProtocol = "https"
+)
+
+func (e CreateAIGatewayAgentRequestProtocol) ToPointer() *CreateAIGatewayAgentRequestProtocol {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *CreateAIGatewayAgentRequestProtocol) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "http", "https":
 			return true
 		}
 	}
@@ -127,6 +144,23 @@ type Config struct {
 	// This is the same as a Kong Gateway Service URL: ${scheme}://${host}:${port}/${path}
 	//
 	URL *string `json:"url,omitempty"`
+	// List of targets the upstream load balances requests across.
+	// Replaces `url`: set exactly one of `url` or `targets`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Targets []AIGatewayUpstreamTarget `json:"targets,omitempty"`
+	// Load balancing configuration for `targets`. Only valid with `targets`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Balancer *AIGatewayUpstreamBalancerConfig `json:"balancer,omitempty"`
+	// The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Protocol *CreateAIGatewayAgentRequestProtocol `json:"protocol,omitempty"`
+	// The path prefix of requests sent to the `targets`. Only valid with `targets`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Path *string `json:"path,omitempty"`
 	// Configuration applied when proxying to the upstream service, including authentication.
 	Upstream *AIGatewayUpstreamConfig `json:"upstream,omitempty"`
 	// The route of the agent.
@@ -177,6 +211,62 @@ func (c *Config) GetURL() *string {
 		return nil
 	}
 	return c.URL
+}
+
+func (c *Config) GetTargets() []AIGatewayUpstreamTarget {
+	if c == nil {
+		return nil
+	}
+	return c.Targets
+}
+
+func (c *Config) GetBalancer() *AIGatewayUpstreamBalancerConfig {
+	if c == nil {
+		return nil
+	}
+	return c.Balancer
+}
+
+func (c *Config) GetBalancerConsistentHashing() *AIGatewayUpstreamBalancerConsistentHashingConfig {
+	if v := c.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerConsistentHashingConfig
+	}
+	return nil
+}
+
+func (c *Config) GetBalancerLeastConnections() *AIGatewayUpstreamBalancerLeastConnectionsConfig {
+	if v := c.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerLeastConnectionsConfig
+	}
+	return nil
+}
+
+func (c *Config) GetBalancerLowestLatency() *AIGatewayUpstreamBalancerLowestLatencyConfig {
+	if v := c.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerLowestLatencyConfig
+	}
+	return nil
+}
+
+func (c *Config) GetBalancerRoundRobin() *AIGatewayUpstreamBalancerRoundRobinConfig {
+	if v := c.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerRoundRobinConfig
+	}
+	return nil
+}
+
+func (c *Config) GetProtocol() *CreateAIGatewayAgentRequestProtocol {
+	if c == nil {
+		return nil
+	}
+	return c.Protocol
+}
+
+func (c *Config) GetPath() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Path
 }
 
 func (c *Config) GetUpstream() *AIGatewayUpstreamConfig {

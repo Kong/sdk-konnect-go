@@ -18,13 +18,6 @@ const (
 func (e PlatformQueryDatasource) ToPointer() *PlatformQueryDatasource {
 	return &e
 }
-
-// PlatformQueryDatasourceValues returns every known PlatformQueryDatasource value in schema order.
-func PlatformQueryDatasourceValues() []PlatformQueryDatasource {
-	return []PlatformQueryDatasource{
-		PlatformQueryDatasourcePlatformUsage,
-	}
-}
 func (e *PlatformQueryDatasource) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -62,26 +55,6 @@ func (e PlatformQueryDimensions) ToPointer() *PlatformQueryDimensions {
 	return &e
 }
 
-// PlatformQueryDimensionsValues returns every known PlatformQueryDimensions value in schema order.
-func PlatformQueryDimensionsValues() []PlatformQueryDimensions {
-	return []PlatformQueryDimensions{
-		PlatformQueryDimensionsTime,
-		PlatformQueryDimensionsControlPlane,
-		PlatformQueryDimensionsGatewayService,
-		PlatformQueryDimensionsRealm,
-		PlatformQueryDimensionsRoute,
-		PlatformQueryDimensionsConsumer,
-		PlatformQueryDimensionsPlugin,
-		PlatformQueryDimensionsPluginName,
-		PlatformQueryDimensionsPluginScope,
-		PlatformQueryDimensionsDataPlaneNodeVersion,
-		PlatformQueryDimensionsEnv,
-		PlatformQueryDimensionsTeam,
-		PlatformQueryDimensionsRegion,
-		PlatformQueryDimensionsHostname,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *PlatformQueryDimensions) IsExact() bool {
 	if e != nil {
@@ -107,6 +80,20 @@ type PlatformQuery struct {
 	// If granularity is not specified and "time" is in the dimensions list, a default will be chosen based on the time range requested.
 	//
 	// Different relative times support different granularities:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - 24h                                          => daily
 	//   - 7d, current_week, previous_week              => daily, weekly
 	//   - 30d, current_month, previous_month           => daily, weekly, monthly
@@ -116,6 +103,20 @@ type PlatformQuery struct {
 	// For absolute time ranges, daily will be used.
 	//
 	// Granularity values:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - `daily`: Groups data into 24-hour buckets.
 	//   - `weekly`: Groups data into 7-day buckets.
 	//   - `monthly`: Groups data into calendar month buckets.

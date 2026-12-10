@@ -22,14 +22,6 @@ func (e AIGatewayModelVectorDBConfigRedisDistanceMetric) ToPointer() *AIGatewayM
 	return &e
 }
 
-// AIGatewayModelVectorDBConfigRedisDistanceMetricValues returns every known AIGatewayModelVectorDBConfigRedisDistanceMetric value in schema order.
-func AIGatewayModelVectorDBConfigRedisDistanceMetricValues() []AIGatewayModelVectorDBConfigRedisDistanceMetric {
-	return []AIGatewayModelVectorDBConfigRedisDistanceMetric{
-		AIGatewayModelVectorDBConfigRedisDistanceMetricCosine,
-		AIGatewayModelVectorDBConfigRedisDistanceMetricEuclidean,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AIGatewayModelVectorDBConfigRedisDistanceMetric) IsExact() bool {
 	if e != nil {
@@ -152,179 +144,9 @@ func (u AIGatewayModelVectorDBConfigRedisCloudAuthenticationOutput) MarshalJSON(
 	return nil, errors.New("could not marshal union type AIGatewayModelVectorDBConfigRedisCloudAuthenticationOutput: all fields are null")
 }
 
-type Nodes struct {
-	// A string representing a host name, such as example.com.
-	IP *string `default:"127.0.0.1" json:"ip"`
-	// An integer representing a port number between 0 and 65535, inclusive.
-	Port *int64 `default:"6379" json:"port"`
-}
-
-func (n Nodes) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(n, "", false)
-}
-
-func (n *Nodes) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &n, "", false, nil); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (n *Nodes) GetIP() *string {
-	if n == nil {
-		return nil
-	}
-	return n.IP
-}
-
-func (n *Nodes) GetPort() *int64 {
-	if n == nil {
-		return nil
-	}
-	return n.Port
-}
-
-// Cluster configuration for the Redis connection.
-type Cluster struct {
-	// Maximum retry attempts for redirection.
-	MaxRedirections *int64 `default:"5" json:"max_redirections"`
-	// Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
-	Nodes []Nodes `json:"nodes,omitempty"`
-}
-
-func (c Cluster) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(c, "", false)
-}
-
-func (c *Cluster) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &c, "", false, nil); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (c *Cluster) GetMaxRedirections() *int64 {
-	if c == nil {
-		return nil
-	}
-	return c.MaxRedirections
-}
-
-func (c *Cluster) GetNodes() []Nodes {
-	if c == nil {
-		return nil
-	}
-	return c.Nodes
-}
-
-// Keepalive configuration for the Redis connection.
-type Keepalive struct {
-	// Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `pool_size`.
-	Backlog *int64 `json:"backlog,omitempty"`
-	// The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `pool_size` nor `backlog` is specified, no pool is created. If `pool_size` isn't specified but `backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.
-	PoolSize *int64 `default:"256" json:"pool_size"`
-}
-
-func (k Keepalive) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(k, "", false)
-}
-
-func (k *Keepalive) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &k, "", false, nil); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (k *Keepalive) GetBacklog() *int64 {
-	if k == nil {
-		return nil
-	}
-	return k.Backlog
-}
-
-func (k *Keepalive) GetPoolSize() *int64 {
-	if k == nil {
-		return nil
-	}
-	return k.PoolSize
-}
-
-type PortType string
-
-const (
-	PortTypeInteger PortType = "integer"
-	PortTypeStr     PortType = "str"
-)
-
-// Port - An integer representing a port number between 0 and 65535, inclusive.
-// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
-type Port struct {
-	Integer *int64  `queryParam:"inline" union:"member"`
-	Str     *string `queryParam:"inline" union:"member"`
-
-	Type PortType
-}
-
-func CreatePortInteger(integer int64) Port {
-	typ := PortTypeInteger
-
-	return Port{
-		Integer: &integer,
-		Type:    typ,
-	}
-}
-
-func CreatePortStr(str string) Port {
-	typ := PortTypeStr
-
-	return Port{
-		Str:  &str,
-		Type: typ,
-	}
-}
-
-func (u *Port) UnmarshalJSON(data []byte) (err error) {
-	previous := *u
-	*u = Port{}
-	defer func() {
-		if err != nil {
-			*u = previous
-		}
-	}()
-
-	var integer int64 = int64(0)
-	if err := utils.UnmarshalJSON(data, &integer, "", true, nil); err == nil {
-		u.Integer = &integer
-		u.Type = PortTypeInteger
-		return nil
-	}
-
-	var str string = ""
-	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
-		u.Str = &str
-		u.Type = PortTypeStr
-		return nil
-	}
-
-	return fmt.Errorf("could not unmarshal `%s` into any supported union types for Port", string(data))
-}
-
-func (u Port) MarshalJSON() ([]byte, error) {
-	if u.Integer != nil {
-		return utils.MarshalJSON(u.Integer, "", true)
-	}
-
-	if u.Str != nil {
-		return utils.MarshalJSON(u.Str, "", true)
-	}
-
-	return nil, errors.New("could not marshal union type Port: all fields are null")
-}
-
 type AIGatewayModelVectorDBConfigRedisNodes struct {
 	// A string representing a host name, such as example.com.
-	Host *string `default:"127.0.0.1" json:"host"`
+	IP *string `default:"127.0.0.1" json:"ip"`
 	// An integer representing a port number between 0 and 65535, inclusive.
 	Port *int64 `default:"6379" json:"port"`
 }
@@ -340,11 +162,11 @@ func (a *AIGatewayModelVectorDBConfigRedisNodes) UnmarshalJSON(data []byte) erro
 	return nil
 }
 
-func (a *AIGatewayModelVectorDBConfigRedisNodes) GetHost() *string {
+func (a *AIGatewayModelVectorDBConfigRedisNodes) GetIP() *string {
 	if a == nil {
 		return nil
 	}
-	return a.Host
+	return a.IP
 }
 
 func (a *AIGatewayModelVectorDBConfigRedisNodes) GetPort() *int64 {
@@ -354,30 +176,191 @@ func (a *AIGatewayModelVectorDBConfigRedisNodes) GetPort() *int64 {
 	return a.Port
 }
 
-// Role - Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
-type Role string
-
-const (
-	RoleAny    Role = "any"
-	RoleMaster Role = "master"
-	RoleSlave  Role = "slave"
-)
-
-func (e Role) ToPointer() *Role {
-	return &e
+// AIGatewayModelVectorDBConfigRedisCluster - Cluster configuration for the Redis connection.
+type AIGatewayModelVectorDBConfigRedisCluster struct {
+	// Maximum retry attempts for redirection.
+	MaxRedirections *int64 `default:"5" json:"max_redirections"`
+	// Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+	Nodes []AIGatewayModelVectorDBConfigRedisNodes `json:"nodes,omitempty"`
 }
 
-// RoleValues returns every known Role value in schema order.
-func RoleValues() []Role {
-	return []Role{
-		RoleAny,
-		RoleMaster,
-		RoleSlave,
+func (a AIGatewayModelVectorDBConfigRedisCluster) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(a, "", false)
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisCluster) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &a, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisCluster) GetMaxRedirections() *int64 {
+	if a == nil {
+		return nil
+	}
+	return a.MaxRedirections
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisCluster) GetNodes() []AIGatewayModelVectorDBConfigRedisNodes {
+	if a == nil {
+		return nil
+	}
+	return a.Nodes
+}
+
+// AIGatewayModelVectorDBConfigRedisKeepalive - Keepalive configuration for the Redis connection.
+type AIGatewayModelVectorDBConfigRedisKeepalive struct {
+	// Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `pool_size`.
+	Backlog *int64 `json:"backlog,omitempty"`
+	// The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `pool_size` nor `backlog` is specified, no pool is created. If `pool_size` isn't specified but `backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.
+	PoolSize *int64 `default:"256" json:"pool_size"`
+}
+
+func (a AIGatewayModelVectorDBConfigRedisKeepalive) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(a, "", false)
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisKeepalive) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &a, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisKeepalive) GetBacklog() *int64 {
+	if a == nil {
+		return nil
+	}
+	return a.Backlog
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisKeepalive) GetPoolSize() *int64 {
+	if a == nil {
+		return nil
+	}
+	return a.PoolSize
+}
+
+type AIGatewayModelVectorDBConfigRedisPortType string
+
+const (
+	AIGatewayModelVectorDBConfigRedisPortTypeInteger AIGatewayModelVectorDBConfigRedisPortType = "integer"
+	AIGatewayModelVectorDBConfigRedisPortTypeStr     AIGatewayModelVectorDBConfigRedisPortType = "str"
+)
+
+// AIGatewayModelVectorDBConfigRedisPort - An integer representing a port number between 0 and 65535, inclusive.
+// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+type AIGatewayModelVectorDBConfigRedisPort struct {
+	Integer *int64  `queryParam:"inline" union:"member"`
+	Str     *string `queryParam:"inline" union:"member"`
+
+	Type AIGatewayModelVectorDBConfigRedisPortType
+}
+
+func CreateAIGatewayModelVectorDBConfigRedisPortInteger(integer int64) AIGatewayModelVectorDBConfigRedisPort {
+	typ := AIGatewayModelVectorDBConfigRedisPortTypeInteger
+
+	return AIGatewayModelVectorDBConfigRedisPort{
+		Integer: &integer,
+		Type:    typ,
 	}
 }
 
+func CreateAIGatewayModelVectorDBConfigRedisPortStr(str string) AIGatewayModelVectorDBConfigRedisPort {
+	typ := AIGatewayModelVectorDBConfigRedisPortTypeStr
+
+	return AIGatewayModelVectorDBConfigRedisPort{
+		Str:  &str,
+		Type: typ,
+	}
+}
+
+func (u *AIGatewayModelVectorDBConfigRedisPort) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = AIGatewayModelVectorDBConfigRedisPort{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var integer int64 = int64(0)
+	if err := utils.UnmarshalJSON(data, &integer, "", true, nil); err == nil {
+		u.Integer = &integer
+		u.Type = AIGatewayModelVectorDBConfigRedisPortTypeInteger
+		return nil
+	}
+
+	var str string = ""
+	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
+		u.Str = &str
+		u.Type = AIGatewayModelVectorDBConfigRedisPortTypeStr
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for AIGatewayModelVectorDBConfigRedisPort", string(data))
+}
+
+func (u AIGatewayModelVectorDBConfigRedisPort) MarshalJSON() ([]byte, error) {
+	if u.Integer != nil {
+		return utils.MarshalJSON(u.Integer, "", true)
+	}
+
+	if u.Str != nil {
+		return utils.MarshalJSON(u.Str, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type AIGatewayModelVectorDBConfigRedisPort: all fields are null")
+}
+
+type AIGatewayModelVectorDBConfigRedisSentinelNodes struct {
+	// A string representing a host name, such as example.com.
+	Host *string `default:"127.0.0.1" json:"host"`
+	// An integer representing a port number between 0 and 65535, inclusive.
+	Port *int64 `default:"6379" json:"port"`
+}
+
+func (a AIGatewayModelVectorDBConfigRedisSentinelNodes) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(a, "", false)
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisSentinelNodes) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &a, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisSentinelNodes) GetHost() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Host
+}
+
+func (a *AIGatewayModelVectorDBConfigRedisSentinelNodes) GetPort() *int64 {
+	if a == nil {
+		return nil
+	}
+	return a.Port
+}
+
+// AIGatewayModelVectorDBConfigRedisRole - Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+type AIGatewayModelVectorDBConfigRedisRole string
+
+const (
+	AIGatewayModelVectorDBConfigRedisRoleAny    AIGatewayModelVectorDBConfigRedisRole = "any"
+	AIGatewayModelVectorDBConfigRedisRoleMaster AIGatewayModelVectorDBConfigRedisRole = "master"
+	AIGatewayModelVectorDBConfigRedisRoleSlave  AIGatewayModelVectorDBConfigRedisRole = "slave"
+)
+
+func (e AIGatewayModelVectorDBConfigRedisRole) ToPointer() *AIGatewayModelVectorDBConfigRedisRole {
+	return &e
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Role) IsExact() bool {
+func (e *AIGatewayModelVectorDBConfigRedisRole) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "any", "master", "slave":
@@ -387,68 +370,68 @@ func (e *Role) IsExact() bool {
 	return false
 }
 
-// Sentinel - Configuration for Redis Sentinel.
-type Sentinel struct {
+// AIGatewayModelVectorDBConfigRedisSentinel - Configuration for Redis Sentinel.
+type AIGatewayModelVectorDBConfigRedisSentinel struct {
 	// Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
 	Master *string `json:"master,omitempty"`
 	// Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
-	Nodes []AIGatewayModelVectorDBConfigRedisNodes `json:"nodes,omitempty"`
+	Nodes []AIGatewayModelVectorDBConfigRedisSentinelNodes `json:"nodes,omitempty"`
 	// Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
 	Password *string `json:"password,omitempty"`
 	// Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
-	Role *Role `json:"role,omitempty"`
+	Role *AIGatewayModelVectorDBConfigRedisRole `json:"role,omitempty"`
 	// Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won't be performed. This requires Redis v6.2.0+.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
 	Username *string `json:"username,omitempty"`
 }
 
-func (s Sentinel) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(s, "", false)
+func (a AIGatewayModelVectorDBConfigRedisSentinel) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(a, "", false)
 }
 
-func (s *Sentinel) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &s, "", false, nil); err != nil {
+func (a *AIGatewayModelVectorDBConfigRedisSentinel) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &a, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *Sentinel) GetMaster() *string {
-	if s == nil {
+func (a *AIGatewayModelVectorDBConfigRedisSentinel) GetMaster() *string {
+	if a == nil {
 		return nil
 	}
-	return s.Master
+	return a.Master
 }
 
-func (s *Sentinel) GetNodes() []AIGatewayModelVectorDBConfigRedisNodes {
-	if s == nil {
+func (a *AIGatewayModelVectorDBConfigRedisSentinel) GetNodes() []AIGatewayModelVectorDBConfigRedisSentinelNodes {
+	if a == nil {
 		return nil
 	}
-	return s.Nodes
+	return a.Nodes
 }
 
-func (s *Sentinel) GetPassword() *string {
-	if s == nil {
+func (a *AIGatewayModelVectorDBConfigRedisSentinel) GetPassword() *string {
+	if a == nil {
 		return nil
 	}
-	return s.Password
+	return a.Password
 }
 
-func (s *Sentinel) GetRole() *Role {
-	if s == nil {
+func (a *AIGatewayModelVectorDBConfigRedisSentinel) GetRole() *AIGatewayModelVectorDBConfigRedisRole {
+	if a == nil {
 		return nil
 	}
-	return s.Role
+	return a.Role
 }
 
-func (s *Sentinel) GetUsername() *string {
-	if s == nil {
+func (a *AIGatewayModelVectorDBConfigRedisSentinel) GetUsername() *string {
+	if a == nil {
 		return nil
 	}
-	return s.Username
+	return a.Username
 }
 
 // AIGatewayModelVectorDBConfigRedisOutput - Config for connecting to a Cloud Provider's Redis instance.
@@ -464,7 +447,7 @@ type AIGatewayModelVectorDBConfigRedisOutput struct {
 	// Auth related config for connecting to a Cloud Provider's Redis instance.
 	CloudAuthentication *AIGatewayModelVectorDBConfigRedisCloudAuthenticationOutput `json:"cloud_authentication,omitempty"`
 	// Cluster configuration for the Redis connection.
-	Cluster *Cluster `json:"cluster,omitempty"`
+	Cluster *AIGatewayModelVectorDBConfigRedisCluster `json:"cluster,omitempty"`
 	// An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
 	ConnectTimeout *int64 `default:"2000" json:"connect_timeout"`
 	// If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.
@@ -476,7 +459,7 @@ type AIGatewayModelVectorDBConfigRedisOutput struct {
 	//
 	Host *string `default:"127.0.0.1" json:"host"`
 	// Keepalive configuration for the Redis connection.
-	Keepalive *Keepalive `json:"keepalive,omitempty"`
+	Keepalive *AIGatewayModelVectorDBConfigRedisKeepalive `json:"keepalive,omitempty"`
 	// Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
@@ -484,13 +467,13 @@ type AIGatewayModelVectorDBConfigRedisOutput struct {
 	// An integer representing a port number between 0 and 65535, inclusive.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
-	Port *Port `json:"port,omitempty"`
+	Port *AIGatewayModelVectorDBConfigRedisPort `json:"port,omitempty"`
 	// An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
 	ReadTimeout *int64 `default:"2000" json:"read_timeout"`
 	// An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
 	SendTimeout *int64 `default:"2000" json:"send_timeout"`
 	// Configuration for Redis Sentinel.
-	Sentinel *Sentinel `json:"sentinel,omitempty"`
+	Sentinel *AIGatewayModelVectorDBConfigRedisSentinel `json:"sentinel,omitempty"`
 	// A string representing an SNI (server name indication) value for TLS.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
@@ -569,7 +552,7 @@ func (a *AIGatewayModelVectorDBConfigRedisOutput) GetCloudAuthenticationGcp() *A
 	return nil
 }
 
-func (a *AIGatewayModelVectorDBConfigRedisOutput) GetCluster() *Cluster {
+func (a *AIGatewayModelVectorDBConfigRedisOutput) GetCluster() *AIGatewayModelVectorDBConfigRedisCluster {
 	if a == nil {
 		return nil
 	}
@@ -604,7 +587,7 @@ func (a *AIGatewayModelVectorDBConfigRedisOutput) GetHost() *string {
 	return a.Host
 }
 
-func (a *AIGatewayModelVectorDBConfigRedisOutput) GetKeepalive() *Keepalive {
+func (a *AIGatewayModelVectorDBConfigRedisOutput) GetKeepalive() *AIGatewayModelVectorDBConfigRedisKeepalive {
 	if a == nil {
 		return nil
 	}
@@ -618,7 +601,7 @@ func (a *AIGatewayModelVectorDBConfigRedisOutput) GetPassword() *string {
 	return a.Password
 }
 
-func (a *AIGatewayModelVectorDBConfigRedisOutput) GetPort() *Port {
+func (a *AIGatewayModelVectorDBConfigRedisOutput) GetPort() *AIGatewayModelVectorDBConfigRedisPort {
 	if a == nil {
 		return nil
 	}
@@ -639,7 +622,7 @@ func (a *AIGatewayModelVectorDBConfigRedisOutput) GetSendTimeout() *int64 {
 	return a.SendTimeout
 }
 
-func (a *AIGatewayModelVectorDBConfigRedisOutput) GetSentinel() *Sentinel {
+func (a *AIGatewayModelVectorDBConfigRedisOutput) GetSentinel() *AIGatewayModelVectorDBConfigRedisSentinel {
 	if a == nil {
 		return nil
 	}
@@ -798,7 +781,7 @@ type AIGatewayModelVectorDBConfigRedis struct {
 	// Auth related config for connecting to a Cloud Provider's Redis instance.
 	CloudAuthentication *AIGatewayModelVectorDBConfigRedisCloudAuthentication `json:"cloud_authentication,omitempty"`
 	// Cluster configuration for the Redis connection.
-	Cluster *Cluster `json:"cluster,omitempty"`
+	Cluster *AIGatewayModelVectorDBConfigRedisCluster `json:"cluster,omitempty"`
 	// An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
 	ConnectTimeout *int64 `default:"2000" json:"connect_timeout"`
 	// If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.
@@ -810,7 +793,7 @@ type AIGatewayModelVectorDBConfigRedis struct {
 	//
 	Host *string `default:"127.0.0.1" json:"host"`
 	// Keepalive configuration for the Redis connection.
-	Keepalive *Keepalive `json:"keepalive,omitempty"`
+	Keepalive *AIGatewayModelVectorDBConfigRedisKeepalive `json:"keepalive,omitempty"`
 	// Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
@@ -818,13 +801,13 @@ type AIGatewayModelVectorDBConfigRedis struct {
 	// An integer representing a port number between 0 and 65535, inclusive.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
-	Port *Port `json:"port,omitempty"`
+	Port *AIGatewayModelVectorDBConfigRedisPort `json:"port,omitempty"`
 	// An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
 	ReadTimeout *int64 `default:"2000" json:"read_timeout"`
 	// An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
 	SendTimeout *int64 `default:"2000" json:"send_timeout"`
 	// Configuration for Redis Sentinel.
-	Sentinel *Sentinel `json:"sentinel,omitempty"`
+	Sentinel *AIGatewayModelVectorDBConfigRedisSentinel `json:"sentinel,omitempty"`
 	// A string representing an SNI (server name indication) value for TLS.
 	// This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
 	//
@@ -903,7 +886,7 @@ func (a *AIGatewayModelVectorDBConfigRedis) GetCloudAuthenticationGcp() *AIGatew
 	return nil
 }
 
-func (a *AIGatewayModelVectorDBConfigRedis) GetCluster() *Cluster {
+func (a *AIGatewayModelVectorDBConfigRedis) GetCluster() *AIGatewayModelVectorDBConfigRedisCluster {
 	if a == nil {
 		return nil
 	}
@@ -938,7 +921,7 @@ func (a *AIGatewayModelVectorDBConfigRedis) GetHost() *string {
 	return a.Host
 }
 
-func (a *AIGatewayModelVectorDBConfigRedis) GetKeepalive() *Keepalive {
+func (a *AIGatewayModelVectorDBConfigRedis) GetKeepalive() *AIGatewayModelVectorDBConfigRedisKeepalive {
 	if a == nil {
 		return nil
 	}
@@ -952,7 +935,7 @@ func (a *AIGatewayModelVectorDBConfigRedis) GetPassword() *string {
 	return a.Password
 }
 
-func (a *AIGatewayModelVectorDBConfigRedis) GetPort() *Port {
+func (a *AIGatewayModelVectorDBConfigRedis) GetPort() *AIGatewayModelVectorDBConfigRedisPort {
 	if a == nil {
 		return nil
 	}
@@ -973,7 +956,7 @@ func (a *AIGatewayModelVectorDBConfigRedis) GetSendTimeout() *int64 {
 	return a.SendTimeout
 }
 
-func (a *AIGatewayModelVectorDBConfigRedis) GetSentinel() *Sentinel {
+func (a *AIGatewayModelVectorDBConfigRedis) GetSentinel() *AIGatewayModelVectorDBConfigRedisSentinel {
 	if a == nil {
 		return nil
 	}

@@ -19,13 +19,6 @@ const (
 func (e BillingInstallAppStripeWithAPIKeyType) ToPointer() *BillingInstallAppStripeWithAPIKeyType {
 	return &e
 }
-
-// BillingInstallAppStripeWithAPIKeyTypeValues returns every known BillingInstallAppStripeWithAPIKeyType value in schema order.
-func BillingInstallAppStripeWithAPIKeyTypeValues() []BillingInstallAppStripeWithAPIKeyType {
-	return []BillingInstallAppStripeWithAPIKeyType{
-		BillingInstallAppStripeWithAPIKeyTypeStripe,
-	}
-}
 func (e *BillingInstallAppStripeWithAPIKeyType) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
