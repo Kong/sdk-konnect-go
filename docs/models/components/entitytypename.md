@@ -21,6 +21,8 @@ custom := components.EntityTypeName("custom_value")
 | Name                                      | Value                                     |
 | ----------------------------------------- | ----------------------------------------- |
 | `EntityTypeNameAddOns`                    | Add Ons                                   |
+| `EntityTypeNameAiGateways`                | AI Gateways                               |
+| `EntityTypeNameAiModels`                  | AI Models                                 |
 | `EntityTypeNameApIs`                      | APIs                                      |
 | `EntityTypeNameAPIProducts`               | API Products                              |
 | `EntityTypeNameApplicationAuthStrategies` | Application Auth Strategies               |
@@ -28,6 +30,8 @@ custom := components.EntityTypeName("custom_value")
 | `EntityTypeNameControlPlanes`             | Control Planes                            |
 | `EntityTypeNameDashboards`                | Dashboards                                |
 | `EntityTypeNameDcrProviders`              | DCR Providers                             |
+| `EntityTypeNameEventGateway`              | Event Gateway                             |
+| `EntityTypeNameMcpServers`                | MCP Servers                               |
 | `EntityTypeNameMeshControlPlanes`         | Mesh Control Planes                       |
 | `EntityTypeNameNetworks`                  | Networks                                  |
 | `EntityTypeNamePortals`                   | Portals                                   |
