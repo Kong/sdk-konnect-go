@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
-  docChecksum: 8fc4eb8e6162f5205061e25ef8eddd5d
-  docVersion: 3.22.4
+  docChecksum: d5286cadd4099ca375e2ff25a15d16be
+  docVersion: 3.23.0
   speakeasyVersion: 1.814.2
   generationVersion: 2.970.2
-  releaseVersion: 0.91.0
-  configChecksum: d2ffbb6218bf0e9b8421eaf019547b5a
+  releaseVersion: 0.92.0
+  configChecksum: 754ed889febc04edd6a2dec841841125
 persistentEdits:
-  generation_id: b45e3532-ed69-4ed2-9e80-9c660f874fa2
-  pristine_commit_hash: ceaafa8eec044b54f3473809c4889430297eceb9
-  pristine_tree_hash: 63f94dcc8bef44bd568a2268e69828da1cf5b216
+  generation_id: 7cc7aeb4-8199-4bc2-971b-79fa462c69c5
+  pristine_commit_hash: a088ad2738d1159cb0d7130607dd83dfe1168b0a
+  pristine_tree_hash: 08ad3f80b13fdccc30e2930116e9b237a1e88182
 features:
   go:
     acceptHeaders: 2.81.2
@@ -30574,8 +30574,8 @@ trackedFiles:
     pristine_git_object: 926ac72129d704f864083cfa51482a188261e919
   docs/sdks/systemaccounts/README.md:
     id: b4909efcb1fe
-    last_write_checksum: sha1:c7c5f9c75ca976dbb7cc807b110dcaafaa2da258
-    pristine_git_object: 7ad9d72408834f764d0edd395768b7f84b922bd2
+    last_write_checksum: sha1:1e6c4dfa452d502f2623fb06ab3b516bca8f973a
+    pristine_git_object: 6152489cdfa5a06a1d94d5123cabd6a3b1163aeb
   docs/sdks/systemaccountsaccesstokens/README.md:
     id: 375ece5563e8
     last_write_checksum: sha1:0c8d07dddfc24c0ecadaaa95e6db392fd7f276a1
@@ -44006,8 +44006,8 @@ trackedFiles:
     pristine_git_object: 769e0b766ed3fc44070c4f19daf4362f9cc965c0
   sdk.go:
     id: 8db9b9536b0a
-    last_write_checksum: sha1:5c9dbb581a2b3dd266d3faffd8c9e9c0579b0f30
-    pristine_git_object: 25dfa0a2925d66f743f673e4b7c1523cd6d62c41
+    last_write_checksum: sha1:c0809a90e54dcde014067a1910cff295353ccc3e
+    pristine_git_object: 33d12ebd2380f3f8038ff605ad5f6f21741ced05
   services.go:
     id: a2c8604526d8
     last_write_checksum: sha1:cf293508cf861c0729c57332885a7772c8e4bdb7
@@ -44030,8 +44030,8 @@ trackedFiles:
     pristine_git_object: 5f0cae0199f48d0f2f0ea64f987605e2df0bc345
   systemaccounts.go:
     id: 4c7cb237df09
-    last_write_checksum: sha1:40652d4b84832a0c180cb7d90c7e226c40fe3c66
-    pristine_git_object: 61513bde7a2a527ecd9daf14eae6fba036d52f9b
+    last_write_checksum: sha1:09c93c1b6b6f45991fbe96ea1d9742157b8aa38c
+    pristine_git_object: 69ad4280ee00ec80c9d6e6566a8a340171fc76f4
   systemaccountsaccesstokens.go:
     id: 5c3a90be3bbf
     last_write_checksum: sha1:21e81d69a91f3f4d249ffac019a70a1bced82aa9
@@ -57075,6 +57075,8 @@ examples:
           application/problem+json: {"status": 401, "title": "Unauthorized", "type": "https://httpstatuses.com/401", "instance": "kong:trace:1234567890", "detail": "Invalid credentials"}
         "404":
           application/problem+json: {"status": 404, "title": "Not Found", "type": "https://httpstatuses.com/404", "instance": "kong:trace:1234567890", "detail": "Not found"}
+        "409":
+          application/problem+json: {"status": 409, "title": "Conflict", "type": "https://httpstatuses.com/409", "instance": "kong:trace:1234567890", "detail": "Conflict"}
     Unauthorized:
       parameters:
         path:
