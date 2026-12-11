@@ -59858,9 +59858,11 @@ components:
           $ref: '#/components/schemas/TLSVersionRange'
         allow_plaintext:
           description: |
-            If false, only TLS connections are allowed. If true, both TLS and plaintext connections are allowed.
+            Deprecated. This property has no effect and will be removed in a future version.
+            Setting it does not change which connections the listener accepts.
           type: boolean
           default: false
+          deprecated: true
         client_authentication:
           description: |-
             Configures mutual TLS (mTLS) client certificate verification. When set, the gateway
@@ -59951,9 +59953,11 @@ components:
           $ref: '#/components/schemas/TLSVersionRange'
         allow_plaintext:
           description: |
-            If false, only TLS connections are allowed. If true, both TLS and plaintext connections are allowed.
+            Deprecated. This property has no effect and will be removed in a future version.
+            Setting it does not change which connections the listener accepts.
           type: boolean
           default: false
+          deprecated: true
         client_authentication:
           description: |-
             Configures mutual TLS (mTLS) client certificate verification. When set, the gateway
@@ -139210,7 +139214,7 @@ x-input-schemas:
     version: 0.12.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.26
+    version: 2.4.27
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.3'
   - title: Konnect Analytics Dashboards
@@ -139232,7 +139236,7 @@ x-input-schemas:
     version: 2.1.5
     path: src/konnect/definitions/control-planes/v2/openapi.yaml
   - title: Konnect Control Planes Configuration for Event Gateways
-    version: 1.4.0
+    version: 1.4.1
     path: src/konnect/definitions/houdini-event-gateways/v1/openapi.yaml
     x-latest-public-runtime-version: '1.3'
   - title: Konnect Identity

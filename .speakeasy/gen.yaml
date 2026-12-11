@@ -16,6 +16,7 @@ generation:
     sharedNestedComponentsJan2026: false
     nameOverrideFeb2026: false
     openSingleValueEnumsOct2026: false
+    binaryContentMediaTypeDec2026: false
   auth:
     oAuth2ClientCredentialsEnabled: false
     oAuth2PasswordEnabled: false
@@ -31,7 +32,7 @@ generation:
     generateNewTests: false
     skipResponseBodyAssertions: false
 go:
-  version: 0.92.0
+  version: 0.93.0
   additionalDependencies: {}
   allowUnknownFieldsInWeakUnions: false
   baseErrorName: SDKBaseError

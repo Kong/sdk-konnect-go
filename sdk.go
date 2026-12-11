@@ -3,7 +3,7 @@
 
 package sdkkonnectgo
 
-// Generated from OpenAPI doc version 3.23.0 and generator version 2.970.2
+// Generated from OpenAPI doc version 3.23.0 and generator version 2.973.1
 
 import (
 	"context"
@@ -615,11 +615,11 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
-		SDKVersion: "0.92.0",
+		SDKVersion: "0.93.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.92.0 2.970.2 3.23.0 github.com/Kong/sdk-konnect-go",
-			SDKVersion:        "0.92.0",
-			GenVersion:        "2.970.2",
+			UserAgent:         "speakeasy-sdk/go 0.93.0 2.973.1 3.23.0 github.com/Kong/sdk-konnect-go",
+			SDKVersion:        "0.93.0",
+			GenVersion:        "2.973.1",
 			OpenAPIDocVersion: "3.23.0",
 			ServerList:        ServerList,
 		},
