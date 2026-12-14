@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.23.0
+  version: 3.23.1
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -30043,6 +30043,7 @@ paths:
       x-terraform-id-to-object:
         auth_strategy_id: auth_strategy.id
         environment_id: environment.id
+        group_id: group.id
     get:
       operationId: list-applications
       summary: List Applications
@@ -30057,7 +30058,7 @@ paths:
           description: Filter applications returned in the response.
           required: false
           schema:
-            $ref: '#/components/schemas/FilterApplications'
+            $ref: '#/components/schemas/ApplicationFilterParameters'
           style: deepObject
       responses:
         '200':
@@ -52870,7 +52871,7 @@ components:
         - description
         - scope
         - example
-    FilterApplications:
+    ApplicationFilterParameters:
       type: object
       properties:
         developer_id:
@@ -52879,6 +52880,7 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
         team_id:
           $ref: '#/components/schemas/UuidFieldFilter'
+      title: Application Filter Parameters
     AISettingsFeatures:
       description: 'AI features configuration. When top-level `enabled` is false, every feature toggle here is automatically reset to false.'
       type: object
@@ -139261,7 +139263,7 @@ x-input-schemas:
     version: 1.2.2
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.23.0
+    version: 3.23.1
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
