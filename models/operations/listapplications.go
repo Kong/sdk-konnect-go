@@ -22,7 +22,7 @@ type ListApplicationsRequest struct {
 	//
 	Sort *string `queryParam:"style=form,explode=true,name=sort"`
 	// Filter applications returned in the response.
-	Filter *components.FilterApplications `queryParam:"style=deepObject,explode=true,name=filter"`
+	Filter *components.ApplicationFilterParameters `queryParam:"style=deepObject,explode=true,name=filter"`
 }
 
 func (l *ListApplicationsRequest) GetPortalID() string {
@@ -53,7 +53,7 @@ func (l *ListApplicationsRequest) GetSort() *string {
 	return l.Sort
 }
 
-func (l *ListApplicationsRequest) GetFilter() *components.FilterApplications {
+func (l *ListApplicationsRequest) GetFilter() *components.ApplicationFilterParameters {
 	if l == nil {
 		return nil
 	}
