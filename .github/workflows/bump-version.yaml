@@ -388,11 +388,14 @@ jobs:
           install_args: github:speakeasy-api/speakeasy
 
       - name: Validate current version
+        env:
+          INPUT_ACTION: ${{ github.event.inputs.action }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
           CURRENT=$(yq '.management.releaseVersion' .speakeasy/gen.lock)
           echo "Current version: $CURRENT"
 
-          case "${{ github.event.inputs.action }}" in
+          case "$INPUT_ACTION" in
             graduate)
               if [[ ! "$CURRENT" =~ -rc\.|-alpha\.|-beta\. ]]; then
                 echo "Error: Current version '$CURRENT' is not a pre-release"
@@ -409,11 +412,11 @@ jobs:
               echo "✓ Version is an RC, proceeding with increment"
               ;;
             set-version)
-              if [ -z "${{ github.event.inputs.version }}" ]; then
+              if [ -z "$INPUT_VERSION" ]; then
                 echo "Error: version input is required for set-version action"
                 exit 1
               fi
-              echo "✓ Version specified: ${{ github.event.inputs.version }}"
+              echo "✓ Version specified: $INPUT_VERSION"
               ;;
           esac
 
