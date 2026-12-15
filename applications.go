@@ -2019,22 +2019,33 @@ func (s *Applications) ListCredentialsByApplication(ctx context.Context, request
 // Konnect does not generate a new key, so the exact key value must be supplied in the request.
 //
 // **Important notes:**
-//   - The application's auth strategy TTL starts at import. Keys that never expired at the
-//     source will hard-stop working if the strategy has a TTL, and expiration reminder emails
-//     go only to the application's developers.
-//   - Keys with leading or trailing whitespace or control characters are rejected.
-//   - Key import is opt-in per auth strategy: the application's key-auth strategy must have
-//     `allow_key_import` enabled, otherwise the request is rejected with `403`.
-//   - Clients that send the key in the request body (`key_in_body`) must switch to sending it
-//     in a header or query parameter; application auth does not read the request body.
-//   - Do not run `key-auth` or `key-auth-enc` and ACE on the same route. Key-auth runs first,
-//     and ACE re-authenticates unless anonymous authentication is set.
-//   - Auth strategy key names (header and query names) must match what clients already send.
-//   - Imported keys must be unique across the Konnect organization to ensure a key can only
-//     represent a single application.
-//   - Developers can rename or delete imported keys.
-//   - Returns `403` when the application already has the maximum number of credentials, and
-//     `409` when the key is already in use in the organization or the display name clashes.
+// - The application's auth strategy TTL starts at import. Keys that never expired at the
+//
+//	source will hard-stop working if the strategy has a TTL, and expiration reminder emails
+//	go only to the application's developers.
+//
+// - Keys with leading or trailing whitespace or control characters are rejected.
+// - Key import is opt-in per auth strategy: the application's key-auth strategy must have
+//
+//	`allow_key_import` enabled, otherwise the request is rejected with `403`.
+//
+// - Clients that send the key in the request body (`key_in_body`) must switch to sending it
+//
+//	in a header or query parameter; application auth does not read the request body.
+//
+// - Do not run `key-auth` or `key-auth-enc` and ACE on the same route. Key-auth runs first,
+//
+//	and ACE re-authenticates unless anonymous authentication is set.
+//
+// - Auth strategy key names (header and query names) must match what clients already send.
+// - Imported keys must be unique across the Konnect organization to ensure a key can only
+//
+//	represent a single application.
+//
+// - Developers can rename or delete imported keys.
+// - Returns `403` when the application already has the maximum number of credentials, and
+//
+//	`409` when the key is already in use in the organization or the display name clashes.
 func (s *Applications) ImportApplicationCredential(ctx context.Context, request operations.ImportApplicationCredentialRequest, opts ...operations.Option) (*operations.ImportApplicationCredentialResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

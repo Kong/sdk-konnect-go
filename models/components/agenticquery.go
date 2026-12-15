@@ -18,13 +18,6 @@ const (
 func (e AgenticQueryDatasource) ToPointer() *AgenticQueryDatasource {
 	return &e
 }
-
-// AgenticQueryDatasourceValues returns every known AgenticQueryDatasource value in schema order.
-func AgenticQueryDatasourceValues() []AgenticQueryDatasource {
-	return []AgenticQueryDatasource{
-		AgenticQueryDatasourceAgenticUsage,
-	}
-}
 func (e *AgenticQueryDatasource) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -87,51 +80,6 @@ func (e AgenticQueryDimensions) ToPointer() *AgenticQueryDimensions {
 	return &e
 }
 
-// AgenticQueryDimensionsValues returns every known AgenticQueryDimensions value in schema order.
-func AgenticQueryDimensionsValues() []AgenticQueryDimensions {
-	return []AgenticQueryDimensions{
-		AgenticQueryDimensionsA2aContextID,
-		AgenticQueryDimensionsA2aError,
-		AgenticQueryDimensionsA2aMethod,
-		AgenticQueryDimensionsA2aTaskID,
-		AgenticQueryDimensionsAiGateway,
-		AgenticQueryDimensionsAiGatewayAgent,
-		AgenticQueryDimensionsAiGatewayConsumer,
-		AgenticQueryDimensionsAiGatewayConsumerGroup,
-		AgenticQueryDimensionsAiGatewayDataPlaneNode,
-		AgenticQueryDimensionsAiGatewayMcpServer,
-		AgenticQueryDimensionsAPI,
-		AgenticQueryDimensionsAPIPackage,
-		AgenticQueryDimensionsAPIProduct,
-		AgenticQueryDimensionsAPIProductVersion,
-		AgenticQueryDimensionsApplication,
-		AgenticQueryDimensionsCacheStatus,
-		AgenticQueryDimensionsConsumer,
-		AgenticQueryDimensionsConsumerGroup,
-		AgenticQueryDimensionsControlPlane,
-		AgenticQueryDimensionsControlPlaneGroup,
-		AgenticQueryDimensionsCountryCode,
-		AgenticQueryDimensionsDataPlaneNode,
-		AgenticQueryDimensionsDataPlaneNodeVersion,
-		AgenticQueryDimensionsGatewayService,
-		AgenticQueryDimensionsMcpError,
-		AgenticQueryDimensionsMcpMethod,
-		AgenticQueryDimensionsMcpSessionID,
-		AgenticQueryDimensionsMcpToolName,
-		AgenticQueryDimensionsOidcCredential,
-		AgenticQueryDimensionsPortal,
-		AgenticQueryDimensionsPrincipal,
-		AgenticQueryDimensionsRealm,
-		AgenticQueryDimensionsResponseSource,
-		AgenticQueryDimensionsRoute,
-		AgenticQueryDimensionsStatusCode,
-		AgenticQueryDimensionsStatusCodeGrouped,
-		AgenticQueryDimensionsTime,
-		AgenticQueryDimensionsUpstreamStatusCode,
-		AgenticQueryDimensionsUpstreamStatusCodeGrouped,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AgenticQueryDimensions) IsExact() bool {
 	if e != nil {
@@ -160,6 +108,20 @@ type AgenticQuery struct {
 	// If granularity is not specified and "time" is in the dimensions list, a default will be chosen based on the time range requested.
 	//
 	// Different relative times support different granularities:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - 15m => tenSecondly, thirtySecondly, minutely
 	//   - 1h  => tenSecondly, thirtySecondly, minutely, fiveMinutely, tenMinutely
 	//   - 6h  => thirtySecondly, minutely, fiveMinutely, tenMinutely, thirtyMinutely, hourly
@@ -169,6 +131,20 @@ type AgenticQuery struct {
 	//   - 30d => hourly, twoHourly, twelveHourly, daily, weekly
 	//
 	// For special time ranges:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - current_week, previous_week   => thirtyMinutely, hourly, twoHourly, twelveHourly, daily
 	//   - current_month, previous_month => hourly, twoHourly, twelveHourly, daily, weekly
 	//

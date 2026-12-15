@@ -19,15 +19,6 @@ func (e PortalCustomizationMode) ToPointer() *PortalCustomizationMode {
 	return &e
 }
 
-// PortalCustomizationModeValues returns every known PortalCustomizationMode value in schema order.
-func PortalCustomizationModeValues() []PortalCustomizationMode {
-	return []PortalCustomizationMode{
-		PortalCustomizationModeLight,
-		PortalCustomizationModeDark,
-		PortalCustomizationModeSystem,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *PortalCustomizationMode) IsExact() bool {
 	if e != nil {
@@ -64,15 +55,6 @@ func (e BorderRadius) ToPointer() *BorderRadius {
 	return &e
 }
 
-// BorderRadiusValues returns every known BorderRadius value in schema order.
-func BorderRadiusValues() []BorderRadius {
-	return []BorderRadius{
-		BorderRadiusSoft,
-		BorderRadiusSharp,
-		BorderRadiusRound,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *BorderRadius) IsExact() bool {
 	if e != nil {
@@ -87,22 +69,11 @@ func (e *BorderRadius) IsExact() bool {
 // Theme - The theme settings for this portal.
 type Theme struct {
 	// The theme name to apply to this portal. Supported names are 'mesa', 'grove', 'pebble', or 'ocean'. If another name is provided or this property is omitted, the portal uses the default 'ocean' theme.
-	Name   *string                  `default:"ocean" json:"name"`
+	Name   *string                  `json:"name,omitempty"`
 	Mode   *PortalCustomizationMode `json:"mode,omitempty"`
 	Colors *Colors                  `json:"colors,omitempty"`
 	// The corner roundness to apply to this portal's theme.
 	BorderRadius *BorderRadius `json:"border_radius,omitempty"`
-}
-
-func (t Theme) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(t, "", false)
-}
-
-func (t *Theme) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &t, "", false, nil); err != nil {
-		return err
-	}
-	return nil
 }
 
 func (t *Theme) GetName() *string {
@@ -179,15 +150,6 @@ func (e PortalCustomizationTryItUIAudience) ToPointer() *PortalCustomizationTryI
 	return &e
 }
 
-// PortalCustomizationTryItUIAudienceValues returns every known PortalCustomizationTryItUIAudience value in schema order.
-func PortalCustomizationTryItUIAudienceValues() []PortalCustomizationTryItUIAudience {
-	return []PortalCustomizationTryItUIAudience{
-		PortalCustomizationTryItUIAudienceAll,
-		PortalCustomizationTryItUIAudienceAuthenticated,
-		PortalCustomizationTryItUIAudienceRegistered,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *PortalCustomizationTryItUIAudience) IsExact() bool {
 	if e != nil {
@@ -215,7 +177,7 @@ type PortalCustomizationSpecRenderer struct {
 	HideDeprecated *bool `default:"false" json:"hide_deprecated"`
 	// Let users define a custom server URL for endpoints. This will be used to generate code snippets and to test the API. The URL is client-side only and is not saved.
 	AllowCustomServerUrls *bool                               `default:"true" json:"allow_custom_server_urls"`
-	TryItUIAudience       *PortalCustomizationTryItUIAudience `default:"all" json:"try_it_ui_audience"`
+	TryItUIAudience       *PortalCustomizationTryItUIAudience `json:"try_it_ui_audience,omitempty"`
 }
 
 func (p PortalCustomizationSpecRenderer) MarshalJSON() ([]byte, error) {

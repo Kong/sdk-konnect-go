@@ -5,7 +5,6 @@ package sdkerrors
 
 import (
 	"encoding/json"
-	"fmt"
 	"github.com/Kong/sdk-konnect-go/models/components"
 )
 
@@ -28,10 +27,7 @@ var _ error = &KonnectCPLegacyNotFoundError{}
 
 func (e *KonnectCPLegacyNotFoundError) Error() string {
 	if e != nil {
-		if e.Message != nil && *e.Message != "" {
-			if e.Code != nil {
-				return fmt.Sprintf("%v: %s", *e.Code, *e.Message)
-			}
+		if e.Message != nil {
 			return *e.Message
 		}
 	}
