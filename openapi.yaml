@@ -45532,7 +45532,8 @@ components:
     KongGroupMemberRequest:
       description: |
         Identifies a single member (principal or group) to add to a group. Supply `entity_type`; the deprecated
-        `type` is accepted as an alias. Supplying both is rejected with a 400, and so is supplying neither.
+        `type` is accepted as an alias. `entity_type` and `type` may both be supplied only if they are identical;
+        otherwise the request is rejected with a 400, as is supplying neither.
         If `entity_type` is present, `id` must refer to an entity of that type.
       type: object
       properties:
@@ -139245,7 +139246,7 @@ x-input-schemas:
     version: 3.15.0
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
-    version: 1.42.0
+    version: 1.42.1
     path: src/konnect/definitions/kong-identity/v2/openapi.yaml
   - title: Konnect Context Mesh
     version: 1.49.0
