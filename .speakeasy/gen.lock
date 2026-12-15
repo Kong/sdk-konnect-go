@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
-  docChecksum: 26dd6b57d51b05cd86ffe91b76b297a2
-  docVersion: 3.23.1
+  docChecksum: f99f299c411e7e113ef9212d83404e41
+  docVersion: 3.23.2
   speakeasyVersion: 1.814.4
   generationVersion: 2.973.3
   releaseVersion: 0.94.0
   configChecksum: 307cea63f36f9839c872582a6e5f28c4
 persistentEdits:
-  generation_id: b6add1c7-acfb-45ea-b122-c1f69581b4d5
-  pristine_commit_hash: 94eebda08c3e68be5bc779543d4d4f973d3b5730
-  pristine_tree_hash: 4229ae4a70277714d41e27f67f72cf80efe6e6b7
+  generation_id: fc92da89-755c-49c8-aaaf-0065e4a4e1b6
+  pristine_commit_hash: 3ac53eca334cc659fa95ae4f6e229cc3de69da4a
+  pristine_tree_hash: ac38df3f9cb3a656573cf1dccc3da6b0e8e24a1d
 features:
   go:
     acceptHeaders: 2.81.2
@@ -8362,8 +8362,8 @@ trackedFiles:
     pristine_git_object: 98d41468609fac131b3cde7e8105dfc9d21370ed
   docs/models/components/createportal.md:
     id: 9ddd0821e2be
-    last_write_checksum: sha1:aa46c40a678304cba551b4b2c24b0d61fd1d5df4
-    pristine_git_object: d40d469691f8a15beaa4d302bddd8947c49f139e
+    last_write_checksum: sha1:36a0ba7ba2098636f148293273c38bb878568cb9
+    pristine_git_object: ada8e072ca0d322c7e4c719a7d61a29d365b614c
   docs/models/components/createportalcustomdomainrequest.md:
     id: 0d7325b25d4f
     last_write_checksum: sha1:9db9b031cfa66b85405a0f49c364f4ed00f25b2a
@@ -34034,8 +34034,8 @@ trackedFiles:
     pristine_git_object: 006bdbb62f8e3bdcac62fa37c731747bb0bf36c8
   models/components/createportal.go:
     id: d66b0abfcc16
-    last_write_checksum: sha1:32e12ff2986764b673619361253a2d15bf6fdc9e
-    pristine_git_object: bb34e911dbf8f8d107154eb1d47d096feffcccd3
+    last_write_checksum: sha1:0c8b3d68b55202a0b1cbe9e2bfc267895cb3566e
+    pristine_git_object: ea4c67aea43a0250145183b1234714a8987f68ea
   models/components/createportalcustomdomainrequest.go:
     id: 6aefee34a709
     last_write_checksum: sha1:19cb1afa061abb7b2b45e700fea6ac56cbdb3b0b
@@ -44006,8 +44006,8 @@ trackedFiles:
     pristine_git_object: 769e0b766ed3fc44070c4f19daf4362f9cc965c0
   sdk.go:
     id: 8db9b9536b0a
-    last_write_checksum: sha1:54f14f1cb0b224bf86de5edb86f91cf079db9673
-    pristine_git_object: c01211ad0e09adc5806751655a18071208edf0a0
+    last_write_checksum: sha1:ad5d6d112e004ea85cf21d6beea419780ac6997f
+    pristine_git_object: 6ac07d0a9c0d97f96e6ee1ad7eec1f1e9dd7fef7
   services.go:
     id: a2c8604526d8
     last_write_checksum: sha1:cf293508cf861c0729c57332885a7772c8e4bdb7
