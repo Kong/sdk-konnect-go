@@ -1,16 +1,16 @@
 lockVersion: 2.0.0
 id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
-  docChecksum: b51901461e40244c2962f47dfd984bce
+  docChecksum: dacfb9286bd4363de9a678e8e11be727
   docVersion: 3.23.2
   speakeasyVersion: 1.814.4
   generationVersion: 2.973.3
   releaseVersion: 0.94.0
   configChecksum: 307cea63f36f9839c872582a6e5f28c4
 persistentEdits:
-  generation_id: aea4393e-62a0-41db-bc36-ba266fbd050b
-  pristine_commit_hash: 8be4e914d98b98e1e05778704ac344e6f1b6d51c
-  pristine_tree_hash: 341184e87084648ec9782f4366ed4b9281504345
+  generation_id: ecf31df8-b421-47e2-93f6-5de9c5eee4e8
+  pristine_commit_hash: b518a779da5e3dc5cf55f751dba2d6000bc28ea1
+  pristine_tree_hash: 1dfa6d6f7aef7aecd3f79acac46a9c9ae96e32d7
 features:
   go:
     acceptHeaders: 2.81.2
@@ -2506,8 +2506,8 @@ trackedFiles:
     pristine_git_object: 5e31fccd7a4cb57ebdb5675d77ad855d41723baa
   docs/models/components/aigatewaymcpserverlisteneroauth.md:
     id: 7496d0007d64
-    last_write_checksum: sha1:6039571d71cb07129b8ccd943776e1ad19092198
-    pristine_git_object: 3ab2aacac22b151b9f07e34a88755f06ac6cdfec
+    last_write_checksum: sha1:c159889778789ec2c52b5bc64c5e43610dec27f6
+    pristine_git_object: 12297b7a872b16e10a541966eefffc9e10521323
   docs/models/components/aigatewaymcpserverlistenerresponse.md:
     id: 6fd57119e3aa
     last_write_checksum: sha1:a88fd68131836ec9ce05f72bcfc7db53b08c69eb
@@ -31530,8 +31530,8 @@ trackedFiles:
     pristine_git_object: b02dceb8cce25080123f0206998a6282633f87f3
   models/components/aigatewaymcpserverlisteneroauth.go:
     id: a9d74fde2fe9
-    last_write_checksum: sha1:8cd9d2e509121ec09d80f721c2594aa78c2d50c2
-    pristine_git_object: 4346b43e73aa4bd69eaf17e95c4e2aafdb7042db
+    last_write_checksum: sha1:859888aea36e2d22440f5404eb7f340a08c55adc
+    pristine_git_object: faaddfb5646c9fe1e6205cb4bdc85ddb3a53d23f
   models/components/aigatewaymcpserverlistenerresponse.go:
     id: 4a41bd5619de
     last_write_checksum: sha1:0a5412eedcd85c8354b3db5b18b0b94d2daaec08
