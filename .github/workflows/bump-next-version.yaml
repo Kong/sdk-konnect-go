@@ -1,0 +1,83 @@
+name: Bump Next Version
+
+on:
+  pull_request:
+    branches:
+      - next
+    types:
+    - opened
+    - synchronize
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-next-version-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  MISE_VERBOSE: 1
+
+jobs:
+  bump-next-version:
+    if: github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SPEAKEASY_API_KEY: ${{ secrets.SPEAKEASY_API_KEY }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@e14015d583714f6e62063499dc959a02595150a1 # v2.21.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        id: app-token
+        with:
+          client-id: ${{ vars.GH_APP__KONG_K8S__APP_ID }}
+          private-key: ${{ secrets.GH_APP__KONG_K8S__PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            sdk-konnect-go
+
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          install_args: github:speakeasy-api/speakeasy
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Set next version
+        id: bump
+        run: |
+          git fetch origin main
+          MAIN_VERSION=$(git show origin/main:.speakeasy/gen.yaml | yq '.go.version')
+          CURRENT_VERSION=$(yq '.go.version' .speakeasy/gen.yaml)
+
+          IFS=. read -r MAJOR MINOR _ <<< "${MAIN_VERSION%%-*}"
+          NEXT_VERSION="${MAJOR}.$((MINOR + 1)).0-next"
+
+          echo "Main version: $MAIN_VERSION"
+          echo "Current version: $CURRENT_VERSION"
+          echo "Next version: $NEXT_VERSION"
+
+          if [ "$CURRENT_VERSION" = "$NEXT_VERSION" ]; then
+            echo "Version is already set to $NEXT_VERSION"
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          speakeasy bump -v "$NEXT_VERSION"
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit version bump
+        if: steps.bump.outputs.bumped == 'true'
+        uses: EndBug/add-and-commit@cc9c08ba6c8df3b93a8f2db63e89b98368ae2ae8 # v11.1.1
+        with:
+          add: .speakeasy/gen.yaml
+          default_author: github_actions
+          message: Bump next version in .speakeasy/gen.yaml
