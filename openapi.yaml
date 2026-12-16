@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.23.0
+  version: 3.23.2
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -30043,6 +30043,7 @@ paths:
       x-terraform-id-to-object:
         auth_strategy_id: auth_strategy.id
         environment_id: environment.id
+        group_id: group.id
     get:
       operationId: list-applications
       summary: List Applications
@@ -30057,7 +30058,7 @@ paths:
           description: Filter applications returned in the response.
           required: false
           schema:
-            $ref: '#/components/schemas/FilterApplications'
+            $ref: '#/components/schemas/ApplicationFilterParameters'
           style: deepObject
       responses:
         '200':
@@ -45531,7 +45532,8 @@ components:
     KongGroupMemberRequest:
       description: |
         Identifies a single member (principal or group) to add to a group. Supply `entity_type`; the deprecated
-        `type` is accepted as an alias. Supplying both is rejected with a 400, and so is supplying neither.
+        `type` is accepted as an alias. `entity_type` and `type` may both be supplied only if they are identical;
+        otherwise the request is rejected with a 400, as is supplying neither.
         If `entity_type` is present, `id` must refer to an entity of that type.
       type: object
       properties:
@@ -52870,7 +52872,7 @@ components:
         - description
         - scope
         - example
-    FilterApplications:
+    ApplicationFilterParameters:
       type: object
       properties:
         developer_id:
@@ -52879,6 +52881,7 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
         team_id:
           $ref: '#/components/schemas/UuidFieldFilter'
+      title: Application Filter Parameters
     AISettingsFeatures:
       description: 'AI features configuration. When top-level `enabled` is false, every feature toggle here is automatically reset to false.'
       type: object
@@ -97208,7 +97211,7 @@ components:
         acls:
           description: |
             Server-level access control rules for allowing or denying callers, evaluated against the
-            value of the configured `access_token_claim_field`. This is the top-level gate: a caller
+            authenticated groups provided by the configured AI Auth Strategy. This is the top-level gate: a caller
             must pass this check before any MCP protocol operation (`initialize`, `tools/list`,
             `tools/call`) is allowed, and before any tool-level `default_tool_acls` or per-tool
             `access.acls` check is evaluated.
@@ -129291,7 +129294,7 @@ components:
                 type: boolean
                 default: false
               theme_name:
-                description: 'Name of the theme to use for the default content created upon creation of this portal. Must match an available theme name; if omitted or unrecognized, the default theme is used. Only applies when `create_default_content` is true.'
+                description: 'Name of the theme to use for the default content created upon creation of this portal. Must match an available theme name; if omitted or unrecognized, the default theme is used.'
                 type: string
             additionalProperties: false
             required:
@@ -139214,7 +139217,7 @@ x-input-schemas:
     version: 0.12.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.27
+    version: 2.4.29
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.3'
   - title: Konnect Analytics Dashboards
@@ -139243,7 +139246,7 @@ x-input-schemas:
     version: 3.15.0
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
-    version: 1.41.1
+    version: 1.42.1
     path: src/konnect/definitions/kong-identity/v2/openapi.yaml
   - title: Konnect Context Mesh
     version: 1.49.0
@@ -139255,17 +139258,17 @@ x-input-schemas:
     version: 1.6.0
     path: src/konnect/definitions/metering-and-billing/v3/openapi.yaml
   - title: Konnect Model Instances
-    version: 1.10.0
+    version: 1.14.0
     path: src/konnect/definitions/model-instances/v1/openapi.yaml
   - title: Konnect Notification Hub
     version: 1.2.2
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.23.0
+    version: 3.23.2
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
     path: src/konnect/definitions/service-catalog/v1/openapi.yaml
   - title: Konnect Sliver
-    version: 1.12.0
+    version: 1.13.0
     path: src/konnect/definitions/sliver/v1/openapi.yaml
