@@ -97211,7 +97211,7 @@ components:
         acls:
           description: |
             Server-level access control rules for allowing or denying callers, evaluated against the
-            value of the configured `access_token_claim_field`. This is the top-level gate: a caller
+            authenticated groups provided by the configured AI Auth Strategy. This is the top-level gate: a caller
             must pass this check before any MCP protocol operation (`initialize`, `tools/list`,
             `tools/call`) is allowed, and before any tool-level `default_tool_acls` or per-tool
             `access.acls` check is evaluated.
@@ -139217,7 +139217,7 @@ x-input-schemas:
     version: 0.12.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.28
+    version: 2.4.29
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.3'
   - title: Konnect Analytics Dashboards
