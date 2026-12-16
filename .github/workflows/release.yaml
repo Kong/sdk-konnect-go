@@ -39,7 +39,9 @@ jobs:
           if [[ "${GITHUB_REF}" == "refs/heads/next" ]]; then
             # One next tag per semver. A second push does not move it, because a
             # moved Go module tag breaks go.sum.
-            TAG="${TAG}-next"
+            if [[ "${TAG}" != *-next ]]; then
+              TAG="${TAG}-next"
+            fi
             if git rev-parse -q --verify "refs/tags/v${TAG}" >/dev/null; then
               echo "Tag v${TAG} already exists, nothing to do"
               exit 0
