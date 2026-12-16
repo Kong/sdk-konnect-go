@@ -421,8 +421,11 @@ jobs:
           esac
 
       - name: Execute action
+        env:
+          INPUT_ACTION: ${{ github.event.inputs.action }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          case "${{ github.event.inputs.action }}" in
+          case "$INPUT_ACTION" in
             graduate)
               echo "Graduating pre-release to stable version..."
               speakeasy bump graduate
@@ -441,8 +444,8 @@ jobs:
               fi
               ;;
             set-version)
-              echo "Setting version to: ${{ github.event.inputs.version }}"
-              speakeasy bump -v "${{ github.event.inputs.version }}"
+              echo "Setting version to: $INPUT_VERSION"
+              speakeasy bump -v "$INPUT_VERSION"
               ;;
           esac
 
