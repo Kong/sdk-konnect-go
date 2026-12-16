@@ -89,6 +89,39 @@ func (a *AIGatewayMCPServerConversionListenerLogging) GetAudits() *bool {
 	return a.Audits
 }
 
+// AIGatewayMCPServerConversionListenerProtocol - The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+//
+// **Requires a minimum runtime version of `2.4`**.
+type AIGatewayMCPServerConversionListenerProtocol string
+
+const (
+	AIGatewayMCPServerConversionListenerProtocolHTTP  AIGatewayMCPServerConversionListenerProtocol = "http"
+	AIGatewayMCPServerConversionListenerProtocolHTTPS AIGatewayMCPServerConversionListenerProtocol = "https"
+)
+
+func (e AIGatewayMCPServerConversionListenerProtocol) ToPointer() *AIGatewayMCPServerConversionListenerProtocol {
+	return &e
+}
+
+// AIGatewayMCPServerConversionListenerProtocolValues returns every known AIGatewayMCPServerConversionListenerProtocol value in schema order.
+func AIGatewayMCPServerConversionListenerProtocolValues() []AIGatewayMCPServerConversionListenerProtocol {
+	return []AIGatewayMCPServerConversionListenerProtocol{
+		AIGatewayMCPServerConversionListenerProtocolHTTP,
+		AIGatewayMCPServerConversionListenerProtocolHTTPS,
+	}
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AIGatewayMCPServerConversionListenerProtocol) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "http", "https":
+			return true
+		}
+	}
+	return false
+}
+
 type AIGatewayMCPServerConversionListenerAllowedVersions string
 
 const (
@@ -172,6 +205,23 @@ type AIGatewayMCPServerKongListenerConfig struct {
 	// This is the same as a Kong Gateway Service URL: ${scheme}://${host}:${port}/${path}
 	//
 	URL *string `json:"url,omitempty"`
+	// List of targets the upstream load balances requests across.
+	// Replaces `url`: set exactly one of `url` or `targets`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Targets []AIGatewayUpstreamTarget `json:"targets,omitempty"`
+	// Load balancing configuration for `targets`. Only valid with `targets`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Balancer *AIGatewayUpstreamBalancerConfig `json:"balancer,omitempty"`
+	// The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Protocol *AIGatewayMCPServerConversionListenerProtocol `json:"protocol,omitempty"`
+	// The path prefix of requests sent to the `targets`. Only valid with `targets`.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Path *string `json:"path,omitempty"`
 	// Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
 	// referenced by name. Each entry must be the `name` of an existing AI Certificate on the same
 	// AI Gateway.
@@ -256,6 +306,62 @@ func (a *AIGatewayMCPServerKongListenerConfig) GetURL() *string {
 		return nil
 	}
 	return a.URL
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetTargets() []AIGatewayUpstreamTarget {
+	if a == nil {
+		return nil
+	}
+	return a.Targets
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetBalancer() *AIGatewayUpstreamBalancerConfig {
+	if a == nil {
+		return nil
+	}
+	return a.Balancer
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetBalancerConsistentHashing() *AIGatewayUpstreamBalancerConsistentHashingConfig {
+	if v := a.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerConsistentHashingConfig
+	}
+	return nil
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetBalancerLeastConnections() *AIGatewayUpstreamBalancerLeastConnectionsConfig {
+	if v := a.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerLeastConnectionsConfig
+	}
+	return nil
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetBalancerLowestLatency() *AIGatewayUpstreamBalancerLowestLatencyConfig {
+	if v := a.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerLowestLatencyConfig
+	}
+	return nil
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetBalancerRoundRobin() *AIGatewayUpstreamBalancerRoundRobinConfig {
+	if v := a.GetBalancer(); v != nil {
+		return v.AIGatewayUpstreamBalancerRoundRobinConfig
+	}
+	return nil
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetProtocol() *AIGatewayMCPServerConversionListenerProtocol {
+	if a == nil {
+		return nil
+	}
+	return a.Protocol
+}
+
+func (a *AIGatewayMCPServerKongListenerConfig) GetPath() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Path
 }
 
 func (a *AIGatewayMCPServerKongListenerConfig) GetCertificates() []string {
