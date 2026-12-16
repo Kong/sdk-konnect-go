@@ -3,14 +3,14 @@ id: b81e5def-5b1e-4753-ae7c-0efccc2e6f61
 management:
   docChecksum: edc431dfd95c7e023fc3a77f54d7a7ff
   docVersion: 3.23.2
-  speakeasyVersion: 1.814.4
+  speakeasyVersion: 1.814.5
   generationVersion: 2.973.3
-  releaseVersion: 0.93.0
-  configChecksum: 1bfc0d388534b5598e42174febfd0c28
+  releaseVersion: 0.95.0
+  configChecksum: da3e3c8d97ba5e00b4d45ff6132db441
 persistentEdits:
-  generation_id: 1c4de919-74e9-4eb1-9549-1b05e1a8d447
-  pristine_commit_hash: ab2595c6c025d18f5f680d29f6243db100bf58e2
-  pristine_tree_hash: 2d57345e7430eb4b2c4fdaeedd9c6a3ae321363e
+  generation_id: 8b948145-c153-4afc-ba75-b43cad270158
+  pristine_commit_hash: e54b9e95451d974a077b1f2dbc556f649ce24ed0
+  pristine_tree_hash: e93951f6c2a27d63923cf4b592789dff9271810d
 features:
   go:
     acceptHeaders: 2.81.2
@@ -44466,8 +44466,8 @@ trackedFiles:
     pristine_git_object: 769e0b766ed3fc44070c4f19daf4362f9cc965c0
   sdk.go:
     id: 8db9b9536b0a
-    last_write_checksum: sha1:4de6d655098b5207360dc8c68ed73cf55ae29d43
-    pristine_git_object: 61850c118a441307b147a9dc99ba690bd6a61d2a
+    last_write_checksum: sha1:ceec737d8cdeca7610a205f8125cf9437c7c3308
+    pristine_git_object: 4d8866e324fed0818d31f4f9bd7af23bd4ce5b41
   services.go:
     id: a2c8604526d8
     last_write_checksum: sha1:cf293508cf861c0729c57332885a7772c8e4bdb7
