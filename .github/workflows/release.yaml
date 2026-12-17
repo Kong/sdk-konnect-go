@@ -37,6 +37,13 @@ jobs:
           TAG=$(yq '.management.releaseVersion' .speakeasy/gen.lock)
 
           if [[ "${GITHUB_REF}" == "refs/heads/next" ]]; then
+            # platform-api resets next to main before each next OAS PR. A reset
+            # push must not tag a commit that already lives on main.
+            git fetch --quiet origin main
+            if git merge-base --is-ancestor HEAD origin/main; then
+              echo "HEAD is already on main, no next commit to tag"
+              exit 0
+            fi
             # One next tag per semver. A second push does not move it, because a
             # moved Go module tag breaks go.sum.
             if [[ "${TAG}" != *-next ]]; then
