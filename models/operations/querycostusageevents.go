@@ -140,11 +140,13 @@ func (e *Measures) IsExact() bool {
 // - Gateway ID fields take `eq`, `neq`, `in`, `nin`, `exists`, `and`, and `or`.
 // - `groups`, `teams`, and `consumer_group_ids` take `has`, `has_any`, `nhas`, `nhas_any`, `exists`, `and`, and `or`.
 //
-// A key of the form `tags.<key>` filters on the value of that tag, and each value it compares has at most 256 characters, none of them a control character. Group filters compare complete group references, `principal/{uuid}`, `consumer_group/{uuid}`, or `oidc/{group}`, and an OIDC group must match in text and case. Team filters compare complete team references, `principal/{uuid}`. `eq`, `neq`, `in`, and `nin` compare strings case-sensitively, and `contains` and `ncontains` ignore case. Gateway IDs compare case-insensitively.
+// A key of the form `tags.<key>` filters on the value of that tag. Each value it compares has at most 256 characters, none of them a control character.
 //
-// `time`, `reported_cost`, and `tokens` can't be filtered here, and `starts_at` and `ends_at` set the time range instead. A key that names one of them, or an unknown field, isn't accepted.
+// Group filters compare complete group references, `principal/{uuid}`, `consumer_group/{uuid}`, or `oidc/{group}`, and an OIDC group must match in text and case. Team filters compare complete team references, `principal/{uuid}`. `eq`, `neq`, `in`, and `nin` compare strings case-sensitively, and `contains` and `ncontains` ignore case. Gateway IDs compare case-insensitively.
 //
-// `and` and `or` nest at most 100 levels deep, counting the field's filter object as the first level. Each compared value or list of values binds one statement parameter, and a tag filter can bind one more for its key. Filters that need more than 1,000 statement parameters, counting the few that the query binds itself, aren't accepted.
+// `time`, `reported_cost`, and `tokens` can't be filtered here. `starts_at` and `ends_at` set the time range. A key that names one of these fields, or an unknown field, isn't accepted.
+//
+// `and` and `or` nest at most 100 levels deep, counting the field's filter object as the first level. The filters can't exceed the limit of 1,000 values. Each compared value or list of values counts as one, and a tag filter can count once more for its key. The service adds a few values of its own that also count.
 type Filters struct {
 	// Filters on the event's `source`, which identifies the producer: a gateway's control plane, as `//control-planes/{uuid}`, or the principal that reported the event, as `//principals/{uuid}`.
 	Source *components.AICostStringFilter `json:"source,omitempty"`
@@ -166,7 +168,7 @@ type Filters struct {
 	Region *components.AICostStringFilter `json:"region,omitempty"`
 	// Filters on the tool that made the call, as a normalized identifier such as `claude_code`.
 	Client *components.AICostStringFilter `json:"client,omitempty"`
-	// Filters on the person's Kong Identity cost center at the time of the request, as the producer supplied it. Usage without a cost center has none, so `{ "exists": false }` selects it.
+	// Filters on the person's Kong Identity cost center at the time of the request, as the producer supplied it. `{ "exists": false }` selects usage without a cost center.
 	CostCenter *components.AICostStringFilter `json:"cost_center,omitempty"`
 	// Filters on the gateway service's ID.
 	ServiceID *components.AICostUUIDFilter `json:"service_id,omitempty"`
@@ -465,7 +467,7 @@ type QueryCostUsageEventsRequestBody struct {
 	//
 	// The name must be spelled as the time zone database spells it, such as `Europe/Budapest`, not `europe/budapest`. Offsets such as `+02:00` aren't accepted. Defaults to `UTC`.
 	TimeZone *string `json:"time_zone,omitempty"`
-	// The dimensions to group the events by. Each group gets its own totals. An event without a value for a dimension goes into that dimension's `null` group, so unattributed usage is the `null` group of `subject`. With `group` or `team`, an event counts fully under each of its groups or teams, so their totals can add up to more than the events' overall total. Without `dimensions`, the response has a single group.
+	// The dimensions to group the events by. Each group gets its own totals. An event without a value for a dimension goes into that dimension's `null` group, so unattributed usage is the `null` group of `subject`. With `group` or `team`, an event counts fully under each of its groups or teams. Their totals can then add up to more than the events' overall total. Without `dimensions`, the response has a single group.
 	//
 	// At most 2 dimensions, each named once, from `subject`, `subject_id`, `subject_type`, `provider`, `model`, `model_id`, `request_mode`, `region`, `client`, `cost_center`, `source`, `group`, `team`, `service_id`, `route_id`, `consumer_id`, `application_id`, `tags.<key>`. `tags.<key>` groups by the value of one tag.
 	Dimensions []string `json:"dimensions,omitempty"`
@@ -473,7 +475,7 @@ type QueryCostUsageEventsRequestBody struct {
 	//
 	// At least 1 measure, each named once. Defaults to every measure except `subjects`.
 	//
-	// `subjects` counts the distinct non-empty subjects in each group. It needs a request without `granularity`, in `measures` and in `sort`. It isn't additive across groups: a subject whose events fall in two groups counts once in each.
+	// `subjects` counts the distinct non-empty subjects in each group. A request that names `subjects` in `measures` or `sort` can't set `granularity`. The count isn't additive across groups: a subject whose events fall in two groups counts once in each.
 	Measures []Measures `json:"measures,omitempty"`
 	// Narrows the events to aggregate. Each key names a field, its value is a filter object, and all the filters must match. A filter object carries exactly one operator:
 	//
@@ -481,11 +483,13 @@ type QueryCostUsageEventsRequestBody struct {
 	// - Gateway ID fields take `eq`, `neq`, `in`, `nin`, `exists`, `and`, and `or`.
 	// - `groups`, `teams`, and `consumer_group_ids` take `has`, `has_any`, `nhas`, `nhas_any`, `exists`, `and`, and `or`.
 	//
-	// A key of the form `tags.<key>` filters on the value of that tag, and each value it compares has at most 256 characters, none of them a control character. Group filters compare complete group references, `principal/{uuid}`, `consumer_group/{uuid}`, or `oidc/{group}`, and an OIDC group must match in text and case. Team filters compare complete team references, `principal/{uuid}`. `eq`, `neq`, `in`, and `nin` compare strings case-sensitively, and `contains` and `ncontains` ignore case. Gateway IDs compare case-insensitively.
+	// A key of the form `tags.<key>` filters on the value of that tag. Each value it compares has at most 256 characters, none of them a control character.
 	//
-	// `time`, `reported_cost`, and `tokens` can't be filtered here, and `starts_at` and `ends_at` set the time range instead. A key that names one of them, or an unknown field, isn't accepted.
+	// Group filters compare complete group references, `principal/{uuid}`, `consumer_group/{uuid}`, or `oidc/{group}`, and an OIDC group must match in text and case. Team filters compare complete team references, `principal/{uuid}`. `eq`, `neq`, `in`, and `nin` compare strings case-sensitively, and `contains` and `ncontains` ignore case. Gateway IDs compare case-insensitively.
 	//
-	// `and` and `or` nest at most 100 levels deep, counting the field's filter object as the first level. Each compared value or list of values binds one statement parameter, and a tag filter can bind one more for its key. Filters that need more than 1,000 statement parameters, counting the few that the query binds itself, aren't accepted.
+	// `time`, `reported_cost`, and `tokens` can't be filtered here. `starts_at` and `ends_at` set the time range. A key that names one of these fields, or an unknown field, isn't accepted.
+	//
+	// `and` and `or` nest at most 100 levels deep, counting the field's filter object as the first level. The filters can't exceed the limit of 1,000 values. Each compared value or list of values counts as one, and a tag filter can count once more for its key. The service adds a few values of its own that also count.
 	Filters *Filters `json:"filters,omitempty"`
 	// The order of the groups, as sort keys in priority order. A key names a measure, which sorts the groups by their total over the whole range, or a requested dimension. The service adds the requested dimensions, ascending, as tiebreakers so the order is unique, and `null` dimension values sort last.
 	//
@@ -575,7 +579,7 @@ func (q *QueryCostUsageEventsRequestBody) GetPage() *Page {
 type QueryCostUsageEventsMeasures struct {
 	// The number of events. Each event is one invocation.
 	Events *string `json:"events,omitempty"`
-	// The number of unpriced events: events that report a positive quantity of a token kind other than `reported_total_tokens`, but whose stored `reported_cost` is zero.
+	// The number of unpriced events: events that report a positive quantity of a token kind other than `reported_total_tokens`, but whose `reported_cost` is zero or omitted.
 	UnpricedEvents *string `json:"unpriced_events,omitempty"`
 	// The events' total `reported_cost`. An event without a reported cost counts as zero.
 	ReportedCost *components.AICostMoney `json:"reported_cost,omitempty"`
@@ -831,7 +835,7 @@ func (q *QueryCostUsageEventsMeasures) GetSubjects() *string {
 type QueryCostUsageEventsUsageEventsMeasures struct {
 	// The number of events. Each event is one invocation.
 	Events *string `json:"events,omitempty"`
-	// The number of unpriced events: events that report a positive quantity of a token kind other than `reported_total_tokens`, but whose stored `reported_cost` is zero.
+	// The number of unpriced events: events that report a positive quantity of a token kind other than `reported_total_tokens`, but whose `reported_cost` is zero or omitted.
 	UnpricedEvents *string `json:"unpriced_events,omitempty"`
 	// The events' total `reported_cost`. An event without a reported cost counts as zero.
 	ReportedCost *components.AICostMoney `json:"reported_cost,omitempty"`

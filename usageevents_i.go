@@ -13,7 +13,7 @@ type UsageEventsSDK interface {
 	// ListCostUsageEvents - List usage events
 	// Returns a page of the organization's usage events, newest first unless the request sets `sort`. The list includes usage from the gateway and usage reported with `POST /v1/ai-cost-management/events`, each in the `ai.usage.v1` form that producers report. For a caller whose access covers only particular principals or groups, the operation reads only the events of those principals and groups.
 	//
-	// The service may return fewer events than requested when the page reaches its byte budget. Follow the page links to continue.
+	// The service may return fewer events than requested when the page reaches its byte budget. A client follows the page links to read the rest.
 	//
 	// Listed events differ from what producers send:
 	//
@@ -28,8 +28,8 @@ type UsageEventsSDK interface {
 	// Reports usage from AI model calls that didn't pass through the gateway, such as the model calls of an agent tool. Each event is an `ai.usage.v1` event without `source`. The service assigns `source` as `//principals/{uuid}` for the reporting principal. If an event includes `source`, the request fails with `400`.
 	//
 	// - The service validates the whole request before it accepts anything. If any event is invalid, the request fails with `400` and no event is accepted.
-	// - The service responds only after every event is queued for storage. It then stores the events asynchronously. They appear in the event list, where `filter[source]=//principals/{uuid}` selects them, and they count toward budgets like gateway usage.
-	// - If the service can't confirm every event in time, the request fails with a server error, and some events may already be accepted. Retrying the same request is safe, because a repeated event collapses into the stored one. The reporting principal's `source`, the event's `id`, and its `time` identify a stored event. A retry that changes `id` or `time` stores a second event, and a retry that changes only other data replaces the stored event with whichever copy is stored last.
+	// - The service responds only after it has accepted every event for storage. It then stores the events asynchronously. They appear in the event list, where `filter[source]=//principals/{uuid}` selects them, and they count toward budgets like gateway usage.
+	// - If the service can't confirm every event in time, the request fails with a server error, and some events may already be accepted. Retrying the same request is safe, because the service stores one copy of a resent usage event. The reporting principal's `source`, the event's `id`, and its `time` identify a stored event. A retry that changes `id` or `time` stores a second event. A retry that changes only other data replaces the stored event, and the service keeps whichever copy it stores last.
 	// - An event that reaches the service more than 1 hour after its `time` is accepted, and `filter[arrival]=late` selects it.
 	CreateCostUsageEvents(ctx context.Context, request operations.CreateCostUsageEventsRequestBody, opts ...operations.Option) (*operations.CreateCostUsageEventsResponse, error)
 	// ListCostUsageFieldValues - List observed usage event field values
@@ -37,9 +37,9 @@ type UsageEventsSDK interface {
 	//
 	// Subjects come back as subject references, such as `principal/{uuid}`, which the usage filters accept as they are. For `field=tags`, a request without `key` lists the tag keys, and a request with `key` lists the values of that tag.
 	//
-	// For a caller with access to the whole organization, a value stays in the list after the events that carried it leave retention or are deleted. For a caller whose access covers only particular principals or groups, the `subject` and `cost_center` lists hold only the subjects and cost centers of the events of those principals and groups, so a value leaves the list with its events. Such a caller's `groups` and `teams` lists hold only the groups the caller's access names. Every other field lists the organization's values, the same as for a caller with access to the whole organization.
+	// For a caller with access to the whole organization, a value stays in the list after the events that carried it leave retention or are deleted. With access to only particular principals or groups, a caller's `subject` and `cost_center` lists hold only values from those principals' and groups' events. A value leaves these lists when its events do. Such a caller's `groups` and `teams` lists hold only the groups the caller's access names. Every other field lists the organization's values, the same as for a caller with access to the whole organization.
 	//
-	// The service may return fewer values than requested when the page reaches its byte budget. Follow the page links to continue.
+	// The service may return fewer values than requested when the page reaches its byte budget. A client follows the page links to read the rest.
 	//
 	// The list doesn't take a time range or other usage filters, and it doesn't count usage. A cursor belongs to its `field` and `key`. With a cursor from another selection, the request fails with `400`.
 	ListCostUsageFieldValues(ctx context.Context, request operations.ListCostUsageFieldValuesRequest, opts ...operations.Option) (*operations.ListCostUsageFieldValuesResponse, error)
@@ -51,8 +51,8 @@ type UsageEventsSDK interface {
 	// QueryCostUsageEvents - Query usage events
 	// Returns totals over the organization's usage events in a time range, grouped by up to 2 dimensions and optionally split into calendar buckets. Groups come largest `reported_cost` first unless the request sets `sort`. For a caller whose access covers only particular principals or groups, the operation reads only the events of those principals and groups.
 	//
-	// The operation doesn't change anything; the query goes in the body because it can be large. Each page holds `page.size` groups with their complete `series`. To read the next or previous page, a client sends the response's `meta.page.next` or `meta.page.previous` cursor back as `page.after` or `page.before` in an otherwise identical body.
+	// The operation doesn't change anything. Each page holds `page.size` groups with their complete `series`. To read the next or previous page, a client sends the response's `meta.page.next` or `meta.page.previous` cursor back as `page.after` or `page.before` in an otherwise identical body.
 	//
-	// The totals come from the same stored events as the usage event list and budget balances, so a query and a budget balance over the same scope and range report the same numbers. A redelivered copy of an event counts in the totals until it is merged into the stored event, so for a short time the totals can exceed the usage event list.
+	// The totals come from the same events as the usage event list and budget balances. A query and a budget balance over the same scope and range therefore report the same numbers. A resent usage event can count twice in the totals for a short time, so the totals can exceed the usage event list.
 	QueryCostUsageEvents(ctx context.Context, request operations.QueryCostUsageEventsRequestBody, opts ...operations.Option) (*operations.QueryCostUsageEventsResponse, error)
 }

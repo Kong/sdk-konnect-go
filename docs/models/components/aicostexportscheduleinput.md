@@ -1,6 +1,6 @@
 # AICostExportScheduleInput
 
-The body of a request that creates or replaces an export schedule. It carries the full schedule without `id`, `next_run_at`, `created_at`, and `updated_at`, which the server sets.
+The body of a request that creates or replaces an export schedule. It carries the full schedule without `id`, `next_run_at`, `created_at`, and `updated_at`, which the service sets.
 
 
 ## Supported Types

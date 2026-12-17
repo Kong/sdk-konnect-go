@@ -4,6 +4,8 @@
 package operations
 
 import (
+	"errors"
+	"fmt"
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 	"github.com/Kong/sdk-konnect-go/models/components"
 	"net/http"
@@ -55,6 +57,152 @@ func (g *GetCostBudgetBalanceRequest) GetEvaluatedAt() *time.Time {
 	return g.EvaluatedAt
 }
 
+type EffectiveType string
+
+const (
+	EffectiveTypeAICostBudgetEffective EffectiveType = "AICostBudgetEffective"
+	EffectiveTypeStr                   EffectiveType = "str"
+)
+
+// Effective - The limit that applies to the budget's spend once the overrides that apply to all of it are combined, and the spend left under it. The balance's `limit` and `remaining` keep the configured limit.
+//
+// `null` when the overrides that apply depend on the identity of each request, such as an override for one group on a budget without `each`.
+type Effective struct {
+	AICostBudgetEffective *components.AICostBudgetEffective `queryParam:"inline" union:"member"`
+	Str                   *string                           `queryParam:"inline" union:"member"`
+
+	Type EffectiveType
+}
+
+func CreateEffectiveAICostBudgetEffective(aiCostBudgetEffective components.AICostBudgetEffective) Effective {
+	typ := EffectiveTypeAICostBudgetEffective
+
+	return Effective{
+		AICostBudgetEffective: &aiCostBudgetEffective,
+		Type:                  typ,
+	}
+}
+
+func CreateEffectiveStr(str string) Effective {
+	typ := EffectiveTypeStr
+
+	return Effective{
+		Str:  &str,
+		Type: typ,
+	}
+}
+
+func (u *Effective) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = Effective{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiCostBudgetEffective components.AICostBudgetEffective = components.AICostBudgetEffective{}
+	if err := utils.UnmarshalJSON(data, &aiCostBudgetEffective, "", true, nil); err == nil {
+		u.AICostBudgetEffective = &aiCostBudgetEffective
+		u.Type = EffectiveTypeAICostBudgetEffective
+		return nil
+	}
+
+	var str string = ""
+	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
+		u.Str = &str
+		u.Type = EffectiveTypeStr
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for Effective", string(data))
+}
+
+func (u Effective) MarshalJSON() ([]byte, error) {
+	if u.AICostBudgetEffective != nil {
+		return utils.MarshalJSON(u.AICostBudgetEffective, "", true)
+	}
+
+	if u.Str != nil {
+		return utils.MarshalJSON(u.Str, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type Effective: all fields are null")
+}
+
+type GetCostBudgetBalanceEffectiveType string
+
+const (
+	GetCostBudgetBalanceEffectiveTypeAICostBudgetEffective GetCostBudgetBalanceEffectiveType = "AICostBudgetEffective"
+	GetCostBudgetBalanceEffectiveTypeStr                   GetCostBudgetBalanceEffectiveType = "str"
+)
+
+// GetCostBudgetBalanceEffective - The limit that applies to this spend once the overrides that apply to it are combined, and the spend left under it. The overrides that apply are those for everyone in the budget and, for a derived budget, those for its `value`. The budget's `limit` keeps the configured limit.
+//
+// `null` when the overrides that apply depend on the identity of each request, such as an override for one group on a budget with `each` set to `subject`.
+type GetCostBudgetBalanceEffective struct {
+	AICostBudgetEffective *components.AICostBudgetEffective `queryParam:"inline" union:"member"`
+	Str                   *string                           `queryParam:"inline" union:"member"`
+
+	Type GetCostBudgetBalanceEffectiveType
+}
+
+func CreateGetCostBudgetBalanceEffectiveAICostBudgetEffective(aiCostBudgetEffective components.AICostBudgetEffective) GetCostBudgetBalanceEffective {
+	typ := GetCostBudgetBalanceEffectiveTypeAICostBudgetEffective
+
+	return GetCostBudgetBalanceEffective{
+		AICostBudgetEffective: &aiCostBudgetEffective,
+		Type:                  typ,
+	}
+}
+
+func CreateGetCostBudgetBalanceEffectiveStr(str string) GetCostBudgetBalanceEffective {
+	typ := GetCostBudgetBalanceEffectiveTypeStr
+
+	return GetCostBudgetBalanceEffective{
+		Str:  &str,
+		Type: typ,
+	}
+}
+
+func (u *GetCostBudgetBalanceEffective) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = GetCostBudgetBalanceEffective{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiCostBudgetEffective components.AICostBudgetEffective = components.AICostBudgetEffective{}
+	if err := utils.UnmarshalJSON(data, &aiCostBudgetEffective, "", true, nil); err == nil {
+		u.AICostBudgetEffective = &aiCostBudgetEffective
+		u.Type = GetCostBudgetBalanceEffectiveTypeAICostBudgetEffective
+		return nil
+	}
+
+	var str string = ""
+	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
+		u.Str = &str
+		u.Type = GetCostBudgetBalanceEffectiveTypeStr
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for GetCostBudgetBalanceEffective", string(data))
+}
+
+func (u GetCostBudgetBalanceEffective) MarshalJSON() ([]byte, error) {
+	if u.AICostBudgetEffective != nil {
+		return utils.MarshalJSON(u.AICostBudgetEffective, "", true)
+	}
+
+	if u.Str != nil {
+		return utils.MarshalJSON(u.Str, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type GetCostBudgetBalanceEffective: all fields are null")
+}
+
 type Derived struct {
 	// The value of the `each` field that defines this derived budget.
 	Value string `json:"value"`
@@ -62,7 +210,11 @@ type Derived struct {
 	Consumed components.AICostMoney `json:"consumed"`
 	// The limit minus this derived budget's `consumed`. Negative once spend exceeds the limit.
 	Remaining components.AICostMoney `json:"remaining"`
-	// Where this derived budget's `consumed` ends the budget window at the current pace.
+	// The limit that applies to this spend once the overrides that apply to it are combined, and the spend left under it. The overrides that apply are those for everyone in the budget and, for a derived budget, those for its `value`. The budget's `limit` keeps the configured limit.
+	//
+	// `null` when the overrides that apply depend on the identity of each request, such as an override for one group on a budget with `each` set to `subject`.
+	Effective *GetCostBudgetBalanceEffective `json:"effective"`
+	// The amount this derived budget's `consumed` reaches by the end of the budget window at the current pace.
 	Projected components.AICostMoney `json:"projected"`
 }
 
@@ -87,6 +239,13 @@ func (d *Derived) GetRemaining() components.AICostMoney {
 	return d.Remaining
 }
 
+func (d *Derived) GetEffective() *GetCostBudgetBalanceEffective {
+	if d == nil {
+		return nil
+	}
+	return d.Effective
+}
+
 func (d *Derived) GetProjected() components.AICostMoney {
 	if d == nil {
 		return components.AICostMoney{}
@@ -102,11 +261,15 @@ type GetCostBudgetBalanceResponseBody struct {
 	Window components.AICostTimeWindow `json:"window"`
 	// The limit that `remaining` is measured against.
 	Limit components.AICostMoney `json:"limit"`
-	// The spend of all usage in the budget's scope during the budget window. With `each`, it's the total for the whole budget: each event counts once, including usage without a value for the `each` field.
+	// The spend of all usage in the budget's scope during the budget window. With `each`, it's the total for the whole budget: each usage event counts once, including usage without a value for the `each` field.
 	Consumed components.AICostMoney `json:"consumed"`
 	// The limit minus `consumed`. Negative once spend exceeds the limit.
 	Remaining components.AICostMoney `json:"remaining"`
-	// Where `consumed` ends the budget window at the current pace. The pace extrapolates `consumed` over the whole window from the share of the window that has elapsed at `evaluated_at`. That share counts as at least one twentieth, so a balance read at the very start of a window projects a bounded amount.
+	// The limit that applies to the budget's spend once the overrides that apply to all of it are combined, and the spend left under it. The balance's `limit` and `remaining` keep the configured limit.
+	//
+	// `null` when the overrides that apply depend on the identity of each request, such as an override for one group on a budget without `each`.
+	Effective *Effective `json:"effective"`
+	// The amount `consumed` reaches by the end of the budget window at the current pace. The service extrapolates `consumed` over the whole window from the share of the window that has elapsed at `evaluated_at`. That share counts as at least one twentieth, so a balance read at the very start of a window projects a bounded amount.
 	Projected components.AICostMoney `json:"projected"`
 	// The time the balance is calculated for, as an RFC 3339 timestamp in UTC. It selects the budget window.
 	EvaluatedAt time.Time `json:"evaluated_at"`
@@ -166,6 +329,13 @@ func (g *GetCostBudgetBalanceResponseBody) GetRemaining() components.AICostMoney
 		return components.AICostMoney{}
 	}
 	return g.Remaining
+}
+
+func (g *GetCostBudgetBalanceResponseBody) GetEffective() *Effective {
+	if g == nil {
+		return nil
+	}
+	return g.Effective
 }
 
 func (g *GetCostBudgetBalanceResponseBody) GetProjected() components.AICostMoney {

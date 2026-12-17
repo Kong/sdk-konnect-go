@@ -276,7 +276,7 @@ func (e *AICostExport2Status) IsExact() bool {
 }
 
 type AICostExportFiles struct {
-	// The file's name, which the download operation takes as `file`. A `usage_events` file is named by its day as `YYYY-MM-DD`, and a `focus` file by its month as `YYYY-MM`, both in the export's `time_zone`. The extension that `format` and `compression` set follows, as in `2026-09-01.parquet` or `2026-09.csv.gz`.
+	// The file's name, which the download operation takes as `file`. A `usage_events` file is named by its day as `YYYY-MM-DD`, and a `focus` file by its month as `YYYY-MM`, both in the export's `time_zone`. The name ends with the extension that `format` and `compression` set, as in `2026-09-01.parquet` or `2026-09.csv.gz`.
 	Name string `json:"name"`
 	// The number of records in the file.
 	RecordCount int64 `json:"record_count"`
@@ -358,7 +358,12 @@ type AICostExport2 struct {
 	Labels map[string]string `json:"labels"`
 	// Where the export is in its lifecycle. A client reads the export again with `GET /v1/ai-cost-management/exports/{exportId}` to follow its progress.
 	Status AICostExport2Status `json:"status"`
-	// Why the export failed. `query_limit_exceeded` means that reading the events took more time or memory than one export may use, so an export with a shorter range or narrower filters can succeed, and a `focus` export can also name fewer `tag_keys` or use `day` for `charge_period`. `attempts_exhausted` means that every attempt failed for a reason that a later attempt could overcome, such as an outage, so the same export created later can succeed. A schedule doesn't create a failed export again.
+	// Why the export failed:
+	//
+	// - `query_limit_exceeded`: reading the events took more time or memory than one export may use. An export with a shorter range or narrower filters can succeed. A `focus` export can also name fewer `tag_keys` or use `day` for `charge_period`.
+	// - `attempts_exhausted`: every attempt failed for a reason that a later attempt could overcome, such as an outage. The same export created later can succeed.
+	//
+	// A schedule doesn't create a failed export again.
 	//
 	// The set of reasons can grow, so a client treats a reason it doesn't know as a general failure. `null` unless `status` is `failed`.
 	FailureReason *string `json:"failure_reason"`
@@ -821,7 +826,7 @@ func (e *AICostExportStatus) IsExact() bool {
 }
 
 type Files struct {
-	// The file's name, which the download operation takes as `file`. A `usage_events` file is named by its day as `YYYY-MM-DD`, and a `focus` file by its month as `YYYY-MM`, both in the export's `time_zone`. The extension that `format` and `compression` set follows, as in `2026-09-01.parquet` or `2026-09.csv.gz`.
+	// The file's name, which the download operation takes as `file`. A `usage_events` file is named by its day as `YYYY-MM-DD`, and a `focus` file by its month as `YYYY-MM`, both in the export's `time_zone`. The name ends with the extension that `format` and `compression` set, as in `2026-09-01.parquet` or `2026-09.csv.gz`.
 	Name string `json:"name"`
 	// The number of records in the file.
 	RecordCount int64 `json:"record_count"`
@@ -903,7 +908,12 @@ type AICostExport1 struct {
 	Labels map[string]string `json:"labels"`
 	// Where the export is in its lifecycle. A client reads the export again with `GET /v1/ai-cost-management/exports/{exportId}` to follow its progress.
 	Status AICostExportStatus `json:"status"`
-	// Why the export failed. `query_limit_exceeded` means that reading the events took more time or memory than one export may use, so an export with a shorter range or narrower filters can succeed, and a `focus` export can also name fewer `tag_keys` or use `day` for `charge_period`. `attempts_exhausted` means that every attempt failed for a reason that a later attempt could overcome, such as an outage, so the same export created later can succeed. A schedule doesn't create a failed export again.
+	// Why the export failed:
+	//
+	// - `query_limit_exceeded`: reading the events took more time or memory than one export may use. An export with a shorter range or narrower filters can succeed. A `focus` export can also name fewer `tag_keys` or use `day` for `charge_period`.
+	// - `attempts_exhausted`: every attempt failed for a reason that a later attempt could overcome, such as an outage. The same export created later can succeed.
+	//
+	// A schedule doesn't create a failed export again.
 	//
 	// The set of reasons can grow, so a client treats a reason it doesn't know as a general failure. `null` unless `status` is `failed`.
 	FailureReason *string `json:"failure_reason"`
