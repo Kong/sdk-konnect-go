@@ -131,7 +131,7 @@ type AIGatewayModelModelConfigOutput struct {
 	// Whether the model is included when listing the models available through the gateway. Set to `false` to hide the model from the list while still serving requests for it.
 	//
 	// **Requires a minimum runtime version of `2.4`**.
-	Listed *bool `default:"true" json:"listed"`
+	Listed *bool `json:"listed,omitempty"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfigOutput `json:"balancer,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
@@ -272,7 +272,7 @@ type AIGatewayModelModelConfig struct {
 	// Whether the model is included when listing the models available through the gateway. Set to `false` to hide the model from the list while still serving requests for it.
 	//
 	// **Requires a minimum runtime version of `2.4`**.
-	Listed *bool `default:"true" json:"listed"`
+	Listed *bool `json:"listed,omitempty"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfig `json:"balancer,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
