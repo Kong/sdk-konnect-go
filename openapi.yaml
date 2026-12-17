@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.23.2
+  version: 3.23.3
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -13120,6 +13120,150 @@ paths:
         - url: 'https://global.api.konghq.com/'
       tags:
         - Notifications
+  /v1/policies/acls:
+    post:
+      operationId: createIdentityAcl
+      summary: Create an ACL
+      description: |
+        Creates a new access control list entry.
+
+        An anchored ACL (`anchor` present) applies to the anchored principal (a group, a user, an agent, a project, or a base principal; an anchor without an id applies to every principal of that type) and is compiled into a CEDAR policy bound to that principal; the `directory_id` inside the anchor must be the anchored principal's directory. The anchor's `type` must be the principal's own type, the type the identity auth API reports for it: a base principal, a principal with no type, is anchored as `principal`. An anchor whose principal does not exist in that directory, or whose `type` does not match the principal's type, is rejected with a 404. An ACL without an anchor applies to the whole organization: a definition-form ACL's generated policy is unscoped, while a raw ACL's own `cedar_policy` text decides its coverage.
+
+        The definition form (`effect` and a list of `resources`) is compiled into a CEDAR policy, one statement per resource. All resources of an ACL currently share one `type`. A resource's `type` selects its shape: `Model` targets an upstream AI model, matched by `name` (exact or wildcard pattern, for example `glm-*`, or `*` for every model) and optionally constrained by the `provider` — a set provider keeps only the models of that provider, through ancestry; `McpServer` targets a Model Context Protocol server by id, either the whole server's tools or a granular tool selection by name — a tool selection matches the tool name on every server exposing it, not only the named one.
+
+        Alternatively a raw `cedar_policy` may be supplied, but only for an un-anchored ACL: an anchored ACL is always generated from its definition, and a raw ACL never carries a definition. Every ACL without an anchor id, raw or generated, is served to every principal and compiled as one set, so their combined `cedar_policy` bytes stay under the gateway's compile cap (256 KiB): a write that would push the organization over it is rejected with a 400.
+
+        When `effect` is `allow` the generated policy permits the matched resource; when it is `deny` the policy forbids it.
+      requestBody:
+        $ref: '#/components/requestBodies/CreateAclRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/KongAclResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - Acls
+      x-speakeasy-group: Policies Acls
+    get:
+      operationId: listIdentityAcls
+      summary: List ACLs
+      description: |
+        Retrieves a paginated list of all ACLs in the organization.
+        Results can be sorted by display_name, effect, anchor_type, created_at, or updated_at.
+      parameters:
+        - $ref: '#/components/parameters/CursorPageQuery'
+        - name: sort
+          in: query
+          description: |
+            Sorts a collection of ACLs. Supported sort attributes are:
+            - `display_name`
+            - `effect`
+            - `anchor_type`
+            - `created_at`
+            - `updated_at`
+          required: false
+          schema:
+            $ref: '#/components/schemas/SortQuery'
+        - name: filter
+          in: query
+          description: |
+            Filter ACLs by field. Supported filter fields:
+
+            - `display_name`: exact match or contains. Example: `filter[display_name]="model-access"` or `filter[display_name][contains]="model-access"`
+
+            - `id`: exact match. Example: `filter[id]="<uuid>"`
+
+            - `anchor_id`: exact match on the anchored principal's id. `filter[anchor_id]=null` matches the ACLs with no anchor id: the org-wide and type-wide ones, and raw ACLs. `filter[anchor_id][neq]=null` matches the ones anchored to an id. `[neq]` accepts only `null`. Examples: `filter[anchor_id]="<uuid>"` or `filter[anchor_id]=null`
+
+            - `anchor_type`: exact match on one or more anchor types. Accepted values are the `AclAnchor` types: `group`, `user`, `agent`, `project`, `principal`. `filter[anchor_type]=null` matches the un-anchored ACLs; otherwise they are not returned. Example: `filter[anchor_type]=group` or `filter[anchor_type][oeq]=user,agent`
+
+            - `effect`: exact match on the ACL effect. Accepted values are the `AclEffect` values: `allow`, `deny`. Raw ACLs have no effect and are not returned. Example: `filter[effect]=deny`
+
+            - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
+          required: false
+          schema:
+            $ref: '#/components/schemas/KongAclFilterParameters'
+          explode: true
+          style: deepObject
+      responses:
+        '200':
+          $ref: '#/components/responses/ListKongAclsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      tags:
+        - Acls
+      x-speakeasy-group: Policies Acls
+  '/v1/policies/acls/{aclId}':
+    parameters:
+      - $ref: '#/components/parameters/aclId'
+    get:
+      operationId: getIdentityAcl
+      summary: Get an ACL
+      description: Retrieves a specific ACL by its ID.
+      responses:
+        '200':
+          $ref: '#/components/responses/KongAclResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - Acls
+      x-speakeasy-group: Policies Acls
+    put:
+      operationId: replaceIdentityAcl
+      summary: Replace an ACL
+      description: |
+        Completely replaces an existing ACL with the provided data.
+
+        All fields must be specified; any omitted optional fields will be reset to their defaults. The same policy forms as creation apply: an anchored ACL carries its definition, an un-anchored ACL carries either a definition or a raw `cedar_policy`. A definition's CEDAR policy is regenerated from the new definition; a raw policy set is stored verbatim.
+
+        The body's `anchor` replaces the stored one, so a replace can add, change or remove the anchor. A new anchor is validated as on creation (a 404 when its principal does not exist in its directory or its `type` does not match the principal's type), and a raw `cedar_policy` body with an `anchor` is rejected with a 400.
+      requestBody:
+        $ref: '#/components/requestBodies/ReplaceAclRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/KongAclResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - Acls
+      x-speakeasy-group: Policies Acls
+    delete:
+      operationId: deleteIdentityAcl
+      summary: Delete an ACL
+      description: |
+        Permanently deletes an ACL.
+      responses:
+        '204':
+          description: Success
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      tags:
+        - Acls
+      x-speakeasy-group: Policies Acls
   /v1/resource-mappings:
     post:
       operationId: create-resource-mapping
@@ -34173,6 +34317,14 @@ paths:
         - Me
 components:
   parameters:
+    aclId:
+      name: aclId
+      in: path
+      required: true
+      description: Unique identifier of the ACL (UUID format)
+      schema:
+        type: string
+        format: uuid
     ACLId:
       description: ID of the ACL to lookup
       example: f28acbfa-c866-4587-b688-0208ac24df21
@@ -122785,6 +122937,501 @@ components:
           maxItems: 10
           minItems: 1
       additionalProperties: false
+    KongAclFilterParameters:
+      description: Filters for the ACL listing.
+      type: object
+      properties:
+        display_name:
+          $ref: '#/components/schemas/LegacyStringFieldFilter'
+        id:
+          $ref: '#/components/schemas/StringFieldEqualsFilter'
+        anchor_id:
+          description: 'Filter using **one** of the following operators: `eq`, `neq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            neq:
+              description: The field does not match the provided value.
+              type: string
+        anchor_type:
+          description: 'Filter using **one** of the following operators: `eq`, `oeq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            oeq:
+              description: The field matches any of the provided values.
+              type: string
+        effect:
+          $ref: '#/components/schemas/StringFieldEqualsFilter'
+        labels:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/StringFieldEqualsFilter'
+    AclEffect:
+      description: |
+        Whether the ACL allows or denies access to the matched resources. An `allow` ACL generates a CEDAR `permit` policy, a `deny` ACL generates a `forbid` policy. The ACL's effect is distinct from the CEDAR `action` it guards (`CallModel` for models; `CallTool` for tools and `Connect` for an MCP server's session), which the ACL does not choose. For a request the gateway enforces ACLs on — model calls, and MCP requests when MCP enforcement is enabled — a request no `allow` ACL matches is denied, and when an `allow` and a `deny` ACL both match, the deny applies.
+      type: string
+      enum:
+        - allow
+        - deny
+      x-speakeasy-unknown-values: allow
+    AclAnchor:
+      description: |
+        The principal the ACL is anchored to — or, with the id omitted, the principal type. The anchor's `type` must be the anchored principal's own type, as the identity auth API reports it. The anchor scopes the ACL: a group anchor with an id applies to every principal that is a member of it; any other anchor with an id applies to that principal. An anchor without an id applies to every principal of that type in the organization, and to nothing else.
+      discriminator:
+        propertyName: type
+        mapping:
+          group: '#/components/schemas/AclGroupAnchor'
+          user: '#/components/schemas/AclUserAnchor'
+          agent: '#/components/schemas/AclAgentAnchor'
+          project: '#/components/schemas/AclProjectAnchor'
+          principal: '#/components/schemas/AclPrincipalAnchor'
+      oneOf:
+        - $ref: '#/components/schemas/AclGroupAnchor'
+        - $ref: '#/components/schemas/AclUserAnchor'
+        - $ref: '#/components/schemas/AclAgentAnchor'
+        - $ref: '#/components/schemas/AclProjectAnchor'
+        - $ref: '#/components/schemas/AclPrincipalAnchor'
+    AclGroupAnchor:
+      description: |
+        A group anchor: with an id it applies to every principal that is a member of the group. Without an id it applies to every group that calls with its own API key, and not to group members. A team cannot be anchored, and since a team never calls as itself, an anchor without an id covers neither teams nor their members. A project is anchored with a project anchor, not a group anchor.
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - group
+        id:
+          description: |
+            The id of the anchored group principal; omitted, the ACL applies to every group in the organization calling as itself.
+          type: string
+          format: uuid
+        directory_id:
+          description: |
+            The directory the group lives in; required with the id and omitted without it. It is validated against the principal at write time.
+          type: string
+          format: uuid
+        display_name:
+          description: |
+            The name of the anchored group, read when the ACL is returned. Null if the group has none, and omitted without an `id`. Not accepted in requests.
+          type: string
+          nullable: true
+          readOnly: true
+      additionalProperties: false
+      required:
+        - type
+    AclProjectAnchor:
+      description: |
+        A project anchor: with an id it applies to the project itself, the principal a call made with one of the project's API keys authenticates as; without an id it applies to every project in the organization the same way. It never applies to project members.
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - project
+        id:
+          description: |
+            The id of the anchored project principal; omitted, the ACL applies to every project in the organization.
+          type: string
+          format: uuid
+        directory_id:
+          description: |
+            The directory the project lives in; required with the id and omitted without it. It is validated against the principal at write time.
+          type: string
+          format: uuid
+        display_name:
+          description: |
+            The name of the anchored project, read when the ACL is returned. Null if the project has none, and omitted without an `id`. Not accepted in requests.
+          type: string
+          nullable: true
+          readOnly: true
+      additionalProperties: false
+      required:
+        - type
+    AclPrincipalAnchor:
+      description: |
+        A base principal anchor. A base principal is a principal with no type, which the identity auth API reports as `principal`. With an id it applies to that principal; without an id it applies to every base principal in the organization, and not to users, agents, groups or projects. To cover every principal, omit the anchor.
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - principal
+        id:
+          description: |
+            The id of the anchored base principal; omitted, the ACL applies to every base principal in the organization.
+          type: string
+          format: uuid
+        directory_id:
+          description: |
+            The directory the principal lives in; required with the id and omitted without it. It is validated against the principal at write time.
+          type: string
+          format: uuid
+        display_name:
+          description: |
+            The name of the anchored principal, read when the ACL is returned. Null if the principal has none, and omitted without an `id`. Not accepted in requests.
+          type: string
+          nullable: true
+          readOnly: true
+      additionalProperties: false
+      required:
+        - type
+    AclUserAnchor:
+      description: |
+        A user anchor: with an id it applies to that user; without an id it applies to every user in the organization.
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - user
+        id:
+          description: |
+            The id of the anchored user; omitted, the ACL applies to every user in the organization.
+          type: string
+          format: uuid
+        directory_id:
+          description: |
+            The directory the user lives in; required with the id and omitted without it. It is validated against the principal at write time.
+          type: string
+          format: uuid
+        display_name:
+          description: |
+            The name of the anchored user, read when the ACL is returned. Null if the user has none, and omitted without an `id`. Not accepted in requests.
+          type: string
+          nullable: true
+          readOnly: true
+      additionalProperties: false
+      required:
+        - type
+    AclAgentAnchor:
+      description: |
+        An agent anchor: with an id it applies to that agent; without an id it applies to every agent in the organization.
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - agent
+        id:
+          description: |
+            The id of the anchored agent; omitted, the ACL applies to every agent in the organization.
+          type: string
+          format: uuid
+        directory_id:
+          description: |
+            The directory the agent lives in; required with the id and omitted without it. It is validated against the principal at write time.
+          type: string
+          format: uuid
+        display_name:
+          description: |
+            The name of the anchored agent, read when the ACL is returned. Null if the agent has none, and omitted without an `id`. Not accepted in requests.
+          type: string
+          nullable: true
+          readOnly: true
+      additionalProperties: false
+      required:
+        - type
+    AclCedarPolicy:
+      description: |
+        A raw CEDAR policy set, stored and served as the ACL's policy verbatim. Only valid on an ACL without an `anchor` — an anchored ACL is always compiled from its definition, never from raw policy text. The policy set must parse and validate against the ACL CEDAR schema; a policy that does not is rejected. A `forbid` scoped `principal is OIDC` or `principal == OIDC::"…"` is rejected too: a token linked to an identity makes the identity the request principal, with the OIDC entity as its parent, so that forbid would not match it. Scope it `principal in OIDC::"…"` instead. A `permit` written that way is accepted, since it only under-grants.
+
+        The ACL CEDAR schema declares the principal entities `User`, `Agent`, `Project`, `Group`, `Principal` (a base principal, with no type) and `OIDC`. The `type` the auth API reports selects the entity type. Every identity entity carries `id`, `display_name`, `type` and `metadata`; users, agents and base principals are members of their `Group` entities, and a project belongs to nothing. `metadata` is a `PrincipalMetadata` entity holding one tag per metadata key, read with `principal.metadata.hasTag("k") && principal.metadata.getTag("k").strings.contains("v")`; a tag carries `strings`, `booleans` and `numbers` sets. `OIDC` carries `sub`, `iss` and `claims`, an `OIDCClaims` entity read the same way. The resources are `Model` (`model_id`, the model reference the client presented: its alias when one is configured, else its name, whose provider is the parent entity `Provider`, selected with `resource in Provider::"id"`), `MCP` (an MCP server, `name`) and `Tool` (`name`, a member of its `MCP` server); the actions are `CallModel` on `Model`, `CallTool` on `Tool` and `Connect` on `MCP`. Every action takes any of those principals and the same request context: `source_ip`, `forwarded_for`, `host`, `method`, `path`, `scheme`, `port`, `headers` (a set of `{name, value}` records), `cost_tags` (a set of `{key, value}` records, always present), `deployment` (`gateway_id`), and the delegation fields `actors` and `calling_actor`. A tag comes from a request header, so a caller chooses it: grant on the principal, and use a tag to narrow a grant or key a deny. The gateway provides model references and MCP server ids in lower case, so a raw policy must match them in lower case.
+      type: string
+      maxLength: 65536
+      minLength: 1
+    AclResourceName:
+      description: |
+        Name of the resource targeted by the ACL: either an exact name (for example `claude-sonnet-4-5`) or a wildcard pattern (for example `glm-*`), where `*` matches any sequence and may not lead the name. Besides letters and digits, a name may carry `.`, `_`, `-`, `/` and `:` (for example `meta-llama/llama-3-70b`). A literal `*` in a name is escaped as `\*`: the name `\*foo` matches exactly the resource named `*foo`, not every resource whose name ends in `foo`. Matching is case-insensitive: names are normalized to lower case in the generated CEDAR policy.
+      type: string
+      maxLength: 255
+      minLength: 1
+      pattern: '^([a-zA-Z0-9]|\\\*)([a-zA-Z0-9._:/-]|\\\*|\*)*$'
+    AclResourceDimension:
+      description: |
+        Exact id of the `provider` constraining the resource selection. Wildcards are not supported. Matching is case-insensitive: ids are normalized to lower case in the generated CEDAR policy.
+      type: string
+      maxLength: 255
+      minLength: 1
+      pattern: '^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$'
+    AclModelId:
+      description: |
+        The model reference targeted by the ACL: the model's alias when one is configured, else its name, following the rules of `AclResourceName`. The value `*` alone selects every model; with a `provider`, every model of that provider. In the generated CEDAR policy this value appears in the `resource.model_id` condition.
+      type: string
+      maxLength: 255
+      minLength: 1
+      pattern: '^(\*|([a-zA-Z0-9]|\\\*)([a-zA-Z0-9._:/-]|\\\*|\*)*)$'
+    AclMcpServerId:
+      description: |
+        The id of an MCP server, exactly as the gateway resolves it — not a display name: the gateway's configured server tag, or the route name when no tag is set. The whole-server coverage of an `McpServer` resource is exact, so the id carries no wildcards and no literal-star escapes. The id `*` alone selects every MCP server. Matching is case-insensitive: the id is normalized to lower case in the generated CEDAR policy.
+      type: string
+      maxLength: 255
+      minLength: 1
+      pattern: '^(\*|[a-zA-Z0-9][a-zA-Z0-9._:/-]*)$'
+    AclModelResource:
+      description: |
+        An upstream AI model targeted by the ACL, matched by the model reference clients present on each request: the model's alias when one is configured, else its name. In the generated CEDAR policy this value appears in the `resource.model_id` condition. An upstream target model is not matchable, because the gateway authorizes the reference the client sent, not the configured target behind it.
+
+        An unset `provider` places no constraint on it: the generated CEDAR policy spans every provider. A set `provider` constrains the selection to the models of that provider, through ancestry: the schema declares the provider a parent of the model.
+      type: object
+      properties:
+        type:
+          description: |
+            The resource's type: an upstream AI model.
+          type: string
+          enum:
+            - Model
+        model_id:
+          $ref: '#/components/schemas/AclModelId'
+        provider:
+          $ref: '#/components/schemas/AclResourceDimension'
+      additionalProperties: false
+      required:
+        - type
+        - model_id
+    AclMcpServerResource:
+      description: |
+        A Model Context Protocol server targeted by the ACL, selected by its id, or every server with the id `*`. Without `tools`, the ACL covers every MCP action on the server — the session and every tool call: whole-server coverage. With `tools`, it selects individual tools by name: tool selection is by tool name alone, so it spans every server exposing a tool with that name. An allow also opens the server's session (`initialize`, `tools/list`, notifications, the event stream); a whole-server deny closes it, while a deny on selected tools leaves it open for the other tools. Gateways enforce MCP ACLs only when MCP enforcement is enabled in their access policy configuration; without it, MCP requests are not checked against ACLs and are let through.
+      type: object
+      properties:
+        type:
+          description: |
+            The resource's type: an MCP server.
+          type: string
+          enum:
+            - McpServer
+        name:
+          $ref: '#/components/schemas/AclMcpServerId'
+        tools:
+          description: |
+            The tools the ACL selects — at most 64, each by name. Absent covers the whole server. Names follow the same wildcard rules as `AclResourceName`: `*` matches any sequence, and a literal star is written `\*`.
+          type: array
+          items:
+            $ref: '#/components/schemas/AclResourceName'
+          maxItems: 64
+          minItems: 1
+      additionalProperties: false
+      required:
+        - type
+        - name
+    AclResource:
+      description: |
+        A resource the ACL targets, discriminated by its `type`: a `Model` selected by model reference, or an `McpServer` selected by id with an optional tool selection.
+      discriminator:
+        propertyName: type
+        mapping:
+          Model: '#/components/schemas/AclModelResource'
+          McpServer: '#/components/schemas/AclMcpServerResource'
+      oneOf:
+        - $ref: '#/components/schemas/AclModelResource'
+        - $ref: '#/components/schemas/AclMcpServerResource'
+    AclResourceList:
+      description: |
+        The resources the ACL targets, one CEDAR statement each. An ACL for a single resource carries a one-item list. All items must currently share one `type`; a list mixing types is rejected with a 400.
+      type: array
+      items:
+        $ref: '#/components/schemas/AclResource'
+      maxItems: 64
+      minItems: 1
+    AclDisplayName:
+      description: Human readable name of the ACL.
+      type: string
+      maxLength: 255
+      minLength: 1
+    AclDefinition:
+      description: |
+        The definition form of an ACL: an `effect` and the `resources` it applies to, compiled into a CEDAR policy. Valid with or without an `anchor`. Never carries a raw `cedar_policy`.
+      type: object
+      properties:
+        type:
+          description: |
+            The ACL's form: a generated definition.
+          type: string
+          enum:
+            - definition
+        display_name:
+          $ref: '#/components/schemas/AclDisplayName'
+        anchor:
+          $ref: '#/components/schemas/AclAnchor'
+        effect:
+          $ref: '#/components/schemas/AclEffect'
+        resources:
+          $ref: '#/components/schemas/AclResourceList'
+        labels:
+          $ref: '#/components/schemas/Labels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - type
+        - display_name
+        - effect
+        - resources
+    AclCedarBody:
+      description: |
+        The raw form of an ACL: a `cedar_policy` stored and served verbatim. Only valid without a definition — `resources` is absent or `null`, and no `effect` is carried — and without an `anchor`.
+      type: object
+      properties:
+        type:
+          description: |
+            The ACL's form: a raw cedar policy.
+          type: string
+          enum:
+            - raw
+        display_name:
+          $ref: '#/components/schemas/AclDisplayName'
+        cedar_policy:
+          $ref: '#/components/schemas/AclCedarPolicy'
+        resources:
+          description: |
+            Always `null` on a raw ACL: a raw `cedar_policy` is only valid when no resource definition is present.
+          type: array
+          items:
+            $ref: '#/components/schemas/AclResource'
+          enum:
+            - null
+          nullable: true
+        labels:
+          $ref: '#/components/schemas/Labels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - type
+        - display_name
+        - cedar_policy
+    CreateAclBody:
+      description: |
+        An ACL carries either a definition — `effect` and its `resources` — or a raw `cedar_policy`, never both. A raw policy set is only valid without an `anchor`; an anchored ACL is always compiled from its definition. The definition form is valid with or without an `anchor`.
+      discriminator:
+        propertyName: type
+        mapping:
+          definition: '#/components/schemas/AclDefinition'
+          raw: '#/components/schemas/AclCedarBody'
+      oneOf:
+        - $ref: '#/components/schemas/AclDefinition'
+        - $ref: '#/components/schemas/AclCedarBody'
+    ReplaceAclBody:
+      description: |
+        An ACL carries either a definition — `effect` and its `resources` — or a raw `cedar_policy`, never both. A raw policy set is only valid without an `anchor`; an anchored ACL is always compiled from its definition. The definition form is valid with or without an `anchor`. All fields must be specified; any omitted optional fields will be reset to their defaults.
+      discriminator:
+        propertyName: type
+        mapping:
+          definition: '#/components/schemas/AclDefinition'
+          raw: '#/components/schemas/AclCedarBody'
+      oneOf:
+        - $ref: '#/components/schemas/AclDefinition'
+        - $ref: '#/components/schemas/AclCedarBody'
+    KongAcl:
+      description: |
+        An access control entry. An anchored ACL applies to the anchored principal or principal type (a group, user, agent, project, or base principal); an ACL without an anchor applies to the whole organization, with a raw ACL's coverage decided by its own `cedar_policy` text. Definition-form ACLs carry `effect` and their `resources`. Every ACL carries a `cedar_policy`: generated from the definition, or the text as submitted for a raw ACL.
+      discriminator:
+        propertyName: type
+        mapping:
+          definition: '#/components/schemas/KongAclDefinitionEntry'
+          raw: '#/components/schemas/KongAclCedarEntry'
+      oneOf:
+        - $ref: '#/components/schemas/KongAclDefinitionEntry'
+        - $ref: '#/components/schemas/KongAclCedarEntry'
+    KongAclDefinitionEntry:
+      description: |
+        A definition-form ACL entry: it carries `effect` and its `resources`, and the `cedar_policy` generated from them.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        type:
+          description: |
+            The ACL's form: a generated definition.
+          type: string
+          enum:
+            - definition
+        display_name:
+          $ref: '#/components/schemas/AclDisplayName'
+        anchor:
+          $ref: '#/components/schemas/AclAnchor'
+        effect:
+          $ref: '#/components/schemas/AclEffect'
+        resources:
+          $ref: '#/components/schemas/AclResourceList'
+        labels:
+          $ref: '#/components/schemas/Labels'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+        cedar_policy:
+          description: |
+            The CEDAR policy text generated from the definition, with an `@id` on each statement. A raw ACL rejects `@id`, so this text is not valid raw input as is.
+          type: string
+          readOnly: true
+      additionalProperties: false
+      required:
+        - type
+        - id
+        - display_name
+        - effect
+        - resources
+        - cedar_policy
+        - labels
+        - created_at
+        - updated_at
+        - managed_by
+    KongAclCedarEntry:
+      description: |
+        A raw-form ACL entry: it carries its `cedar_policy`, never a definition.
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        type:
+          description: |
+            The ACL's form: a raw cedar policy.
+          type: string
+          enum:
+            - raw
+        display_name:
+          $ref: '#/components/schemas/AclDisplayName'
+        cedar_policy:
+          $ref: '#/components/schemas/AclCedarPolicy'
+        labels:
+          $ref: '#/components/schemas/Labels'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+      required:
+        - type
+        - id
+        - display_name
+        - cedar_policy
+        - labels
+        - created_at
+        - updated_at
+        - managed_by
+    ListKongAcls:
+      type: object
+      properties:
+        meta:
+          $ref: '#/components/schemas/CursorMeta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/KongAcl'
+      required:
+        - meta
+        - data
     DataPlaneClientCertificate:
       x-speakeasy-entity: GatewayDataPlaneClientCertificate
       type: object
@@ -130174,6 +130821,20 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/CreateCatalogMCPImplementation'
+    CreateAclRequest:
+      description: ACL to be created
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateAclBody'
+    ReplaceAclRequest:
+      description: ACL to be replaced
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReplaceAclBody'
     DataPlaneClientCertificateRequest:
       content:
         application/json:
@@ -138264,6 +138925,18 @@ components:
               - data
               - meta
             title: ListCatalogMCPImplementationResponse
+    KongAclResponse:
+      description: Response containing a single ACL object
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KongAcl'
+    ListKongAclsResponse:
+      description: List of Kong ACLs
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ListKongAcls'
     DataPlaneClientCertificateResponse:
       description: Response body for retrieving a dp-client-certificate.
       content:
@@ -139089,6 +139762,9 @@ tags:
     description: 'Exports copy the organization''s cost and usage data into files to download. These operations manage one-time exports and export schedules, and download the files.'
   - name: attribution-plugins
     description: 'The attribution plugin turns request headers and identity claims into cost tags on an AI Gateway. These operations install, update, and remove it per AI Gateway, and list the installations.'
+  - name: Acls
+    description: |
+      ACLs define access control entries that allow or deny access to a resource type. An ACL is anchored to a principal (a group, user, agent, project, or base principal) through its `anchor` and applies to that principal (for a group with an id, every principal that is a member of it) or, for an anchor without an id, to every principal of that type in the organization; an ACL without an anchor applies to the whole organization — a definition-form ACL's generated policy is unscoped, while a raw ACL's own `cedar_policy` text decides its coverage. Supports `Model` ACLs on upstream AI models and `McpServer` ACLs on Model Context Protocol servers and their tools.
   - description: DP Nodes
     name: DP Nodes
   - description: DP Certificates
@@ -139217,7 +139893,7 @@ x-input-schemas:
     version: 0.12.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.29
+    version: 2.4.30
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.3'
   - title: Konnect Analytics Dashboards
@@ -139243,7 +139919,7 @@ x-input-schemas:
     path: src/konnect/definitions/houdini-event-gateways/v1/openapi.yaml
     x-latest-public-runtime-version: '1.3'
   - title: Konnect Identity
-    version: 3.15.0
+    version: 3.15.1
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
     version: 1.42.1
@@ -139263,8 +139939,11 @@ x-input-schemas:
   - title: Konnect Notification Hub
     version: 1.2.2
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
+  - title: Konnect Policies
+    version: 1.10.0
+    path: src/konnect/definitions/policies/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.23.2
+    version: 3.23.3
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
