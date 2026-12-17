@@ -43379,6 +43379,7 @@ components:
         - gateway-manager
         - advanced-analytics
         - ai-management
+        - observability
       x-speakeasy-unknown-values: allow
     OrgSubscriptionCreatePayload:
       description: Defines which destinations receive an event and the regions and entities for which notifications are sent.
@@ -48094,6 +48095,13 @@ components:
         authorization_endpoint:
           description: Overrides the template authorization endpoint.
           type: string
+        registration_endpoint:
+          description: |-
+            **Pre-release Feature**
+            This feature is currently in beta and is subject to change.
+
+            Overrides the template DCR registration endpoint. A replace that omits this field resets the override to the template default, unless the provider is DCR-registered and its template has no registration endpoint, in which case the stored override is kept.
+          type: string
         scopes:
           description: Requested OAuth scopes. Defaults to the full set of template default scopes when omitted. Each scope must be a valid RFC 6749 §3.3 scope-token.
           type: array
@@ -48134,6 +48142,13 @@ components:
         token_endpoint:
           type: string
         authorization_endpoint:
+          type: string
+        registration_endpoint:
+          description: |-
+            **Pre-release Feature**
+            This feature is currently in beta and is subject to change.
+
+            Overrides the template DCR registration endpoint. A replace that omits this field resets the override to the template default, unless the provider is DCR-registered and its template has no registration endpoint, in which case the stored override is kept.
           type: string
         pkce_enabled:
           type: boolean
@@ -143185,7 +143200,7 @@ x-input-schemas:
     version: 0.13.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.31
+    version: 2.4.32
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.4'
   - title: Konnect Analytics Dashboards
@@ -143214,7 +143229,7 @@ x-input-schemas:
     version: 3.15.1
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
-    version: 1.42.1
+    version: 1.42.5
     path: src/konnect/definitions/kong-identity/v2/openapi.yaml
   - title: Konnect Context Mesh
     version: 1.49.0
@@ -143229,7 +143244,7 @@ x-input-schemas:
     version: 1.14.0
     path: src/konnect/definitions/model-instances/v1/openapi.yaml
   - title: Konnect Notification Hub
-    version: 1.2.2
+    version: 1.2.3
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Konnect Policies
     version: 1.10.0
