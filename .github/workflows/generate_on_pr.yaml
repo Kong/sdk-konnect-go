@@ -5,7 +5,8 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  pull_request:
+  # pull_request_target runs even when the PR has merge conflicts.
+  pull_request_target:
     paths:
       - .speakeasy/gen.yaml
       - openapi.yaml
@@ -21,6 +22,7 @@ env:
 
 jobs:
   should-generate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.fork == false
     runs-on:
       - ubuntu-latest
     outputs:
@@ -48,7 +50,7 @@ jobs:
   generate:
     needs:
     - should-generate
-    if: needs.should-generate.outputs.result == 'true' && github.event.pull_request.head.repo.fork == false
+    if: needs.should-generate.outputs.result == 'true' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.fork == false
     permissions:
       contents: write
     runs-on:
