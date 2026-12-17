@@ -8,119 +8,6 @@ import (
 	"net/http"
 )
 
-// AnchorID - Filter using **one** of the following operators: `eq`, `neq`
-type AnchorID struct {
-	// The field exactly matches the provided value.
-	Eq *string `queryParam:"name=eq"`
-	// The field does not match the provided value.
-	Neq *string `queryParam:"name=neq"`
-}
-
-func (a *AnchorID) GetEq() *string {
-	if a == nil {
-		return nil
-	}
-	return a.Eq
-}
-
-func (a *AnchorID) GetNeq() *string {
-	if a == nil {
-		return nil
-	}
-	return a.Neq
-}
-
-// AnchorType - Filter using **one** of the following operators: `eq`, `oeq`
-type AnchorType struct {
-	// The field exactly matches the provided value.
-	Eq *string `queryParam:"name=eq"`
-	// The field matches any of the provided values.
-	Oeq *string `queryParam:"name=oeq"`
-}
-
-func (a *AnchorType) GetEq() *string {
-	if a == nil {
-		return nil
-	}
-	return a.Eq
-}
-
-func (a *AnchorType) GetOeq() *string {
-	if a == nil {
-		return nil
-	}
-	return a.Oeq
-}
-
-// ListIdentityAclsQueryParamFilter - Filter ACLs by field. Supported filter fields:
-//
-// - `display_name`: exact match or contains. Example: `filter[display_name]="model-access"` or `filter[display_name][contains]="model-access"`
-//
-// - `id`: exact match. Example: `filter[id]="<uuid>"`
-//
-// - `anchor_id`: exact match on the anchored principal's id. `filter[anchor_id]=null` matches the ACLs with no anchor id: the org-wide and type-wide ones, and raw ACLs. `filter[anchor_id][neq]=null` matches the ones anchored to an id. `[neq]` accepts only `null`. Examples: `filter[anchor_id]="<uuid>"` or `filter[anchor_id]=null`
-//
-// - `anchor_type`: exact match on one or more anchor types. Accepted values are the `AclAnchor` types: `group`, `user`, `agent`, `project`, `principal`. `filter[anchor_type]=null` matches the un-anchored ACLs; otherwise they are not returned. Example: `filter[anchor_type]=group` or `filter[anchor_type][oeq]=user,agent`
-//
-// - `effect`: exact match on the ACL effect. Accepted values are the `AclEffect` values: `allow`, `deny`. Raw ACLs have no effect and are not returned. Example: `filter[effect]=deny`
-//
-// - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
-type ListIdentityAclsQueryParamFilter struct {
-	// Filter using **one** of the following operators: `eq`, `contains`
-	DisplayName *components.LegacyStringFieldFilter `queryParam:"name=display_name"`
-	// Filters on the given string field value by exact match.
-	ID *components.StringFieldEqualsFilter `queryParam:"name=id"`
-	// Filter using **one** of the following operators: `eq`, `neq`
-	AnchorID *AnchorID `queryParam:"name=anchor_id"`
-	// Filter using **one** of the following operators: `eq`, `oeq`
-	AnchorType *AnchorType `queryParam:"name=anchor_type"`
-	// Filters on the given string field value by exact match.
-	Effect *components.StringFieldEqualsFilter           `queryParam:"name=effect"`
-	Labels map[string]components.StringFieldEqualsFilter `queryParam:"name=labels"`
-}
-
-func (l *ListIdentityAclsQueryParamFilter) GetDisplayName() *components.LegacyStringFieldFilter {
-	if l == nil {
-		return nil
-	}
-	return l.DisplayName
-}
-
-func (l *ListIdentityAclsQueryParamFilter) GetID() *components.StringFieldEqualsFilter {
-	if l == nil {
-		return nil
-	}
-	return l.ID
-}
-
-func (l *ListIdentityAclsQueryParamFilter) GetAnchorID() *AnchorID {
-	if l == nil {
-		return nil
-	}
-	return l.AnchorID
-}
-
-func (l *ListIdentityAclsQueryParamFilter) GetAnchorType() *AnchorType {
-	if l == nil {
-		return nil
-	}
-	return l.AnchorType
-}
-
-func (l *ListIdentityAclsQueryParamFilter) GetEffect() *components.StringFieldEqualsFilter {
-	if l == nil {
-		return nil
-	}
-	return l.Effect
-}
-
-func (l *ListIdentityAclsQueryParamFilter) GetLabels() map[string]components.StringFieldEqualsFilter {
-	if l == nil {
-		return nil
-	}
-	return l.Labels
-}
-
 type ListIdentityAclsRequest struct {
 	// Determines which page of the collection to retrieve.
 	Page *components.CursorPageParameters `queryParam:"style=form,explode=true,name=page"`
@@ -146,7 +33,7 @@ type ListIdentityAclsRequest struct {
 	//
 	// - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
 	//
-	Filter *ListIdentityAclsQueryParamFilter `queryParam:"style=deepObject,explode=true,name=filter"`
+	Filter *components.KongACLFilterParameters `queryParam:"style=deepObject,explode=true,name=filter"`
 }
 
 func (l *ListIdentityAclsRequest) GetPage() *components.CursorPageParameters {
@@ -163,7 +50,7 @@ func (l *ListIdentityAclsRequest) GetSort() *string {
 	return l.Sort
 }
 
-func (l *ListIdentityAclsRequest) GetFilter() *ListIdentityAclsQueryParamFilter {
+func (l *ListIdentityAclsRequest) GetFilter() *components.KongACLFilterParameters {
 	if l == nil {
 		return nil
 	}
