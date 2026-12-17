@@ -615,10 +615,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
-		SDKVersion: "0.95.0-next",
+		SDKVersion: "0.96.0-next",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.95.0-next 2.973.3 3.23.3 github.com/Kong/sdk-konnect-go",
-			SDKVersion:        "0.95.0-next",
+			UserAgent:         "speakeasy-sdk/go 0.96.0-next 2.973.3 3.23.3 github.com/Kong/sdk-konnect-go",
+			SDKVersion:        "0.96.0-next",
 			GenVersion:        "2.973.3",
 			OpenAPIDocVersion: "3.23.3",
 			ServerList:        ServerList,
