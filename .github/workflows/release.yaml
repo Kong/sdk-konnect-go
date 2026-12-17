@@ -78,7 +78,7 @@ jobs:
         run: |
           # Outside the work tree, because GoReleaser checks that the tree is clean.
           REPORT="${RUNNER_TEMP}/oas-report.md"
-          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 'HEAD^' 2>/dev/null || true)
+          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*' 'HEAD^' 2>/dev/null || true)
           if [[ -n "${PREV_TAG}" ]]; then
             echo "Input OAS versions compared with \`${PREV_TAG}\`."
           else
@@ -118,7 +118,7 @@ jobs:
           fetch-depth: 0
       - name: Build Slack payload
         run: |
-          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 'HEAD^' 2>/dev/null || true)
+          PREV_TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*' 'HEAD^' 2>/dev/null || true)
           ./scripts/slack-release-payload.sh "${PREV_TAG}" > slack-payload.json
       - name: Post release notification
         uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
