@@ -3,6 +3,8 @@
 
 package components
 
+import "github.com/Kong/sdk-konnect-go/optionalnullable"
+
 // PatchAIGatewaySettingsRequest - Settings that apply to all traffic of an AI Gateway. Settings are grouped into records.
 // Each record and each field in a record is optional and has a default value.
 type PatchAIGatewaySettingsRequest struct {
@@ -10,25 +12,25 @@ type PatchAIGatewaySettingsRequest struct {
 	// are sent to Konnect.
 	//
 	// **Requires a minimum runtime version of `2.4`**.
-	Observability *AIGatewaySettingsObservability `json:"observability,omitempty"`
+	Observability optionalnullable.OptionalNullable[AIGatewaySettingsObservability] `json:"observability,omitempty"`
 	// Budget status information for the callers of the AI Gateway. When exposed, a caller can
 	// use their own credential to read the spend recorded for them and the budgets that apply to
 	// them. A caller can only read their own information.
 	//
 	// **Requires a minimum runtime version of `2.4`**.
-	BudgetStatus *AIGatewaySettingsBudgetStatus `json:"budget_status,omitempty"`
+	BudgetStatus optionalnullable.OptionalNullable[AIGatewaySettingsBudgetStatus] `json:"budget_status,omitempty"`
 	// The access policy engine for all traffic of the AI Gateway. When enabled, the access
 	// policies of the organization are evaluated on every request of the AI Gateway.
 	//
 	// **Requires a minimum runtime version of `2.4`**.
-	AccessPolicyEngine *AIGatewaySettingsAccessPolicyEngine `json:"access_policy_engine,omitempty"`
+	AccessPolicyEngine optionalnullable.OptionalNullable[AIGatewaySettingsAccessPolicyEngine] `json:"access_policy_engine,omitempty"`
 	// Public labels store information about an entity that can be used for filtering a list of objects.
 	//
 	// Public labels are intended to store **PUBLIC** metadata.
 	//
 	// Keys must be of length 1-63 characters, and cannot start with "kong", "konnect", "mesh", "kic", or "_".
 	//
-	Labels map[string]string `json:"labels,omitempty"`
+	Labels map[string]string `json:"labels,omitzero"`
 	// Stores information about what manages this entity, such as the tool or system responsible for its lifecycle (for example, `terraform`).
 	//
 	// Keys must be 1–63 characters long, start and end with an alphanumeric character, and may contain dashes (`-`), underscores (`_`), and dots (`.`).
@@ -42,21 +44,24 @@ func (p *PatchAIGatewaySettingsRequest) GetObservability() *AIGatewaySettingsObs
 	if p == nil {
 		return nil
 	}
-	return p.Observability
+	value, _ := p.Observability.Get()
+	return value
 }
 
 func (p *PatchAIGatewaySettingsRequest) GetBudgetStatus() *AIGatewaySettingsBudgetStatus {
 	if p == nil {
 		return nil
 	}
-	return p.BudgetStatus
+	value, _ := p.BudgetStatus.Get()
+	return value
 }
 
 func (p *PatchAIGatewaySettingsRequest) GetAccessPolicyEngine() *AIGatewaySettingsAccessPolicyEngine {
 	if p == nil {
 		return nil
 	}
-	return p.AccessPolicyEngine
+	value, _ := p.AccessPolicyEngine.Get()
+	return value
 }
 
 func (p *PatchAIGatewaySettingsRequest) GetLabels() map[string]string {

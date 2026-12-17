@@ -1,11 +1,11 @@
 {
   "repository": "Kong/kongctl",
-  "commit": "a90a9d07725e08938a0c79c0a696c6155bb7df77",
+  "commit": "278b29b4a7e08011ab1a25a1a4521d84c98e35d6",
   "path": "tools/sdk-patches",
   "sha256": {
     "apply.py": "499472f7d2310ee15258c209b8915619a83403e675d605c1c347e550abc15674",
-    "manifest.json": "38f665982308878f69f92bb58b404856caca2953caf50c1ac520b6b1480650ad",
-    "README.md": "cfcffe5d2475b483c3be5cf93c36d9ef8929bd520bb5eda5bf5900587550f529",
+    "manifest.json": "2afb752824bde994821e98d11cb0f14f45746033c781a063afa748216193122f",
+    "README.md": "79b2c73444ea49ff978051f633d789b955206d52f04e82f0ea13beb3eb0d694a",
     "overlays/ai-gateway-pgvector-connection-defaults.yaml": "e95b749c182ea219916960587eb5a697209191356121a3efbb13d67396de5dc1",
     "overlays/ai-gateway-update-runtime-defaults.yaml": "90cd581cf7a301c6270b4cfd63dca367610af20e7a31fa0db926ade10c3f4ce6",
     "overlays/backend-cluster-tls-defaults.yaml": "3c5f065ec53cb0ab53345ac0407af11944433ae6730328adf1bead7a4d5c03ae",
@@ -38,6 +38,7 @@
     "tests/ai_gateway_oidc_config_typed_test.go.txt": "439c3db03bebf2c76eca4e8bafc07fa39e94fb1e3dcde00398632784c6106d68",
     "tests/ai_gateway_oidc_config_baseline.json": "51be04d8aaedb1ef770f825dfa46e31c90a392d490db1b203ca2772a165cadcb",
     "tests/identity_regional_routing_test.go.txt": "c5bd3e1cb4ee9ed89e3d148cbee904c4c7b48636a0a26b2ba9848fabbbdaf7f3",
-    "tests/identity_group_member_legacy_decode_test.go.txt": "6c3f5cdeed878ef32b4e93000da17df63072c654d3d1bd1ab5678b2de2bc1a86"
+    "tests/identity_group_member_legacy_decode_test.go.txt": "6c3f5cdeed878ef32b4e93000da17df63072c654d3d1bd1ab5678b2de2bc1a86",
+    "tests/ai_gateway_settings_test.go.txt": "305959d59287abd8fe650adb542f9125e895641dc4184bbcc99e7d5dacdc3ea0"
   }
 }

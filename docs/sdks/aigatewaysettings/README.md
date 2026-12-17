@@ -172,7 +172,8 @@ their stored value. Set a property to `null` to unset it.
 ```go
 package main
 
-import(
+import (
+	"github.com/Kong/sdk-konnect-go/optionalnullable"
 	"context"
 	"github.com/Kong/sdk-konnect-go/models/components"
 	sdkkonnectgo "github.com/Kong/sdk-konnect-go"
@@ -189,7 +190,7 @@ func main() {
     )
 
     res, err := s.AIGatewaySettings.PatchAiGatewaySettings(ctx, "bf138ba2-c9b1-4229-b268-04d9d8a6410b", components.PatchAIGatewaySettingsRequest{
-        Observability: &components.AIGatewaySettingsObservability{
+        Observability: optionalnullable.From(&components.AIGatewaySettingsObservability{
             AccessLogs: &components.AIGatewaySettingsObservabilityAccessLogs{
                 Enabled: sdkkonnectgo.Pointer(true),
             },
@@ -197,13 +198,13 @@ func main() {
                 Enabled: sdkkonnectgo.Pointer(true),
                 SamplingRule: sdkkonnectgo.Pointer("consumer.username == 'support-bot'"),
             },
-        },
-        BudgetStatus: &components.AIGatewaySettingsBudgetStatus{
+        }),
+        BudgetStatus: optionalnullable.From(&components.AIGatewaySettingsBudgetStatus{
             Exposed: sdkkonnectgo.Pointer(true),
-        },
-        AccessPolicyEngine: &components.AIGatewaySettingsAccessPolicyEngine{
+        }),
+        AccessPolicyEngine: optionalnullable.From(&components.AIGatewaySettingsAccessPolicyEngine{
             Enabled: sdkkonnectgo.Pointer(true),
-        },
+        }),
         Labels: map[string]string{
             "category": "finance",
         },
