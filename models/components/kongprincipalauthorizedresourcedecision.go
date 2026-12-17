@@ -4,11 +4,12 @@
 package components
 
 // KongPrincipalAuthorizedResourceDecision - The access decision the access policies make for the principal on the resource:
-//   - `allow`: a policy permits the action and none forbids it.
-//   - `deny`: a policy forbids the action, or none permits it.
-//   - `conditional`: not implemented yet, and not returned. Reserved for a
-//     decision that depends on the request, such as its source address or
-//     headers, and can only be made when a request is made.
+// - `allow`: a policy permits the action and none forbids it.
+// - `deny`: a policy forbids the action, or none permits it.
+// - `conditional`: not implemented yet, and not returned. Reserved for a
+//
+//	decision that depends on the request, such as its source address or
+//	headers, and can only be made when a request is made.
 type KongPrincipalAuthorizedResourceDecision string
 
 const (
@@ -19,15 +20,6 @@ const (
 
 func (e KongPrincipalAuthorizedResourceDecision) ToPointer() *KongPrincipalAuthorizedResourceDecision {
 	return &e
-}
-
-// KongPrincipalAuthorizedResourceDecisionValues returns every known KongPrincipalAuthorizedResourceDecision value in schema order.
-func KongPrincipalAuthorizedResourceDecisionValues() []KongPrincipalAuthorizedResourceDecision {
-	return []KongPrincipalAuthorizedResourceDecision{
-		KongPrincipalAuthorizedResourceDecisionAllow,
-		KongPrincipalAuthorizedResourceDecisionDeny,
-		KongPrincipalAuthorizedResourceDecisionConditional,
-	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

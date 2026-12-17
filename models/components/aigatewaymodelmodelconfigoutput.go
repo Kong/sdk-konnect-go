@@ -70,15 +70,6 @@ func (e AIGatewayModelModelConfigResponseStreaming) ToPointer() *AIGatewayModelM
 	return &e
 }
 
-// AIGatewayModelModelConfigResponseStreamingValues returns every known AIGatewayModelModelConfigResponseStreaming value in schema order.
-func AIGatewayModelModelConfigResponseStreamingValues() []AIGatewayModelModelConfigResponseStreaming {
-	return []AIGatewayModelModelConfigResponseStreaming{
-		AIGatewayModelModelConfigResponseStreamingAllow,
-		AIGatewayModelModelConfigResponseStreamingAlways,
-		AIGatewayModelModelConfigResponseStreamingDeny,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AIGatewayModelModelConfigResponseStreaming) IsExact() bool {
 	if e != nil {
@@ -128,6 +119,10 @@ type AIGatewayModelModelConfigOutput struct {
 	//
 	MaxRequestBodySize *int64 `json:"max_request_body_size,omitempty"`
 	Model              *Model `json:"model,omitempty"`
+	// Whether the model is included when listing the models available through the gateway. Set to `false` to hide the model from the list while still serving requests for it.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Listed *bool `default:"true" json:"listed"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfigOutput `json:"balancer,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
@@ -180,6 +175,13 @@ func (a *AIGatewayModelModelConfigOutput) GetModel() *Model {
 	return a.Model
 }
 
+func (a *AIGatewayModelModelConfigOutput) GetListed() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Listed
+}
+
 func (a *AIGatewayModelModelConfigOutput) GetBalancer() *AIGatewayModelBalancerConfigOutput {
 	if a == nil {
 		return nil
@@ -194,37 +196,37 @@ func (a *AIGatewayModelModelConfigOutput) GetBalancerConsistentHashing() *AIGate
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerLeastConnections() *AIGatewayModelBalancerLeastConnectionsConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerLeastConnections() *AIGatewayModelBalancerLeastConnectionsConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerLeastConnectionsConfig
+		return v.AIGatewayModelBalancerLeastConnectionsConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestLatency() *AIGatewayModelBalancerLowestLatencyConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestLatency() *AIGatewayModelBalancerLowestLatencyConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerLowestLatencyConfig
+		return v.AIGatewayModelBalancerLowestLatencyConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestUsage() *AIGatewayModelBalancerLowestUsageConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerLowestUsage() *AIGatewayModelBalancerLowestUsageConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerLowestUsageConfig
+		return v.AIGatewayModelBalancerLowestUsageConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerPriority() *AIGatewayModelBalancerPriorityConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerPriority() *AIGatewayModelBalancerPriorityConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerPriorityConfig
+		return v.AIGatewayModelBalancerPriorityConfigOutput
 	}
 	return nil
 }
 
-func (a *AIGatewayModelModelConfigOutput) GetBalancerRoundRobin() *AIGatewayModelBalancerRoundRobinConfig {
+func (a *AIGatewayModelModelConfigOutput) GetBalancerRoundRobin() *AIGatewayModelBalancerRoundRobinConfigOutput {
 	if v := a.GetBalancer(); v != nil {
-		return v.AIGatewayModelBalancerRoundRobinConfig
+		return v.AIGatewayModelBalancerRoundRobinConfigOutput
 	}
 	return nil
 }
@@ -258,6 +260,10 @@ type AIGatewayModelModelConfig struct {
 	//
 	MaxRequestBodySize *int64 `json:"max_request_body_size,omitempty"`
 	Model              *Model `json:"model,omitempty"`
+	// Whether the model is included when listing the models available through the gateway. Set to `false` to hide the model from the list while still serving requests for it.
+	//
+	// **Requires a minimum runtime version of `2.4`**.
+	Listed *bool `default:"true" json:"listed"`
 	// Configuration for a model's load balancer when multiple target models are configured.
 	Balancer *AIGatewayModelBalancerConfig `json:"balancer,omitempty"`
 	// HTTP/HTTPS proxy configuration for outbound requests to the upstream AI provider.
@@ -308,6 +314,13 @@ func (a *AIGatewayModelModelConfig) GetModel() *Model {
 		return nil
 	}
 	return a.Model
+}
+
+func (a *AIGatewayModelModelConfig) GetListed() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Listed
 }
 
 func (a *AIGatewayModelModelConfig) GetBalancer() *AIGatewayModelBalancerConfig {

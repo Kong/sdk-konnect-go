@@ -22,14 +22,6 @@ func (e Recipient) ToPointer() *Recipient {
 	return &e
 }
 
-// RecipientValues returns every known Recipient value in schema order.
-func RecipientValues() []Recipient {
-	return []Recipient{
-		RecipientSubject,
-		RecipientTeamManager,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Recipient) IsExact() bool {
 	if e != nil {
@@ -50,13 +42,6 @@ const (
 
 func (e AICostNotificationRecipientDeliveryPendingStatus) ToPointer() *AICostNotificationRecipientDeliveryPendingStatus {
 	return &e
-}
-
-// AICostNotificationRecipientDeliveryPendingStatusValues returns every known AICostNotificationRecipientDeliveryPendingStatus value in schema order.
-func AICostNotificationRecipientDeliveryPendingStatusValues() []AICostNotificationRecipientDeliveryPendingStatus {
-	return []AICostNotificationRecipientDeliveryPendingStatus{
-		AICostNotificationRecipientDeliveryPendingStatusPending,
-	}
 }
 func (e *AICostNotificationRecipientDeliveryPendingStatus) UnmarshalJSON(data []byte) error {
 	var v string

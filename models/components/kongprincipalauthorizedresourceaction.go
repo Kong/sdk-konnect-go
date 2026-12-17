@@ -18,15 +18,6 @@ func (e KongPrincipalAuthorizedResourceAction) ToPointer() *KongPrincipalAuthori
 	return &e
 }
 
-// KongPrincipalAuthorizedResourceActionValues returns every known KongPrincipalAuthorizedResourceAction value in schema order.
-func KongPrincipalAuthorizedResourceActionValues() []KongPrincipalAuthorizedResourceAction {
-	return []KongPrincipalAuthorizedResourceAction{
-		KongPrincipalAuthorizedResourceActionCallModel,
-		KongPrincipalAuthorizedResourceActionConnect,
-		KongPrincipalAuthorizedResourceActionCallTool,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *KongPrincipalAuthorizedResourceAction) IsExact() bool {
 	if e != nil {

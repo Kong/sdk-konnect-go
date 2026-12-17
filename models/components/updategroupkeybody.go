@@ -20,14 +20,6 @@ func (e UpdateGroupKeyBodyEntityType) ToPointer() *UpdateGroupKeyBodyEntityType 
 	return &e
 }
 
-// UpdateGroupKeyBodyEntityTypeValues returns every known UpdateGroupKeyBodyEntityType value in schema order.
-func UpdateGroupKeyBodyEntityTypeValues() []UpdateGroupKeyBodyEntityType {
-	return []UpdateGroupKeyBodyEntityType{
-		UpdateGroupKeyBodyEntityTypePrincipal,
-		UpdateGroupKeyBodyEntityTypeGroup,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *UpdateGroupKeyBodyEntityType) IsExact() bool {
 	if e != nil {

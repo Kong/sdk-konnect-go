@@ -6,8 +6,10 @@ package components
 // Mode - * hide_prefix - the configured prefix is hidden from clients for topics and IDs when reading.
 //
 //	Created resources are written with the prefix on the backend cluster.
-//   - enforce_prefix - the configured prefix remains visible to clients.
-//     Created resources must include the prefix or the request will fail.
+//
+// * enforce_prefix - the configured prefix remains visible to clients.
+//
+//	Created resources must include the prefix or the request will fail.
 type Mode string
 
 const (
@@ -17,14 +19,6 @@ const (
 
 func (e Mode) ToPointer() *Mode {
 	return &e
-}
-
-// ModeValues returns every known Mode value in schema order.
-func ModeValues() []Mode {
-	return []Mode{
-		ModeHidePrefix,
-		ModeEnforcePrefix,
-	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -42,8 +36,36 @@ func (e *Mode) IsExact() bool {
 // It allows to either hide or enforce a static prefix on resources (topics, consumer group IDs, transaction IDs).
 type VirtualClusterNamespace struct {
 	// * hide_prefix - the configured prefix is hidden from clients for topics and IDs when reading.
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   Created resources are written with the prefix on the backend cluster.
 	// * enforce_prefix - the configured prefix remains visible to clients.
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   Created resources must include the prefix or the request will fail.
 	//
 	Mode Mode `json:"mode"`

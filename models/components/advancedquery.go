@@ -18,13 +18,6 @@ const (
 func (e Datasource) ToPointer() *Datasource {
 	return &e
 }
-
-// DatasourceValues returns every known Datasource value in schema order.
-func DatasourceValues() []Datasource {
-	return []Datasource{
-		DatasourceAPIUsage,
-	}
-}
 func (e *Datasource) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -77,41 +70,6 @@ func (e Dimensions) ToPointer() *Dimensions {
 	return &e
 }
 
-// DimensionsValues returns every known Dimensions value in schema order.
-func DimensionsValues() []Dimensions {
-	return []Dimensions{
-		DimensionsAiGateway,
-		DimensionsAiGatewayConsumer,
-		DimensionsAiGatewayConsumerGroup,
-		DimensionsAiGatewayDataPlaneNode,
-		DimensionsAPI,
-		DimensionsAPIPackage,
-		DimensionsAPIProduct,
-		DimensionsAPIProductVersion,
-		DimensionsApplication,
-		DimensionsCacheStatus,
-		DimensionsConsumer,
-		DimensionsConsumerGroup,
-		DimensionsControlPlane,
-		DimensionsControlPlaneGroup,
-		DimensionsCountryCode,
-		DimensionsDataPlaneNode,
-		DimensionsDataPlaneNodeVersion,
-		DimensionsGatewayService,
-		DimensionsOidcCredential,
-		DimensionsPortal,
-		DimensionsPrincipal,
-		DimensionsRealm,
-		DimensionsResponseSource,
-		DimensionsRoute,
-		DimensionsStatusCode,
-		DimensionsStatusCodeGrouped,
-		DimensionsTime,
-		DimensionsUpstreamStatusCode,
-		DimensionsUpstreamStatusCodeGrouped,
-	}
-}
-
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Dimensions) IsExact() bool {
 	if e != nil {
@@ -140,6 +98,20 @@ type AdvancedQuery struct {
 	// If granularity is not specified and "time" is in the dimensions list, a default will be chosen based on the time range requested.
 	//
 	// Different relative times support different granularities:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - 15m => tenSecondly, thirtySecondly, minutely
 	//   - 1h  => tenSecondly, thirtySecondly, minutely, fiveMinutely, tenMinutely
 	//   - 6h  => thirtySecondly, minutely, fiveMinutely, tenMinutely, thirtyMinutely, hourly
@@ -149,6 +121,20 @@ type AdvancedQuery struct {
 	//   - 30d => hourly, twoHourly, twelveHourly, daily, weekly
 	//
 	// For special time ranges:
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
+	//
 	//   - current_week, previous_week   => thirtyMinutely, hourly, twoHourly, twelveHourly, daily
 	//   - current_month, previous_month => hourly, twoHourly, twelveHourly, daily, weekly
 	//
