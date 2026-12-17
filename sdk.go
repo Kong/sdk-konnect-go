@@ -276,9 +276,7 @@ type SDK struct {
 	OrgConfigurations *OrgConfigurations
 	// Operations related to webhook destinations and their deliveries. Only an org admin can use these operations. The destination routes exist only when webhook destinations are enabled.
 	Destinations *Destinations
-	// ACLs define access control entries that allow or deny access to a resource type. An ACL is anchored to a principal (a group, user, agent, project, or base principal) through its `anchor` and applies to that principal (for a group with an id, every principal that is a member of it) or, for an anchor without an id, to every principal of that type in the organization; an ACL without an anchor applies to the whole organization — a definition-form ACL's generated policy is unscoped, while a raw ACL's own `cedar_policy` text decides its coverage. Supports `Model` ACLs on upstream AI models and `McpServer` ACLs on Model Context Protocol servers and their tools.
-	//
-	Acls *Acls
+	PoliciesAcls *PoliciesAcls
 	// Resource mappings represent the link between a resource and a service.
 	// Once a resource is mapped to a service, a rich view of the resource will be presented on the service page.
 	// A resource may be mapped to multiple services, but it cannot be mapped to the same service twice.
@@ -300,7 +298,7 @@ type SDK struct {
 	ConfigStores *ConfigStores
 	// Config Store Secrets
 	ConfigStoreSecrets   *ConfigStoreSecrets
-	ACLs                 *SDKACLs
+	ACLs                 *ACLs
 	BasicAuthCredentials *BasicAuthCredentials
 	// A certificate object represents a public certificate, and can be optionally paired with the corresponding private key. These objects are used by Kong Gateway to handle SSL/TLS termination for encrypted requests, or for use as a trusted CA store when validating peer certificate of client/service.
 	// <br><br>
@@ -715,7 +713,7 @@ func New(opts ...SDKOption) *SDK {
 	sdk.Notifications = newNotifications(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.OrgConfigurations = newOrgConfigurations(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Destinations = newDestinations(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.Acls = newAcls(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.PoliciesAcls = newPoliciesAcls(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CatalogResourceMappings = newCatalogResourceMappings(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CatalogResourceServices = newCatalogResourceServices(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AppAuthStrategies = newAppAuthStrategies(sdk, sdk.sdkConfiguration, sdk.hooks)
@@ -723,7 +721,7 @@ func New(opts ...SDKOption) *SDK {
 	sdk.ControlPlanes = newControlPlanes(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.ConfigStores = newConfigStores(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.ConfigStoreSecrets = newConfigStoreSecrets(sdk, sdk.sdkConfiguration, sdk.hooks)
-	sdk.ACLs = newSDKACLs(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.ACLs = newACLs(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.BasicAuthCredentials = newBasicAuthCredentials(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Certificates = newCertificates(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.SNIs = newSNIs(sdk, sdk.sdkConfiguration, sdk.hooks)
