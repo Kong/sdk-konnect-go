@@ -357,13 +357,19 @@ func (r *ReportedCacheCost) GetCurrency() components.AICostCurrency {
 	return r.Currency
 }
 
-// Context - What served the invocation and how: the `provider`, the `model` the producer chose to call and the `served_model` the provider reported, the model's registry identifier in `model_id`, the `request_mode`, the provider's `region`, and the calling tool in `client`.
+// Context - What served the invocation and how:
+//
+// - `provider` and `region`: the provider and its region.
+// - `model` and `served_model`: the model the producer chose to call and the model the provider reported serving.
+// - `model_id`: the model's registry identifier.
+// - `request_mode`: how the invocation was served.
+// - `client`: the calling tool.
 //
 // The producer omits each field it doesn't know. A field that's present is never empty.
 type Context struct {
 	// The AI provider that served the invocation.
 	Provider *string `json:"provider,omitempty"`
-	// The model the producer chose to call. A gateway reports the model of the target that handled the invocation; when the target names a model, it prices the invocation at that model. When the producer doesn't know which model it called, `model` is the model the provider reported serving.
+	// The model the producer chose to call. A gateway reports the model of the target that handled the invocation. When the target names a model, the gateway prices the invocation at that model. When the producer doesn't know which model it called, `model` is the model the provider reported serving.
 	Model *string `json:"model,omitempty"`
 	// The model the provider reported serving, after its own alias resolution, fallback, or downgrade, such as a dated version of an alias. When the provider doesn't report one, the producer omits `served_model` rather than repeating `model`.
 	ServedModel *string `json:"served_model,omitempty"`
@@ -373,7 +379,7 @@ type Context struct {
 	RequestMode *components.AICostUsageRequestMode `json:"request_mode,omitempty"`
 	// The region of the provider that served the invocation, not the region of the gateway's data plane.
 	Region *string `json:"region,omitempty"`
-	// The tool that made the call, such as `claude_code`, `codex`, or `copilot`, as a normalized identifier. The caller can influence it, so it isn't verified.
+	// The tool that made the call, such as `claude_code`, `codex`, or `copilot`, as a normalized identifier. The producer derives it from evidence that the caller can influence, so it is unverified.
 	Client *string `json:"client,omitempty"`
 }
 
@@ -510,7 +516,11 @@ func (o *Optimization) GetCompression() *Compression {
 	return o.Compression
 }
 
-// Provenance - Identifiers from the producer's own systems: the gateway entities and configuration that handled the request, the identity evidence behind `subject`, and identifiers that correlate the event with other data.
+// Provenance - Identifiers from the producer's own systems:
+//
+// - The gateway entities and configuration that handled the request.
+// - The identity evidence behind `subject`.
+// - Identifiers that correlate the event with other data.
 //
 // At most 64 entries, each with a key of 1 to 128 characters. The keys this schema lists have fixed types. Any other key takes a non-empty string, which the event list doesn't return.
 type Provenance struct {
@@ -625,13 +635,23 @@ type CreateCostUsageEventsData struct {
 	//
 	// An omitted value is unknown, not zero. The event list returns it with a `value` of `"0"`.
 	ReportedCacheCost *ReportedCacheCost `json:"reported_cache_cost,omitempty"`
-	// What served the invocation and how: the `provider`, the `model` the producer chose to call and the `served_model` the provider reported, the model's registry identifier in `model_id`, the `request_mode`, the provider's `region`, and the calling tool in `client`.
+	// What served the invocation and how:
+	//
+	// - `provider` and `region`: the provider and its region.
+	// - `model` and `served_model`: the model the producer chose to call and the model the provider reported serving.
+	// - `model_id`: the model's registry identifier.
+	// - `request_mode`: how the invocation was served.
+	// - `client`: the calling tool.
 	//
 	// The producer omits each field it doesn't know. A field that's present is never empty.
 	Context Context `json:"context"`
 	// Evidence about cost-saving mechanisms applied to the invocation: a semantic cache and prompt compression. Nothing in it is billable or enters a cost.
 	Optimization *Optimization `json:"optimization,omitempty"`
-	// Identifiers from the producer's own systems: the gateway entities and configuration that handled the request, the identity evidence behind `subject`, and identifiers that correlate the event with other data.
+	// Identifiers from the producer's own systems:
+	//
+	// - The gateway entities and configuration that handled the request.
+	// - The identity evidence behind `subject`.
+	// - Identifiers that correlate the event with other data.
 	//
 	// At most 64 entries, each with a key of 1 to 128 characters. The keys this schema lists have fixed types. Any other key takes a non-empty string, which the event list doesn't return.
 	Provenance Provenance `json:"provenance"`
@@ -750,7 +770,7 @@ type Data struct {
 	Dataschema *string `json:"dataschema,omitempty"`
 	// The W3C Trace Context `traceparent` of the model call, from the CloudEvents distributed tracing extension.
 	//
-	// Set only from a complete and valid `traceparent` value. A trace ID in another format belongs in `provenance`.
+	// A producer sets it only from a complete and valid `traceparent` value. A trace ID in another format belongs in `provenance`.
 	Traceparent *string `json:"traceparent,omitempty"`
 	// The W3C Trace Context `tracestate` that goes with `traceparent`.
 	Tracestate *string `json:"tracestate,omitempty"`

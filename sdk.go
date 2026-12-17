@@ -65,7 +65,7 @@ type SDK struct {
 	UsageEvents *UsageEvents
 	// Exports copy the organization's cost and usage data into files to download. These operations manage one-time exports and export schedules, and download the files.
 	Exports *Exports
-	// Notification channels are the email recipient lists, Slack incoming webhooks, and Konnect webhook channels that budget alerts go to. These operations manage the channels and send test messages.
+	// Notification channels deliver budget alerts to a list of email addresses, a Slack incoming webhook, or a Konnect Notification Hub destination. These operations manage the channels and send test messages.
 	NotificationChannels *NotificationChannels
 	// API related to the management of Konnect AI Gateway resources.
 	AIGateways *AIGateways
@@ -102,6 +102,8 @@ type SDK struct {
 	AIGatewayModels *AIGatewayModels
 	// Policies that control security, rate-limiting, and guardrail behavior for the AI Gateway.
 	AIGatewayPolicies *AIGatewayPolicies
+	// Settings that apply to all traffic of an AI Gateway.
+	AIGatewaySettings *AIGatewaySettings
 	// API related to the management of AI Gateway vaults for storing secrets.
 	AIGatewayVaults *AIGatewayVaults
 	// Manage AI Models - a catalogable proxy for AI Gateway models
@@ -616,10 +618,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
-		SDKVersion: "0.95.0",
+		SDKVersion: "0.96.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.95.0 2.973.3 3.23.3 github.com/Kong/sdk-konnect-go",
-			SDKVersion:        "0.95.0",
+			UserAgent:         "speakeasy-sdk/go 0.96.0 2.973.3 3.23.3 github.com/Kong/sdk-konnect-go",
+			SDKVersion:        "0.96.0",
 			GenVersion:        "2.973.3",
 			OpenAPIDocVersion: "3.23.3",
 			ServerList:        ServerList,
@@ -665,6 +667,7 @@ func New(opts ...SDKOption) *SDK {
 	sdk.AIGatewayModelProviders = newAIGatewayModelProviders(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AIGatewayModels = newAIGatewayModels(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AIGatewayPolicies = newAIGatewayPolicies(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.AIGatewaySettings = newAIGatewaySettings(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AIGatewayVaults = newAIGatewayVaults(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CatalogAIModels = newCatalogAIModels(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CatalogAIModelImplementations = newCatalogAIModelImplementations(sdk, sdk.sdkConfiguration, sdk.hooks)

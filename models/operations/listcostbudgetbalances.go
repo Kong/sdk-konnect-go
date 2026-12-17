@@ -108,7 +108,7 @@ const (
 	BudgetTypeAICostBudgetReference BudgetType = "AICostBudgetReference"
 )
 
-// Budget - The limit budget the balance belongs to: a reference by default, or the full budget when the request sends `expand=budget`, so a list can show its name and scope without reading it.
+// Budget - The limit budget the balance belongs to: a reference by default, or the full budget when the request sends `expand=budget`.
 type Budget struct {
 	AICostLimitBudget     *components.AICostLimitBudget     `queryParam:"inline" union:"member"`
 	AICostBudgetReference *components.AICostBudgetReference `queryParam:"inline" union:"member"`
@@ -172,8 +172,81 @@ func (u Budget) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type Budget: all fields are null")
 }
 
+type ListCostBudgetBalancesEffectiveType string
+
+const (
+	ListCostBudgetBalancesEffectiveTypeAICostBudgetEffective ListCostBudgetBalancesEffectiveType = "AICostBudgetEffective"
+	ListCostBudgetBalancesEffectiveTypeStr                   ListCostBudgetBalancesEffectiveType = "str"
+)
+
+// ListCostBudgetBalancesEffective - The limit that applies to this spend once the overrides that apply to it are combined, and the spend left under it. The overrides that apply are those for everyone in the budget and, for a derived budget, those for its `value`. The budget's `limit` keeps the configured limit.
+//
+// `null` when the overrides that apply depend on the identity of each request, such as an override for one group on a budget with `each` set to `subject`.
+type ListCostBudgetBalancesEffective struct {
+	AICostBudgetEffective *components.AICostBudgetEffective `queryParam:"inline" union:"member"`
+	Str                   *string                           `queryParam:"inline" union:"member"`
+
+	Type ListCostBudgetBalancesEffectiveType
+}
+
+func CreateListCostBudgetBalancesEffectiveAICostBudgetEffective(aiCostBudgetEffective components.AICostBudgetEffective) ListCostBudgetBalancesEffective {
+	typ := ListCostBudgetBalancesEffectiveTypeAICostBudgetEffective
+
+	return ListCostBudgetBalancesEffective{
+		AICostBudgetEffective: &aiCostBudgetEffective,
+		Type:                  typ,
+	}
+}
+
+func CreateListCostBudgetBalancesEffectiveStr(str string) ListCostBudgetBalancesEffective {
+	typ := ListCostBudgetBalancesEffectiveTypeStr
+
+	return ListCostBudgetBalancesEffective{
+		Str:  &str,
+		Type: typ,
+	}
+}
+
+func (u *ListCostBudgetBalancesEffective) UnmarshalJSON(data []byte) (err error) {
+	previous := *u
+	*u = ListCostBudgetBalancesEffective{}
+	defer func() {
+		if err != nil {
+			*u = previous
+		}
+	}()
+
+	var aiCostBudgetEffective components.AICostBudgetEffective = components.AICostBudgetEffective{}
+	if err := utils.UnmarshalJSON(data, &aiCostBudgetEffective, "", true, nil); err == nil {
+		u.AICostBudgetEffective = &aiCostBudgetEffective
+		u.Type = ListCostBudgetBalancesEffectiveTypeAICostBudgetEffective
+		return nil
+	}
+
+	var str string = ""
+	if err := utils.UnmarshalJSON(data, &str, "", true, nil); err == nil {
+		u.Str = &str
+		u.Type = ListCostBudgetBalancesEffectiveTypeStr
+		return nil
+	}
+
+	return fmt.Errorf("could not unmarshal `%s` into any supported union types for ListCostBudgetBalancesEffective", string(data))
+}
+
+func (u ListCostBudgetBalancesEffective) MarshalJSON() ([]byte, error) {
+	if u.AICostBudgetEffective != nil {
+		return utils.MarshalJSON(u.AICostBudgetEffective, "", true)
+	}
+
+	if u.Str != nil {
+		return utils.MarshalJSON(u.Str, "", true)
+	}
+
+	return nil, errors.New("could not marshal union type ListCostBudgetBalancesEffective: all fields are null")
+}
+
 type ListCostBudgetBalancesData struct {
-	// The limit budget the balance belongs to: a reference by default, or the full budget when the request sends `expand=budget`, so a list can show its name and scope without reading it.
+	// The limit budget the balance belongs to: a reference by default, or the full budget when the request sends `expand=budget`.
 	Budget Budget `json:"budget"`
 	// The value of the budget's `each` field that defines this derived budget, or `null` for the whole scope of a budget without `each`.
 	Value *string `json:"value"`
@@ -183,7 +256,11 @@ type ListCostBudgetBalancesData struct {
 	Consumed components.AICostMoney `json:"consumed"`
 	// The budget's limit minus `consumed`. Negative once spend exceeds the limit.
 	Remaining components.AICostMoney `json:"remaining"`
-	// Where `consumed` ends the budget window at the current pace.
+	// The limit that applies to this spend once the overrides that apply to it are combined, and the spend left under it. The overrides that apply are those for everyone in the budget and, for a derived budget, those for its `value`. The budget's `limit` keeps the configured limit.
+	//
+	// `null` when the overrides that apply depend on the identity of each request, such as an override for one group on a budget with `each` set to `subject`.
+	Effective *ListCostBudgetBalancesEffective `json:"effective"`
+	// The amount `consumed` reaches by the end of the budget window at the current pace.
 	Projected components.AICostMoney `json:"projected"`
 	// `consumed` divided by the budget's limit, as a decimal string such as `1.334843` when spend is about 133% of the limit.
 	//
@@ -241,6 +318,13 @@ func (l *ListCostBudgetBalancesData) GetRemaining() components.AICostMoney {
 	return l.Remaining
 }
 
+func (l *ListCostBudgetBalancesData) GetEffective() *ListCostBudgetBalancesEffective {
+	if l == nil {
+		return nil
+	}
+	return l.Effective
+}
+
 func (l *ListCostBudgetBalancesData) GetProjected() components.AICostMoney {
 	if l == nil {
 		return components.AICostMoney{}
@@ -273,7 +357,7 @@ type ListCostBudgetBalancesPage struct {
 	Previous *string `json:"previous"`
 	// Requested page size
 	Size float64 `json:"size"`
-	// The number of balances on all pages together: those that the request's filters select and the caller can see, at `evaluated_at`, from the usage stored when this page was read.
+	// The number of balances on all pages together. It counts the balances at `evaluated_at` that the request's filters select and the caller can see, from the usage stored when this page was read.
 	Total int64 `json:"total"`
 }
 
@@ -353,7 +437,7 @@ func (m *Meta) GetPage() ListCostBudgetBalancesPage {
 
 // ListCostBudgetBalancesResponseBody - A page of balances.
 type ListCostBudgetBalancesResponseBody struct {
-	// The balances on this page, in `sort` order: one for each limit budget without `each`, and one for each derived budget of a limit budget with `each`. A value that an `eq` or `in` predicate on the `each` field selects appears even without usage, with zero spend.
+	// The balances on this page, in `sort` order. A limit budget without `each` has one balance, and a limit budget with `each` has one for each derived budget. A value that an `eq` or `in` predicate on the `each` field selects appears even without usage, with zero spend.
 	Data []ListCostBudgetBalancesData `json:"data"`
 	// What every balance on the page shares: the time of the calculation, with the page links and the total.
 	Meta Meta `json:"meta"`

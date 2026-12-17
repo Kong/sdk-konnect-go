@@ -4,7 +4,7 @@
 package components
 
 type AICostAttributionPluginHeaderMapping struct {
-	// The request header, compared case-insensitively. A credential header, or the start of one such as `x-goog` for `x-goog-api-key`, is refused.
+	// The request header, compared case-insensitively. A credential header, or the start of one such as `x-goog` for `x-goog-api-key`, isn't accepted.
 	Name string `json:"name"`
 	// The tag key the header's value becomes.
 	TagKey string `json:"tag_key"`

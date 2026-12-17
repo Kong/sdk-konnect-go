@@ -15,7 +15,7 @@ type ExportsSDK interface {
 	// Returns a page of the organization's export schedules, sorted by `name` unless the request sets `sort`. Filters on `name`, `status`, and `cadence` narrow the list.
 	ListCostExportSchedules(ctx context.Context, request operations.ListCostExportSchedulesRequest, opts ...operations.Option) (*operations.ListCostExportSchedulesResponse, error)
 	// CreateCostExportSchedule - Create an export schedule
-	// Creates an export schedule and returns it. The server assigns the identifier.
+	// Creates an export schedule and returns it. The service assigns the identifier.
 	//
 	// An `active` schedule creates one export of each of its periods as the period ends, starting with the period in progress.
 	//
@@ -27,7 +27,7 @@ type ExportsSDK interface {
 	// UpsertCostExportSchedule - Replace an export schedule
 	// Replaces an export schedule's `name`, `status`, `dataset`, `focus`, `format`, `compression`, and `filters`, and returns the result. The schedule keeps its identifier.
 	//
-	// - The request carries the full schedule, so an omitted `filters` clears the filters, an omitted `status` resumes a paused schedule, and an omitted `managed_by` resets to `{}`.
+	// - The request carries the full schedule. An omitted `filters` clears the filters, an omitted `status` resumes a paused schedule, and an omitted `managed_by` resets to `{}`.
 	// - Setting `status` to `paused` pauses the schedule, and setting it to `active` resumes it.
 	// - The replacement applies to the periods that end after it. Exports that the schedule already created don't change. If runs are late, the replacement first creates the missed exports with the earlier settings, within the schedule's limit of 31 periods.
 	// - `cadence` and `time_zone` can't change, so the body repeats their stored values. If either differs, the request fails with `400` naming the field. Redefining a schedule's periods takes a delete and a create.
@@ -43,7 +43,7 @@ type ExportsSDK interface {
 	// Returns a page of the organization's exports, newest first unless the request sets `sort`. Filters on `status`, `dataset`, `schedule.id`, and `created_at` narrow the list.
 	ListCostExports(ctx context.Context, request operations.ListCostExportsRequest, opts ...operations.Option) (*operations.ListCostExportsResponse, error)
 	// CreateCostExport - Create an export
-	// Queues a one-time export and returns it with `status` set to `pending`. The server assigns the identifier.
+	// Queues a one-time export and returns it with `status` set to `pending`. The service assigns the identifier.
 	//
 	// The export runs asynchronously. A client reads it again with `GET /v1/ai-cost-management/exports/{exportId}` to follow its progress. Once it succeeds, the client requests a download URL for one file at a time with `POST /v1/ai-cost-management/exports/{exportId}/downloads`.
 	//

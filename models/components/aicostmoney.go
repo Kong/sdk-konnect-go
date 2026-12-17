@@ -11,7 +11,9 @@ import (
 //
 // `value` is a decimal string so that it stays exact in JSON parsers that read numbers as floating point.
 type AICostMoney struct {
-	// The amount in major units of `currency`, as a canonical decimal string such as `4125.5` or `0.004372`: at most 9 fractional digits, no trailing fractional zeros, no exponent, and a leading `-` only when the amount is negative.
+	// The amount in major units of `currency`, as a canonical decimal string such as `4125.5` or `0.004372`.
+	//
+	// It has at most 9 fractional digits, no trailing fractional zeros, and no exponent. It starts with `-` only when the amount is negative.
 	Value string `json:"value"`
 	// The currency of `value`.
 	Currency AICostCurrency `json:"currency"`

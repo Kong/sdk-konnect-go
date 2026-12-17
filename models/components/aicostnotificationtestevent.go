@@ -18,7 +18,7 @@ const (
 	AICostNotificationTestEventTypeFailed    AICostNotificationTestEventType = "failed"
 )
 
-// AICostNotificationTestEvent - A channel test sends a test through the channel's real delivery path. An email or Slack test is the message an alert sends, with test wording and example figures, so what arrives shows what an alert will look like. A Konnect webhook channel has no test in this service: its test is Konnect Notification Hub's destination test, and this service's test operation answers `400` for one.
+// AICostNotificationTestEvent - A channel test sends a test the same way the service delivers an alert to the channel. An email or Slack test is the message an alert sends, with test wording and example figures. What arrives shows what an alert will look like. The service has no channel test for a Konnect webhook channel, and the channel test operation fails with `400` for one. Konnect Notification Hub's destination test takes its place.
 //
 // `status` shows where the test stands:
 //
