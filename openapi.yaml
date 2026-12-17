@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.23.0
+  version: 3.23.2
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -30043,6 +30043,7 @@ paths:
       x-terraform-id-to-object:
         auth_strategy_id: auth_strategy.id
         environment_id: environment.id
+        group_id: group.id
     get:
       operationId: list-applications
       summary: List Applications
@@ -30057,7 +30058,7 @@ paths:
           description: Filter applications returned in the response.
           required: false
           schema:
-            $ref: '#/components/schemas/FilterApplications'
+            $ref: '#/components/schemas/ApplicationFilterParameters'
           style: deepObject
       responses:
         '200':
@@ -45531,7 +45532,8 @@ components:
     KongGroupMemberRequest:
       description: |
         Identifies a single member (principal or group) to add to a group. Supply `entity_type`; the deprecated
-        `type` is accepted as an alias. Supplying both is rejected with a 400, and so is supplying neither.
+        `type` is accepted as an alias. `entity_type` and `type` may both be supplied only if they are identical;
+        otherwise the request is rejected with a 400, as is supplying neither.
         If `entity_type` is present, `id` must refer to an entity of that type.
       type: object
       properties:
@@ -52870,7 +52872,7 @@ components:
         - description
         - scope
         - example
-    FilterApplications:
+    ApplicationFilterParameters:
       type: object
       properties:
         developer_id:
@@ -52879,6 +52881,7 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
         team_id:
           $ref: '#/components/schemas/UuidFieldFilter'
+      title: Application Filter Parameters
     AISettingsFeatures:
       description: 'AI features configuration. When top-level `enabled` is false, every feature toggle here is automatically reset to false.'
       type: object
@@ -87940,13 +87943,19 @@ components:
         name:
           $ref: '#/components/schemas/AIGatewayDatastoreName'
         purpose:
-          description: |
+          description: |-
             The model feature that uses the datastore. `semantic-balancer` supplies the connection of the
             model vector store.
+
+            **`session-affinity` requires a minimum runtime version of `2.4`**.
           type: string
           default: semantic-balancer
           enum:
             - semantic-balancer
+            - session-affinity
+          x-enum-min-runtime-version:
+            session-affinity: '2.4'
+          x-speakeasy-unknown-values: allow
       additionalProperties: false
       required:
         - name
@@ -89254,6 +89263,15 @@ components:
               description: Display the model name selected in the X-Kong-LLM-Model response header
               type: boolean
               default: true
+        listed:
+          description: |-
+            Whether the model is included when listing the models available through the gateway. Set to `false` to hide the model from the list while still serving requests for it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: boolean
+          example: true
+          default: true
+          x-min-runtime-version: '2.4'
         balancer:
           $ref: '#/components/schemas/AIGatewayModelBalancerConfig'
         proxy:
@@ -89495,6 +89513,252 @@ components:
         - timeout
       allOf:
         - $ref: '#/components/schemas/AIGatewayFailoverCriteria'
+    AIGatewayModelBalancerSessionAffinity:
+      description: |
+        Sends later requests in a conversation to the target that served the earlier turn, if that
+        target can still take the request. This improves reuse of the provider's prompt cache.
+        Requests are matched by conversation content and provider response IDs, not by a session
+        header. Requests with the same conversation content can go to the same target. If the
+        preferred target is not available, the balancer algorithm picks the target.
+      type: object
+      properties:
+        ttl:
+          description: The time in seconds that a conversation's preferred target is kept.
+          type: integer
+          default: 21600
+          maximum: 2147483646
+          minimum: 1
+        storage:
+          $ref: '#/components/schemas/AIGatewaySessionAffinityStorage'
+        enabled:
+          description: Whether session affinity is enabled.
+          type: boolean
+          default: true
+      example:
+        enabled: true
+        ttl: 21600
+        storage:
+          type: redis
+      additionalProperties: false
+      x-min-runtime-version: '2.4'
+    AIGatewaySessionAffinityStorage:
+      description: Where session affinity state is stored.
+      discriminator:
+        propertyName: type
+        mapping:
+          local: '#/components/schemas/AIGatewaySessionAffinityStorageLocal'
+          redis: '#/components/schemas/AIGatewaySessionAffinityStorageRedis'
+      oneOf:
+        - $ref: '#/components/schemas/AIGatewaySessionAffinityStorageLocal'
+        - $ref: '#/components/schemas/AIGatewaySessionAffinityStorageRedis'
+    AIGatewaySessionAffinityStorageLocal:
+      description: |
+        Stores session affinity state in the memory of each data plane node. A request that
+        reaches a different node does not find the earlier target, so the balancer algorithm
+        picks the target.
+      type: object
+      properties:
+        type:
+          type: string
+          const: local
+      example:
+        type: local
+      additionalProperties: false
+      required:
+        - type
+      title: AIGatewaySessionAffinityStorageLocal
+    AIGatewaySessionAffinityStorageRedis:
+      description: |
+        Stores session affinity state in Redis, so that all data plane nodes share it.
+        Set the inline connection details or reference a Datastore with purpose `session-affinity`.
+        The Datastore overrides the inline details and must have type `redis-ee`.
+      type: object
+      properties:
+        cloud_authentication:
+          description: Auth related config for connecting to a Cloud Provider's Redis instance.
+          discriminator:
+            propertyName: type
+            mapping:
+              aws: '#/components/schemas/AIGatewayRedisAWSAuthentication'
+              azure: '#/components/schemas/AIGatewayRedisAzureAuthentication'
+              gcp: '#/components/schemas/AIGatewayRedisGCPAuthentication'
+          oneOf:
+            - $ref: '#/components/schemas/AIGatewayRedisAWSAuthentication'
+            - $ref: '#/components/schemas/AIGatewayRedisAzureAuthentication'
+            - $ref: '#/components/schemas/AIGatewayRedisGCPAuthentication'
+        cluster:
+          description: Cluster configuration for the Redis connection.
+          type: object
+          additionalProperties: false
+          properties:
+            max_redirections:
+              description: Maximum retry attempts for redirection.
+              type: integer
+              default: 5
+              maximum: 2147483646
+              minimum: 0
+            nodes:
+              description: Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+              type: array
+              items:
+                type: object
+                properties:
+                  ip:
+                    description: 'A string representing a host name, such as example.com.'
+                    type: string
+                    default: 127.0.0.1
+                  port:
+                    description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                    type: integer
+                    default: 6379
+                    maximum: 65535
+                    minimum: 0
+              minItems: 1
+        connect_timeout:
+          description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+          type: integer
+          default: 2000
+          maximum: 2147483646
+          minimum: 0
+        connection_is_proxied:
+          description: 'If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.'
+          type: boolean
+          default: false
+        database:
+          description: Database to use for the Redis connection when using the `redis` strategy
+          type: integer
+          default: 0
+          maximum: 2147483646
+          minimum: 0
+        host:
+          description: |
+            A string representing a host name, such as example.com.
+            This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+          type: string
+          default: 127.0.0.1
+          x-referenceable: true
+        keepalive:
+          description: Keepalive configuration for the Redis connection.
+          type: object
+          additionalProperties: false
+          properties:
+            backlog:
+              description: 'Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `pool_size`.'
+              type: integer
+              maximum: 2147483646
+              minimum: 0
+            pool_size:
+              description: 'The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `pool_size` nor `backlog` is specified, no pool is created. If `pool_size` isn''t specified but `backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.'
+              type: integer
+              default: 256
+              maximum: 2147483646
+              minimum: 1
+        password:
+          description: |
+            Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.
+            This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+          type: string
+          x-referenceable: true
+        port:
+          description: |
+            An integer representing a port number between 0 and 65535, inclusive.
+            This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+          oneOf:
+            - type: integer
+              default: 6379
+              maximum: 65535
+              minimum: 0
+              example: 6379
+            - type: string
+              example: '{vault://hcv/redis/port}'
+          x-go-type: types.Referenceable
+          x-go-type-import:
+            path: github.com/kong-konnect/koko-private/internal/server/public/openapi/controlplanesconfig/types
+            name: types
+          x-referenceable: true
+        read_timeout:
+          description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+          type: integer
+          default: 2000
+          maximum: 2147483646
+          minimum: 0
+        send_timeout:
+          description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+          type: integer
+          default: 2000
+          maximum: 2147483646
+          minimum: 0
+        sentinel:
+          description: Configuration for Redis Sentinel.
+          type: object
+          additionalProperties: false
+          properties:
+            master:
+              description: Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
+              type: string
+            nodes:
+              description: Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
+              type: array
+              items:
+                type: object
+                properties:
+                  host:
+                    description: 'A string representing a host name, such as example.com.'
+                    type: string
+                    default: 127.0.0.1
+                  port:
+                    description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                    type: integer
+                    default: 6379
+                    maximum: 65535
+                    minimum: 0
+              minItems: 1
+            password:
+              description: |
+                Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.
+                This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+              type: string
+              x-referenceable: true
+            role:
+              description: Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+              type: string
+              enum:
+                - any
+                - master
+                - slave
+              x-speakeasy-unknown-values: allow
+            username:
+              description: |
+                Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won't be performed. This requires Redis v6.2.0+.
+                This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+              type: string
+              x-referenceable: true
+        server_name:
+          description: |
+            A string representing an SNI (server name indication) value for TLS.
+            This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+          type: string
+          x-referenceable: true
+        ssl:
+          description: 'If set to true, uses SSL to connect to Redis.'
+          type: boolean
+          default: true
+        ssl_verify:
+          description: 'If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.'
+          type: boolean
+          default: true
+        username:
+          description: |
+            Username to use for Redis connections. If undefined, ACL authentication won't be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.
+            This field is [referenceable](https://developer.konghq.com/gateway/entities/vault/#how-do-i-reference-secrets-stored-in-a-vault).
+          type: string
+          x-referenceable: true
+        type:
+          type: string
+          const: redis
+      additionalProperties: false
+      required:
+        - type
     AIGatewayModelBalancerConsistentHashingConfig:
       type: object
       properties:
@@ -89596,6 +89860,8 @@ components:
         algorithm:
           type: string
           const: least-connections
+        session_affinity:
+          $ref: '#/components/schemas/AIGatewayModelBalancerSessionAffinity'
       additionalProperties: false
       required:
         - algorithm
@@ -89654,6 +89920,8 @@ components:
             - e2e
             - tpot
           x-speakeasy-unknown-values: allow
+        session_affinity:
+          $ref: '#/components/schemas/AIGatewayModelBalancerSessionAffinity'
       additionalProperties: false
       required:
         - algorithm
@@ -89716,6 +89984,8 @@ components:
             - prompt-tokens
             - total-tokens
           x-speakeasy-unknown-values: allow
+        session_affinity:
+          $ref: '#/components/schemas/AIGatewayModelBalancerSessionAffinity'
       additionalProperties: false
       required:
         - algorithm
@@ -89767,6 +90037,8 @@ components:
         algorithm:
           type: string
           const: priority
+        session_affinity:
+          $ref: '#/components/schemas/AIGatewayModelBalancerSessionAffinity'
       additionalProperties: false
       required:
         - algorithm
@@ -89817,6 +90089,8 @@ components:
         algorithm:
           type: string
           const: round-robin
+        session_affinity:
+          $ref: '#/components/schemas/AIGatewayModelBalancerSessionAffinity'
       additionalProperties: false
       required:
         - algorithm
@@ -89891,6 +90165,8 @@ components:
             - config
         vectordb:
           $ref: '#/components/schemas/AIGatewayModelVectorDBConfig'
+        session_affinity:
+          $ref: '#/components/schemas/AIGatewayModelBalancerSessionAffinity'
       additionalProperties: false
       required:
         - algorithm
@@ -90434,10 +90710,12 @@ components:
           dashscope: '#/components/schemas/AIGatewayTargetDashscopeConfig'
           databricks: '#/components/schemas/AIGatewayTargetDatabricksConfig'
           deepseek: '#/components/schemas/AIGatewayTargetDeepseekConfig'
+          fireworks: '#/components/schemas/AIGatewayTargetFireworksConfig'
           gemini: '#/components/schemas/AIGatewayTargetGeminiConfig'
           huggingface: '#/components/schemas/AIGatewayTargetHuggingfaceConfig'
           kimi: '#/components/schemas/AIGatewayTargetKimiConfig'
           llama2: '#/components/schemas/AIGatewayTargetLlama2Config'
+          meta: '#/components/schemas/AIGatewayTargetMetaConfig'
           mistral: '#/components/schemas/AIGatewayTargetMistralConfig'
           ollama: '#/components/schemas/AIGatewayTargetOllamaConfig'
           openai: '#/components/schemas/AIGatewayTargetOpenaiConfig'
@@ -90445,6 +90723,7 @@ components:
           vllm: '#/components/schemas/AIGatewayTargetVllmConfig'
           xai: '#/components/schemas/AIGatewayTargetXaiConfig'
           sagemaker: '#/components/schemas/AIGatewayTargetSagemakerConfig'
+          togetherai: '#/components/schemas/AIGatewayTargetTogetheraiConfig'
           typesafe: '#/components/schemas/AIGatewayTargetTypesafeConfig'
       oneOf:
         - $ref: '#/components/schemas/AIGatewayTargetAnthropicConfig'
@@ -90456,10 +90735,12 @@ components:
         - $ref: '#/components/schemas/AIGatewayTargetDashscopeConfig'
         - $ref: '#/components/schemas/AIGatewayTargetDatabricksConfig'
         - $ref: '#/components/schemas/AIGatewayTargetDeepseekConfig'
+        - $ref: '#/components/schemas/AIGatewayTargetFireworksConfig'
         - $ref: '#/components/schemas/AIGatewayTargetGeminiConfig'
         - $ref: '#/components/schemas/AIGatewayTargetHuggingfaceConfig'
         - $ref: '#/components/schemas/AIGatewayTargetKimiConfig'
         - $ref: '#/components/schemas/AIGatewayTargetLlama2Config'
+        - $ref: '#/components/schemas/AIGatewayTargetMetaConfig'
         - $ref: '#/components/schemas/AIGatewayTargetMistralConfig'
         - $ref: '#/components/schemas/AIGatewayTargetOllamaConfig'
         - $ref: '#/components/schemas/AIGatewayTargetOpenaiConfig'
@@ -90467,6 +90748,7 @@ components:
         - $ref: '#/components/schemas/AIGatewayTargetVllmConfig'
         - $ref: '#/components/schemas/AIGatewayTargetXaiConfig'
         - $ref: '#/components/schemas/AIGatewayTargetSagemakerConfig'
+        - $ref: '#/components/schemas/AIGatewayTargetTogetheraiConfig'
         - $ref: '#/components/schemas/AIGatewayTargetTypesafeConfig'
     AIGatewayCacheWriteCost:
       type: object
@@ -90640,6 +90922,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: anthropic
@@ -90742,6 +91032,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: azure
@@ -90868,6 +91166,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: baseten
@@ -90967,6 +91273,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: bedrock
@@ -91112,6 +91426,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: cerebras
@@ -91210,6 +91532,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: cohere
@@ -91333,6 +91663,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: dashscope
@@ -91435,6 +91773,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: databricks
@@ -91537,11 +91883,136 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: deepseek
       required:
         - type
+    AIGatewayTargetFireworksConfig:
+      description: |-
+        Fireworks AI-specific configuration for a model. Requests are sent to the Fireworks
+        inference API at `https://api.fireworks.ai/inference/v1` by default, and the target `name`
+        is the Fireworks model ID, passed through as-is (for example,
+        `accounts/fireworks/models/llama-v3p1-70b-instruct`). Use the `openai` format for the
+        Chat Completions, Completions, Responses, Embeddings, Rerank, and Decisions APIs, and the
+        `anthropic` format for the Messages API. To keep traffic in the US-only region, set
+        `upstream_url` to `https://us.api.fireworks.ai/inference/v1`. Upstream errors, including
+        `max_tokens` truncation behavior, are returned as produced by Fireworks.
+
+        **Requires a minimum runtime version of `2.4`**.
+      type: object
+      properties:
+        embeddings_dimensions:
+          description: The number of dimensions for embedding outputs.
+          type: integer
+          exclusiveMinimum: true
+          maximum: 2147483646
+          minimum: 0
+        max_tokens:
+          description: The maximum number of tokens to generate in the response.
+          type: integer
+          maximum: 2147483646
+          minimum: 0
+        input_cost:
+          description: Cost per 1M input tokens for billing and cost tracking.
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        output_cost:
+          description: Cost per 1M output tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        cache_read_cost:
+          description: Cost per 1M cache-read (cached) prompt tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        cache_write_cost:
+          description: Cost per 1M cache-write prompt tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        input_cost_list:
+          description: |-
+            Per-modality override of `input_cost`, in cost per 1M prompt tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        output_cost_list:
+          description: |-
+            Per-modality override of `output_cost`, in cost per 1M output tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        cache_read_cost_list:
+          description: |-
+            Per-modality override of `cache_read_cost`, in cost per 1M cache-read prompt tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        cache_write_cost_list:
+          description: Per-cache-TTL cache-write pricing; overrides cache_write_cost per TTL. Configure this when the upstream provider charges differently for different cache TTLs.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayCacheWriteCost'
+        context_window_factor:
+          description: 'Above an input-token threshold, scale input and output pricing by the corresponding factor.'
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayContextWindowFactor'
+        service_tier_factor:
+          description: Multiplier applied to the whole request for a service tier. The default factor is 1.0 when no tier matches.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayServiceTierFactor'
+        temperature:
+          description: Controls randomness in the model output. Higher values produce more varied responses.
+          type: number
+          maximum: 5
+          minimum: 0
+        top_k:
+          description: Limits the number of highest-probability tokens considered during generation.
+          type: integer
+          maximum: 500
+          minimum: 0
+        top_p:
+          description: Nucleus sampling probability mass. Tokens with cumulative probability up to top_p are considered.
+          type: number
+          maximum: 1
+          minimum: 0
+        upstream_url:
+          description: The upstream URL for the model endpoint.
+          type: string
+          format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
+        type:
+          type: string
+          const: fireworks
+      required:
+        - type
+      x-min-runtime-version: '2.4'
     AIGatewayTargetGeminiConfig:
       description: Google Gemini-specific configuration for a model.
       type: object
@@ -91635,6 +92106,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: gemini
@@ -91735,6 +92214,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: huggingface
@@ -91841,6 +92328,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: kimi
@@ -91951,6 +92446,14 @@ components:
           type: string
           format: uri
           minLength: 1
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: llama2
@@ -91966,6 +92469,123 @@ components:
       required:
         - type
         - format
+    AIGatewayTargetMetaConfig:
+      description: |-
+        Meta-specific configuration for a model served by Meta's hosted Model API. Requests are
+        sent to `https://api.meta.ai/v1` by default, and the target `name` is the Meta model ID
+        (for example, `muse-spark-1.3`). Model IDs are passed through as-is, including
+        `-contributor` variants, which permit Meta to train on submitted prompts; choose them
+        deliberately. Use the `openai` format for the Chat Completions and Responses APIs and the
+        `anthropic` format for the Messages API. Self-hosted open-weight models (such as Muse Glimmer)
+        should use the `ollama` provider, or the `openai` provider with `upstream_url` set on the
+        target (or the `vllm` provider); the `llama2` provider is deprecated.
+
+        **Requires a minimum runtime version of `2.4`**.
+      type: object
+      properties:
+        embeddings_dimensions:
+          description: The number of dimensions for embedding outputs.
+          type: integer
+          exclusiveMinimum: true
+          maximum: 2147483646
+          minimum: 0
+        max_tokens:
+          description: The maximum number of tokens to generate in the response.
+          type: integer
+          maximum: 2147483646
+          minimum: 0
+        input_cost:
+          description: Cost per 1M input tokens for billing and cost tracking.
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        output_cost:
+          description: Cost per 1M output tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        cache_read_cost:
+          description: Cost per 1M cache-read (cached) prompt tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        cache_write_cost:
+          description: Cost per 1M cache-write prompt tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        input_cost_list:
+          description: |-
+            Per-modality override of `input_cost`, in cost per 1M prompt tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        output_cost_list:
+          description: |-
+            Per-modality override of `output_cost`, in cost per 1M output tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        cache_read_cost_list:
+          description: |-
+            Per-modality override of `cache_read_cost`, in cost per 1M cache-read prompt tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        cache_write_cost_list:
+          description: Per-cache-TTL cache-write pricing; overrides cache_write_cost per TTL. Configure this when the upstream provider charges differently for different cache TTLs.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayCacheWriteCost'
+        context_window_factor:
+          description: 'Above an input-token threshold, scale input and output pricing by the corresponding factor.'
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayContextWindowFactor'
+        service_tier_factor:
+          description: Multiplier applied to the whole request for a service tier. The default factor is 1.0 when no tier matches.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayServiceTierFactor'
+        temperature:
+          description: Controls randomness in the model output. Higher values produce more varied responses.
+          type: number
+          maximum: 5
+          minimum: 0
+        top_k:
+          description: Limits the number of highest-probability tokens considered during generation.
+          type: integer
+          maximum: 500
+          minimum: 0
+        top_p:
+          description: Nucleus sampling probability mass. Tokens with cumulative probability up to top_p are considered.
+          type: number
+          maximum: 1
+          minimum: 0
+        upstream_url:
+          description: The upstream URL for the model endpoint.
+          type: string
+          format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
+        type:
+          type: string
+          const: meta
+      required:
+        - type
+      x-min-runtime-version: '2.4'
     AIGatewayTargetMistralConfig:
       description: Mistral-specific configuration for a model.
       type: object
@@ -92059,6 +92679,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: mistral
@@ -92166,6 +92794,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: ollama
@@ -92264,6 +92900,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: openai
@@ -92362,6 +93006,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: vercel
@@ -92461,6 +93113,14 @@ components:
           type: string
           format: uri
           minLength: 1
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: vllm
@@ -92559,6 +93219,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: xai
@@ -92657,6 +93325,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
         type:
           type: string
           const: sagemaker
@@ -92691,6 +93367,119 @@ components:
               type: string
       required:
         - type
+    AIGatewayTargetTogetheraiConfig:
+      description: |-
+        Together AI-specific configuration for a model. Together AI is fully OpenAI-compatible:
+        requests are sent to `https://api.together.xyz/v1` by default using the `openai` format,
+        and the target `name` is the Together model ID, passed through as-is (for example,
+        `meta-llama/Llama-3.3-70B-Instruct-Turbo`). Override the base URL with `upstream_url`.
+
+        **Requires a minimum runtime version of `2.4`**.
+      type: object
+      properties:
+        embeddings_dimensions:
+          description: The number of dimensions for embedding outputs.
+          type: integer
+          exclusiveMinimum: true
+          maximum: 2147483646
+          minimum: 0
+        max_tokens:
+          description: The maximum number of tokens to generate in the response.
+          type: integer
+          maximum: 2147483646
+          minimum: 0
+        input_cost:
+          description: Cost per 1M input tokens for billing and cost tracking.
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        output_cost:
+          description: Cost per 1M output tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        cache_read_cost:
+          description: Cost per 1M cache-read (cached) prompt tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        cache_write_cost:
+          description: Cost per 1M cache-write prompt tokens for billing and cost tracking.
+          type: number
+          minimum: 0
+        input_cost_list:
+          description: |-
+            Per-modality override of `input_cost`, in cost per 1M prompt tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        output_cost_list:
+          description: |-
+            Per-modality override of `output_cost`, in cost per 1M output tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        cache_read_cost_list:
+          description: |-
+            Per-modality override of `cache_read_cost`, in cost per 1M cache-read prompt tokens. Set it for models that price each modality separately.
+
+            **Requires a minimum runtime version of `2.1`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayModalCostList'
+          x-min-runtime-version: '2.1'
+        cache_write_cost_list:
+          description: Per-cache-TTL cache-write pricing; overrides cache_write_cost per TTL. Configure this when the upstream provider charges differently for different cache TTLs.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayCacheWriteCost'
+        context_window_factor:
+          description: 'Above an input-token threshold, scale input and output pricing by the corresponding factor.'
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayContextWindowFactor'
+        service_tier_factor:
+          description: Multiplier applied to the whole request for a service tier. The default factor is 1.0 when no tier matches.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayServiceTierFactor'
+        temperature:
+          description: Controls randomness in the model output. Higher values produce more varied responses.
+          type: number
+          maximum: 5
+          minimum: 0
+        top_k:
+          description: Limits the number of highest-probability tokens considered during generation.
+          type: integer
+          maximum: 500
+          minimum: 0
+        top_p:
+          description: Nucleus sampling probability mass. Tokens with cumulative probability up to top_p are considered.
+          type: number
+          maximum: 1
+          minimum: 0
+        upstream_url:
+          description: The upstream URL for the model endpoint.
+          type: string
+          format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the provider's default upstream endpoint, for regional or private endpoints. It overrides only the scheme, host, and base path; the gateway appends the path of each capability the target serves, so a single target can serve several capabilities from the same base. Mutually exclusive with `upstream_url`, which replaces the full URL. Providers without a default upstream URL ignore it.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
+        type:
+          type: string
+          const: togetherai
+      required:
+        - type
+      x-min-runtime-version: '2.4'
     AIGatewayTargetTypesafeConfig:
       description: |-
         Typesafe-specific configuration for a model.
@@ -92714,6 +93503,14 @@ components:
           description: The upstream URL for the model endpoint.
           type: string
           format: uri
+        upstream_base_url:
+          description: |-
+            Base URL used instead of the default Typesafe endpoint. The gateway appends the forwarded request path to this base URL. Mutually exclusive with `upstream_url`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          format: uri
+          x-min-runtime-version: '2.4'
       required:
         - type
       title: AIGatewayTargetTypesafeConfig
@@ -95827,6 +96624,42 @@ components:
               format: uri
               example: 'https://booking-agent.internal.kongair.com'
               minLength: 1
+            targets:
+              description: |-
+                List of targets the upstream load balances requests across.
+                Replaces `url`: set exactly one of `url` or `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+              minItems: 1
+              x-min-runtime-version: '2.4'
+            balancer:
+              description: |-
+                Load balancing configuration for `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+              x-min-runtime-version: '2.4'
+            protocol:
+              description: |-
+                The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+              x-min-runtime-version: '2.4'
+            path:
+              description: |-
+                The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: string
+              example: /a2a
+              pattern: ^/
+              x-min-runtime-version: '2.4'
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
@@ -95940,6 +96773,42 @@ components:
               format: uri
               example: 'https://booking-agent.internal.kongair.com'
               minLength: 1
+            targets:
+              description: |-
+                List of targets the upstream load balances requests across.
+                Replaces `url`: set exactly one of `url` or `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+              minItems: 1
+              x-min-runtime-version: '2.4'
+            balancer:
+              description: |-
+                Load balancing configuration for `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+              x-min-runtime-version: '2.4'
+            protocol:
+              description: |-
+                The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+              x-min-runtime-version: '2.4'
+            path:
+              description: |-
+                The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: string
+              example: /a2a
+              pattern: ^/
+              x-min-runtime-version: '2.4'
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
@@ -96053,6 +96922,42 @@ components:
               format: uri
               example: 'https://booking-agent.internal.kongair.com'
               minLength: 1
+            targets:
+              description: |-
+                List of targets the upstream load balances requests across.
+                Replaces `url`: set exactly one of `url` or `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+              minItems: 1
+              x-min-runtime-version: '2.4'
+            balancer:
+              description: |-
+                Load balancing configuration for `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+              x-min-runtime-version: '2.4'
+            protocol:
+              description: |-
+                The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+              x-min-runtime-version: '2.4'
+            path:
+              description: |-
+                The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: string
+              example: /a2a
+              pattern: ^/
+              x-min-runtime-version: '2.4'
             upstream:
               $ref: '#/components/schemas/AIGatewayUpstreamConfig'
             route:
@@ -96605,6 +97510,42 @@ components:
               format: uri
               example: 'https://mcp.internal.kongair.com'
               minLength: 1
+            targets:
+              description: |-
+                List of targets the upstream load balances requests across.
+                Replaces `url`: set exactly one of `url` or `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+              minItems: 1
+              x-min-runtime-version: '2.4'
+            balancer:
+              description: |-
+                Load balancing configuration for `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+              x-min-runtime-version: '2.4'
+            protocol:
+              description: |-
+                The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+              x-min-runtime-version: '2.4'
+            path:
+              description: |-
+                The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: string
+              example: /mcp
+              pattern: ^/
+              x-min-runtime-version: '2.4'
             certificates:
               description: |
                 Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -97208,7 +98149,7 @@ components:
         acls:
           description: |
             Server-level access control rules for allowing or denying callers, evaluated against the
-            value of the configured `access_token_claim_field`. This is the top-level gate: a caller
+            authenticated groups provided by the configured AI Auth Strategy. This is the top-level gate: a caller
             must pass this check before any MCP protocol operation (`initialize`, `tools/list`,
             `tools/call`) is allowed, and before any tool-level `default_tool_acls` or per-tool
             `access.acls` check is evaluated.
@@ -97930,6 +98871,42 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
+        targets:
+          description: |-
+            List of targets the upstream load balances requests across.
+            Replaces `url`: set exactly one of `url` or `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+          minItems: 1
+          x-min-runtime-version: '2.4'
+        balancer:
+          description: |-
+            Load balancing configuration for `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+          x-min-runtime-version: '2.4'
+        protocol:
+          description: |-
+            The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+          x-min-runtime-version: '2.4'
+        path:
+          description: |-
+            The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          example: /mcp
+          pattern: ^/
+          x-min-runtime-version: '2.4'
         upstream:
           $ref: '#/components/schemas/AIGatewayMCPServerUpstreamConfig'
         certificates:
@@ -97996,6 +98973,42 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
+        targets:
+          description: |-
+            List of targets the upstream load balances requests across.
+            Replaces `url`: set exactly one of `url` or `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+          minItems: 1
+          x-min-runtime-version: '2.4'
+        balancer:
+          description: |-
+            Load balancing configuration for `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+          x-min-runtime-version: '2.4'
+        protocol:
+          description: |-
+            The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+          x-min-runtime-version: '2.4'
+        path:
+          description: |-
+            The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          example: /mcp
+          pattern: ^/
+          x-min-runtime-version: '2.4'
         certificates:
           description: |
             Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -98118,6 +99131,42 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
+        targets:
+          description: |-
+            List of targets the upstream load balances requests across.
+            Replaces `url`: set exactly one of `url` or `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+          minItems: 1
+          x-min-runtime-version: '2.4'
+        balancer:
+          description: |-
+            Load balancing configuration for `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+          x-min-runtime-version: '2.4'
+        protocol:
+          description: |-
+            The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+          x-min-runtime-version: '2.4'
+        path:
+          description: |-
+            The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          example: /mcp
+          pattern: ^/
+          x-min-runtime-version: '2.4'
         certificates:
           description: |
             Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -98217,6 +99266,42 @@ components:
           format: uri
           example: 'https://mcp.internal.kongair.com'
           minLength: 1
+        targets:
+          description: |-
+            List of targets the upstream load balances requests across.
+            Replaces `url`: set exactly one of `url` or `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: array
+          items:
+            $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+          minItems: 1
+          x-min-runtime-version: '2.4'
+        balancer:
+          description: |-
+            Load balancing configuration for `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+          x-min-runtime-version: '2.4'
+        protocol:
+          description: |-
+            The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+          x-min-runtime-version: '2.4'
+        path:
+          description: |-
+            The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: string
+          example: /mcp
+          pattern: ^/
+          x-min-runtime-version: '2.4'
         certificates:
           description: |
             Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -98719,6 +99804,42 @@ components:
               format: uri
               example: 'https://mcp.internal.kongair.com'
               minLength: 1
+            targets:
+              description: |-
+                List of targets the upstream load balances requests across.
+                Replaces `url`: set exactly one of `url` or `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                $ref: '#/components/schemas/AIGatewayUpstreamTarget'
+              minItems: 1
+              x-min-runtime-version: '2.4'
+            balancer:
+              description: |-
+                Load balancing configuration for `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConfig'
+              x-min-runtime-version: '2.4'
+            protocol:
+              description: |-
+                The protocol used to reach the `targets`. Only valid with `targets`. If unset, the gateway uses `https`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              allOf:
+                - $ref: '#/components/schemas/AIGatewayUpstreamProtocol'
+              x-min-runtime-version: '2.4'
+            path:
+              description: |-
+                The path prefix of requests sent to the `targets`. Only valid with `targets`.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: string
+              example: /mcp
+              pattern: ^/
+              x-min-runtime-version: '2.4'
             certificates:
               description: |
                 Client certificates used for mutual TLS (mTLS) authentication with the upstream MCP server,
@@ -99245,6 +100366,16 @@ components:
               type: string
               default: anonymous
               readOnly: true
+            header_auth_schemes:
+              description: |-
+                An optional array of authentication schemes, such as `Bearer`. When set, the plugin only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                minLength: 1
+                type: string
+              x-min-runtime-version: '2.4'
             hide_credentials:
               description: 'An optional boolean value telling the plugin to show or hide the credential from the upstream service. If `true`, the plugin strips the credential from the request.'
               type: boolean
@@ -99305,6 +100436,217 @@ components:
                   description: 'When true (default), return 401 if no matching principal is found in Kong Identity. When false, allow the request to continue unauthenticated instead.'
                   type: boolean
                   default: true
+            principals_cache:
+              description: |-
+                Configuration for the shared Kong Identity principal cache. The shared cache lets gateway nodes use each other's Kong Identity answers.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              properties:
+                pepper:
+                  description: 'The secret key for the HMAC-SHA256 that names the entries in the shared principal cache. Use the same value on all plugin instances that share the cache. A Redis dump cannot be read back to credentials without this value. If you change the value, the shared cache starts empty.'
+                  type: string
+                  minLength: 32
+                  x-encrypted: true
+                  x-referenceable: true
+                redis:
+                  description: 'The Redis connection for the shared principal cache. If you do not set it, each node uses only its own cache.'
+                  type: object
+                  properties:
+                    cloud_authentication:
+                      description: Cloud auth related configs for connecting to a Cloud Provider's Redis instance.
+                      type: object
+                      properties:
+                        auth_provider:
+                          description: Auth providers to be used to authenticate to a Cloud Provider's Redis instance.
+                          type: string
+                          enum:
+                            - aws
+                            - azure
+                            - gcp
+                          x-referenceable: true
+                          x-speakeasy-unknown-values: allow
+                        aws_access_key_id:
+                          description: AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_assume_role_arn:
+                          description: The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_cache_name:
+                          description: The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_is_serverless:
+                          description: This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.
+                          type: boolean
+                          default: true
+                        aws_region:
+                          description: The region of the AWS ElastiCache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_role_session_name:
+                          description: The session name for the temporary credentials when assuming the IAM role.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_secret_access_key:
+                          description: AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_id:
+                          description: Azure Client ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_secret:
+                          description: Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_tenant_id:
+                          description: Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        gcp_service_account_json:
+                          description: GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                    cluster_max_redirections:
+                      description: Maximum retry attempts for redirection.
+                      type: integer
+                      default: 5
+                    cluster_nodes:
+                      description: Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          ip:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    connect_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    connection_is_proxied:
+                      description: 'If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.'
+                      type: boolean
+                      default: false
+                    database:
+                      description: Database to use for the Redis connection when using the `redis` strategy
+                      type: integer
+                      default: 0
+                    host:
+                      description: 'A string representing a host name, such as example.com.'
+                      type: string
+                      default: 127.0.0.1
+                      x-referenceable: true
+                    keepalive_backlog:
+                      description: 'Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`.'
+                      type: integer
+                      maximum: 2147483646
+                      minimum: 0
+                    keepalive_pool_size:
+                      description: 'The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn''t specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.'
+                      type: integer
+                      default: 256
+                      maximum: 2147483646
+                      minimum: 1
+                    password:
+                      description: 'Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    port:
+                      description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                      type: integer
+                      default: 6379
+                      maximum: 65535
+                      minimum: 0
+                      x-referenceable: true
+                    read_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    send_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    sentinel_master:
+                      description: Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
+                      type: string
+                    sentinel_nodes:
+                      description: Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          host:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    sentinel_password:
+                      description: 'Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    sentinel_role:
+                      description: Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+                      type: string
+                      enum:
+                        - any
+                        - master
+                        - slave
+                      x-speakeasy-unknown-values: allow
+                    sentinel_username:
+                      description: 'Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won''t be performed. This requires Redis v6.2.0+.'
+                      type: string
+                      x-referenceable: true
+                    server_name:
+                      description: A string representing an SNI (server name indication) value for TLS.
+                      type: string
+                      x-referenceable: true
+                    ssl:
+                      description: 'If set to true, uses SSL to connect to Redis.'
+                      type: boolean
+                      default: false
+                    ssl_verify:
+                      description: 'If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.'
+                      type: boolean
+                      default: true
+                    username:
+                      description: 'Username to use for Redis connections. If undefined, ACL authentication won''t be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.'
+                      type: string
+                      x-referenceable: true
+              x-min-runtime-version: '2.4'
             realm:
               description: When authentication fails the plugin sends `WWW-Authenticate` header with `realm` attribute value.
               type: string
@@ -100371,6 +101713,53 @@ components:
               description: Configuration for Kong Identity principal hydration after token verification.
               type: object
               properties:
+                actors:
+                  description: |-
+                    Resolve the entities that act on behalf of the subject (for example an AI agent or a workload) as Kong Identity principals. Kong exposes them with `kong.client.get_actors()`. Requires principals.enabled.
+
+                    **Requires a minimum runtime version of `2.4`**.
+                  type: object
+                  properties:
+                    enabled:
+                      description: 'When true, resolve the actors named by sources after the subject principal is found.'
+                      type: boolean
+                      default: false
+                    principal_by:
+                      description: 'Custom identity name for the actor lookups. When absent, principals.principal_by applies.'
+                      type: string
+                      minLength: 1
+                    sources:
+                      description: Ordered list of places to find actors. The order of the sources is the order of the actors. A source that finds nothing in the token adds no actor.
+                      type: array
+                      items:
+                        properties:
+                          claim:
+                            description: Path of the claim that holds the actor identifier. Required for `claim`. Not allowed for the other types.
+                            type: array
+                            items:
+                              minLength: 1
+                              type: string
+                            minItems: 1
+                          max_depth:
+                            description: Maximum number of `act` levels to resolve. Used by `act_chain` only. Other source types ignore it.
+                            type: integer
+                            default: 5
+                            maximum: 10
+                            minimum: 1
+                          type:
+                            description: '`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693). A verified `act.iss` at a level selects the issuer of that actor lookup. A level with no `act.iss` uses the token issuer.'
+                            type: string
+                            enum:
+                              - act_chain
+                              - claim
+                              - client_id
+                            x-speakeasy-unknown-values: allow
+                        required:
+                          - type
+                        type: object
+                      maxItems: 5
+                      minItems: 1
+                  x-min-runtime-version: '2.4'
                 directory:
                   description: The Kong Identity directory instance to look up against.
                   type: string
@@ -100422,6 +101811,20 @@ components:
                     minLength: 1
                     type: string
                   minItems: 1
+            principals_cache:
+              description: |-
+                Configuration for the shared Kong Identity principal cache. The shared cache lets gateway nodes use each other's Kong Identity answers.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              properties:
+                pepper:
+                  description: 'The secret key for the HMAC-SHA256 that names the entries in the shared principal cache. Use the same value on all plugin instances that share the cache. A Redis dump cannot be read back to credentials without this value. If you change the value, the shared cache starts empty.'
+                  type: string
+                  minLength: 32
+                  x-encrypted: true
+                  x-referenceable: true
+              x-min-runtime-version: '2.4'
             proof_of_possession_auth_methods_validation:
               description: 'If set to true, only the auth_methods that are compatible with Proof of Possession (PoP) can be configured when PoP is enabled. If set to false, all auth_methods will be configurable and PoP checks will be silently skipped for those auth_methods that are not compatible with PoP.'
               type: boolean
@@ -101486,6 +102889,16 @@ components:
               type: string
               default: anonymous
               readOnly: true
+            header_auth_schemes:
+              description: |-
+                An optional array of authentication schemes, such as `Bearer`. When set, the plugin only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                minLength: 1
+                type: string
+              x-min-runtime-version: '2.4'
             hide_credentials:
               description: 'An optional boolean value telling the plugin to show or hide the credential from the upstream service. If `true`, the plugin strips the credential from the request.'
               type: boolean
@@ -101546,6 +102959,220 @@ components:
                   description: 'When true (default), return 401 if no matching principal is found in Kong Identity. When false, allow the request to continue unauthenticated instead.'
                   type: boolean
                   default: true
+            principals_cache:
+              description: |-
+                Shared Redis cache for Kong Identity principal lookups.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              additionalProperties: false
+              properties:
+                pepper:
+                  description: |
+                    The secret key for the HMAC-SHA256 that names the entries in the shared principal cache.
+                  type: string
+                  minLength: 32
+                  writeOnly: true
+                  x-encrypted: true
+                  x-referenceable: true
+                redis:
+                  description: 'The Redis connection for the shared principal cache. If you do not set it, each node uses only its own cache.'
+                  type: object
+                  properties:
+                    cloud_authentication:
+                      description: Cloud auth related configs for connecting to a Cloud Provider's Redis instance.
+                      type: object
+                      properties:
+                        auth_provider:
+                          description: Auth providers to be used to authenticate to a Cloud Provider's Redis instance.
+                          type: string
+                          enum:
+                            - aws
+                            - azure
+                            - gcp
+                          x-referenceable: true
+                          x-speakeasy-unknown-values: allow
+                        aws_access_key_id:
+                          description: AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_assume_role_arn:
+                          description: The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_cache_name:
+                          description: The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_is_serverless:
+                          description: This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.
+                          type: boolean
+                          default: true
+                        aws_region:
+                          description: The region of the AWS ElastiCache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_role_session_name:
+                          description: The session name for the temporary credentials when assuming the IAM role.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_secret_access_key:
+                          description: AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_id:
+                          description: Azure Client ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_secret:
+                          description: Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_tenant_id:
+                          description: Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        gcp_service_account_json:
+                          description: GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                    cluster_max_redirections:
+                      description: Maximum retry attempts for redirection.
+                      type: integer
+                      default: 5
+                    cluster_nodes:
+                      description: Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          ip:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    connect_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    connection_is_proxied:
+                      description: 'If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.'
+                      type: boolean
+                      default: false
+                    database:
+                      description: Database to use for the Redis connection when using the `redis` strategy
+                      type: integer
+                      default: 0
+                    host:
+                      description: 'A string representing a host name, such as example.com.'
+                      type: string
+                      default: 127.0.0.1
+                      x-referenceable: true
+                    keepalive_backlog:
+                      description: 'Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`.'
+                      type: integer
+                      maximum: 2147483646
+                      minimum: 0
+                    keepalive_pool_size:
+                      description: 'The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn''t specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.'
+                      type: integer
+                      default: 256
+                      maximum: 2147483646
+                      minimum: 1
+                    password:
+                      description: 'Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    port:
+                      description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                      type: integer
+                      default: 6379
+                      maximum: 65535
+                      minimum: 0
+                      x-referenceable: true
+                    read_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    send_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    sentinel_master:
+                      description: Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
+                      type: string
+                    sentinel_nodes:
+                      description: Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          host:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    sentinel_password:
+                      description: 'Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    sentinel_role:
+                      description: Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+                      type: string
+                      enum:
+                        - any
+                        - master
+                        - slave
+                      x-speakeasy-unknown-values: allow
+                    sentinel_username:
+                      description: 'Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won''t be performed. This requires Redis v6.2.0+.'
+                      type: string
+                      x-referenceable: true
+                    server_name:
+                      description: A string representing an SNI (server name indication) value for TLS.
+                      type: string
+                      x-referenceable: true
+                    ssl:
+                      description: 'If set to true, uses SSL to connect to Redis.'
+                      type: boolean
+                      default: false
+                    ssl_verify:
+                      description: 'If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.'
+                      type: boolean
+                      default: true
+                    username:
+                      description: 'Username to use for Redis connections. If undefined, ACL authentication won''t be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.'
+                      type: string
+                      x-referenceable: true
+              x-min-runtime-version: '2.4'
             realm:
               description: When authentication fails the plugin sends `WWW-Authenticate` header with `realm` attribute value.
               type: string
@@ -102629,6 +104256,53 @@ components:
               description: Configuration for Kong Identity principal hydration after token verification.
               type: object
               properties:
+                actors:
+                  description: |-
+                    Resolve the entities that act on behalf of the subject (for example an AI agent or a workload) as Kong Identity principals. Kong exposes them with `kong.client.get_actors()`. Requires principals.enabled.
+
+                    **Requires a minimum runtime version of `2.4`**.
+                  type: object
+                  properties:
+                    enabled:
+                      description: 'When true, resolve the actors named by sources after the subject principal is found.'
+                      type: boolean
+                      default: false
+                    principal_by:
+                      description: 'Custom identity name for the actor lookups. When absent, principals.principal_by applies.'
+                      type: string
+                      minLength: 1
+                    sources:
+                      description: Ordered list of places to find actors. The order of the sources is the order of the actors. A source that finds nothing in the token adds no actor.
+                      type: array
+                      items:
+                        properties:
+                          claim:
+                            description: Path of the claim that holds the actor identifier. Required for `claim`. Not allowed for the other types.
+                            type: array
+                            items:
+                              minLength: 1
+                              type: string
+                            minItems: 1
+                          max_depth:
+                            description: Maximum number of `act` levels to resolve. Used by `act_chain` only. Other source types ignore it.
+                            type: integer
+                            default: 5
+                            maximum: 10
+                            minimum: 1
+                          type:
+                            description: '`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693). A verified `act.iss` at a level selects the issuer of that actor lookup. A level with no `act.iss` uses the token issuer.'
+                            type: string
+                            enum:
+                              - act_chain
+                              - claim
+                              - client_id
+                            x-speakeasy-unknown-values: allow
+                        required:
+                          - type
+                        type: object
+                      maxItems: 5
+                      minItems: 1
+                  x-min-runtime-version: '2.4'
                 directory:
                   description: The Kong Identity directory instance to look up against.
                   type: string
@@ -102680,6 +104354,23 @@ components:
                     minLength: 1
                     type: string
                   minItems: 1
+            principals_cache:
+              description: |-
+                Shared Redis cache for Kong Identity principal lookups.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              additionalProperties: false
+              properties:
+                pepper:
+                  description: |
+                    The secret key for the HMAC-SHA256 that names the entries in the shared principal cache.
+                  type: string
+                  minLength: 32
+                  writeOnly: true
+                  x-encrypted: true
+                  x-referenceable: true
+              x-min-runtime-version: '2.4'
             proof_of_possession_auth_methods_validation:
               description: 'If set to true, only the auth_methods that are compatible with Proof of Possession (PoP) can be configured when PoP is enabled. If set to false, all auth_methods will be configurable and PoP checks will be silently skipped for those auth_methods that are not compatible with PoP.'
               type: boolean
@@ -103981,6 +105672,48 @@ components:
         - display_name
         - name
         - config
+    AIGatewayModelProviderFireworks:
+      description: |
+        Configuration for an upstream model provider.
+      type: object
+      properties:
+        type:
+          type: string
+          const: fireworks
+        display_name:
+          description: The display name for this model provider instance.
+          type: string
+          example: Azure AI SE
+          maxLength: 256
+          minLength: 1
+        name:
+          description: 'A user-defined unique identifier for this model provider instance, used as a stable human-readable reference. This value is immutable after creation.'
+          example: azure-ai-se
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayEntityIdentifier'
+        labels:
+          $ref: '#/components/schemas/PublicLabels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+        datastores:
+          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+        token_vault:
+          $ref: '#/components/schemas/AIGatewayTokenVault'
+        config:
+          description: Configuration for the model provider.
+          type: object
+          additionalProperties: false
+          properties:
+            auth:
+              $ref: '#/components/schemas/AIGatewayModelProviderConfigAuthBasic'
+          required:
+            - auth
+      required:
+        - type
+        - display_name
+        - name
+        - config
+      x-min-runtime-version: '2.4'
     AIGatewayModelProviderHuggingface:
       description: |
         Configuration for an upstream model provider.
@@ -104110,6 +105843,48 @@ components:
         - display_name
         - name
         - config
+    AIGatewayModelProviderMeta:
+      description: |
+        Configuration for an upstream model provider.
+      type: object
+      properties:
+        type:
+          type: string
+          const: meta
+        display_name:
+          description: The display name for this model provider instance.
+          type: string
+          example: Azure AI SE
+          maxLength: 256
+          minLength: 1
+        name:
+          description: 'A user-defined unique identifier for this model provider instance, used as a stable human-readable reference. This value is immutable after creation.'
+          example: azure-ai-se
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayEntityIdentifier'
+        labels:
+          $ref: '#/components/schemas/PublicLabels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+        datastores:
+          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+        token_vault:
+          $ref: '#/components/schemas/AIGatewayTokenVault'
+        config:
+          description: Configuration for the model provider.
+          type: object
+          additionalProperties: false
+          properties:
+            auth:
+              $ref: '#/components/schemas/AIGatewayModelProviderConfigAuthBasic'
+          required:
+            - auth
+      required:
+        - type
+        - display_name
+        - name
+        - config
+      x-min-runtime-version: '2.4'
     AIGatewayModelProviderMistral:
       description: |
         Configuration for an upstream model provider.
@@ -104356,6 +106131,48 @@ components:
         - display_name
         - name
         - config
+    AIGatewayModelProviderTogetherai:
+      description: |
+        Configuration for an upstream model provider.
+      type: object
+      properties:
+        type:
+          type: string
+          const: togetherai
+        display_name:
+          description: The display name for this model provider instance.
+          type: string
+          example: Azure AI SE
+          maxLength: 256
+          minLength: 1
+        name:
+          description: 'A user-defined unique identifier for this model provider instance, used as a stable human-readable reference. This value is immutable after creation.'
+          example: azure-ai-se
+          allOf:
+            - $ref: '#/components/schemas/AIGatewayEntityIdentifier'
+        labels:
+          $ref: '#/components/schemas/PublicLabels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+        datastores:
+          $ref: '#/components/schemas/AIGatewayTokenVaultDatastores'
+        token_vault:
+          $ref: '#/components/schemas/AIGatewayTokenVault'
+        config:
+          description: Configuration for the model provider.
+          type: object
+          additionalProperties: false
+          properties:
+            auth:
+              $ref: '#/components/schemas/AIGatewayModelProviderConfigAuthBasic'
+          required:
+            - auth
+      required:
+        - type
+        - display_name
+        - name
+        - config
+      x-min-runtime-version: '2.4'
     AIGatewayModelProviderTypesafe:
       description: |
         Configuration for an upstream model provider.
@@ -104562,6 +106379,30 @@ components:
       required:
         - type
       title: AIGatewayModelProviderConfigAuthAWS
+    AIGatewayUpstreamTarget:
+      description: A target is an ip address/hostname with a port that identifies an instance of a backend service. Every agent can have many targets.
+      type: object
+      properties:
+        address:
+          description: 'The target address (ip or hostname) and port. If the hostname resolves to an SRV record, the `port` value will be overridden by the value from the DNS record. Each address must be unique within the agent.'
+          type: string
+          example: 'booking-agent-1.internal.kongair.com:443'
+          minLength: 1
+        failover:
+          description: 'Whether to use this target only as backup or not. A failover target receives traffic only when all other targets are unhealthy, or when a request has failed on all of them. The gateway checks the health of each target with active and passive health checks. Failover targets are not supported with the `consistent-hashing` algorithm, and at least one target must not be a failover target.'
+          type: boolean
+          default: false
+          nullable: true
+        weight:
+          description: 'The weight this target gets within the upstream loadbalancer (`0`-`65535`). If the hostname resolves to an SRV record, the `weight` value will be overridden by the value from the DNS record.'
+          type: integer
+          default: 100
+          maximum: 65535
+          minimum: 0
+          nullable: true
+      additionalProperties: false
+      required:
+        - address
     AIGatewayUpstreamConfig:
       description: 'Configuration applied when proxying to the upstream service, including authentication.'
       type: object
@@ -104575,6 +106416,68 @@ components:
           oneOf:
             - $ref: '#/components/schemas/AIGatewayUpstreamAuthAWS'
       additionalProperties: false
+    AIGatewayUpstreamProtocol:
+      type: string
+      enum:
+        - http
+        - https
+      x-speakeasy-unknown-values: allow
+    AIGatewayUpstreamBalancerConfig:
+      description: Load balancing configuration used to distribute requests across the upstream targets.
+      discriminator:
+        propertyName: algorithm
+        mapping:
+          consistent-hashing: '#/components/schemas/AIGatewayUpstreamBalancerConsistentHashingConfig'
+          least-connections: '#/components/schemas/AIGatewayUpstreamBalancerLeastConnectionsConfig'
+          lowest-latency: '#/components/schemas/AIGatewayUpstreamBalancerLowestLatencyConfig'
+          round-robin: '#/components/schemas/AIGatewayUpstreamBalancerRoundRobinConfig'
+      oneOf:
+        - $ref: '#/components/schemas/AIGatewayUpstreamBalancerConsistentHashingConfig'
+        - $ref: '#/components/schemas/AIGatewayUpstreamBalancerLeastConnectionsConfig'
+        - $ref: '#/components/schemas/AIGatewayUpstreamBalancerLowestLatencyConfig'
+        - $ref: '#/components/schemas/AIGatewayUpstreamBalancerRoundRobinConfig'
+    AIGatewayUpstreamBalancerConsistentHashingConfig:
+      type: object
+      properties:
+        algorithm:
+          type: string
+          const: consistent-hashing
+        hash_on_header:
+          description: The request header whose value selects the target. Requests without the header all hash to the same target.
+          type: string
+          example: X-Session-ID
+          minLength: 1
+      additionalProperties: false
+      required:
+        - algorithm
+        - hash_on_header
+    AIGatewayUpstreamBalancerLeastConnectionsConfig:
+      type: object
+      properties:
+        algorithm:
+          type: string
+          const: least-connections
+      additionalProperties: false
+      required:
+        - algorithm
+    AIGatewayUpstreamBalancerLowestLatencyConfig:
+      type: object
+      properties:
+        algorithm:
+          type: string
+          const: lowest-latency
+      additionalProperties: false
+      required:
+        - algorithm
+    AIGatewayUpstreamBalancerRoundRobinConfig:
+      type: object
+      properties:
+        algorithm:
+          type: string
+          const: round-robin
+      additionalProperties: false
+      required:
+        - algorithm
     AIGatewayMCPServerUpstreamConfig:
       description: |-
         Configuration applied when proxying to the upstream service, including authentication.
@@ -105081,10 +106984,12 @@ components:
           dashscope: '#/components/schemas/AIGatewayModelProviderDashscope'
           databricks: '#/components/schemas/AIGatewayModelProviderDatabricks'
           deepseek: '#/components/schemas/AIGatewayModelProviderDeepseek'
+          fireworks: '#/components/schemas/AIGatewayModelProviderFireworks'
           gemini: '#/components/schemas/AIGatewayModelProviderGemini'
           huggingface: '#/components/schemas/AIGatewayModelProviderHuggingface'
           kimi: '#/components/schemas/AIGatewayModelProviderKimi'
           llama2: '#/components/schemas/AIGatewayModelProviderLlama2'
+          meta: '#/components/schemas/AIGatewayModelProviderMeta'
           mistral: '#/components/schemas/AIGatewayModelProviderMistral'
           ollama: '#/components/schemas/AIGatewayModelProviderOllama'
           openai: '#/components/schemas/AIGatewayModelProviderOpenai'
@@ -105092,6 +106997,7 @@ components:
           vllm: '#/components/schemas/AIGatewayModelProviderVllm'
           xai: '#/components/schemas/AIGatewayModelProviderXai'
           sagemaker: '#/components/schemas/AIGatewayModelProviderSagemaker'
+          togetherai: '#/components/schemas/AIGatewayModelProviderTogetherai'
           typesafe: '#/components/schemas/AIGatewayModelProviderTypesafe'
       oneOf:
         - $ref: '#/components/schemas/AIGatewayModelProviderAnthropic'
@@ -105103,10 +107009,12 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelProviderDashscope'
         - $ref: '#/components/schemas/AIGatewayModelProviderDatabricks'
         - $ref: '#/components/schemas/AIGatewayModelProviderDeepseek'
+        - $ref: '#/components/schemas/AIGatewayModelProviderFireworks'
         - $ref: '#/components/schemas/AIGatewayModelProviderGemini'
         - $ref: '#/components/schemas/AIGatewayModelProviderHuggingface'
         - $ref: '#/components/schemas/AIGatewayModelProviderKimi'
         - $ref: '#/components/schemas/AIGatewayModelProviderLlama2'
+        - $ref: '#/components/schemas/AIGatewayModelProviderMeta'
         - $ref: '#/components/schemas/AIGatewayModelProviderMistral'
         - $ref: '#/components/schemas/AIGatewayModelProviderOllama'
         - $ref: '#/components/schemas/AIGatewayModelProviderOpenai'
@@ -105114,6 +107022,7 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelProviderVllm'
         - $ref: '#/components/schemas/AIGatewayModelProviderXai'
         - $ref: '#/components/schemas/AIGatewayModelProviderSagemaker'
+        - $ref: '#/components/schemas/AIGatewayModelProviderTogetherai'
         - $ref: '#/components/schemas/AIGatewayModelProviderTypesafe'
     UpdateAIGatewayModelProviderRequest:
       discriminator:
@@ -105128,10 +107037,12 @@ components:
           dashscope: '#/components/schemas/AIGatewayModelProviderDashscope'
           databricks: '#/components/schemas/AIGatewayModelProviderDatabricks'
           deepseek: '#/components/schemas/AIGatewayModelProviderDeepseek'
+          fireworks: '#/components/schemas/AIGatewayModelProviderFireworks'
           gemini: '#/components/schemas/AIGatewayModelProviderGemini'
           huggingface: '#/components/schemas/AIGatewayModelProviderHuggingface'
           kimi: '#/components/schemas/AIGatewayModelProviderKimi'
           llama2: '#/components/schemas/AIGatewayModelProviderLlama2'
+          meta: '#/components/schemas/AIGatewayModelProviderMeta'
           mistral: '#/components/schemas/AIGatewayModelProviderMistral'
           ollama: '#/components/schemas/AIGatewayModelProviderOllama'
           openai: '#/components/schemas/AIGatewayModelProviderOpenai'
@@ -105139,6 +107050,7 @@ components:
           vllm: '#/components/schemas/AIGatewayModelProviderVllm'
           xai: '#/components/schemas/AIGatewayModelProviderXai'
           sagemaker: '#/components/schemas/AIGatewayModelProviderSagemaker'
+          togetherai: '#/components/schemas/AIGatewayModelProviderTogetherai'
           typesafe: '#/components/schemas/AIGatewayModelProviderTypesafe'
       oneOf:
         - $ref: '#/components/schemas/AIGatewayModelProviderAnthropic'
@@ -105150,10 +107062,12 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelProviderDashscope'
         - $ref: '#/components/schemas/AIGatewayModelProviderDatabricks'
         - $ref: '#/components/schemas/AIGatewayModelProviderDeepseek'
+        - $ref: '#/components/schemas/AIGatewayModelProviderFireworks'
         - $ref: '#/components/schemas/AIGatewayModelProviderGemini'
         - $ref: '#/components/schemas/AIGatewayModelProviderHuggingface'
         - $ref: '#/components/schemas/AIGatewayModelProviderKimi'
         - $ref: '#/components/schemas/AIGatewayModelProviderLlama2'
+        - $ref: '#/components/schemas/AIGatewayModelProviderMeta'
         - $ref: '#/components/schemas/AIGatewayModelProviderMistral'
         - $ref: '#/components/schemas/AIGatewayModelProviderOllama'
         - $ref: '#/components/schemas/AIGatewayModelProviderOpenai'
@@ -105161,6 +107075,7 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelProviderVllm'
         - $ref: '#/components/schemas/AIGatewayModelProviderXai'
         - $ref: '#/components/schemas/AIGatewayModelProviderSagemaker'
+        - $ref: '#/components/schemas/AIGatewayModelProviderTogetherai'
         - $ref: '#/components/schemas/AIGatewayModelProviderTypesafe'
     AIGatewayModelProvider:
       type: object
@@ -105183,10 +107098,12 @@ components:
           dashscope: '#/components/schemas/AIGatewayModelProviderDashscope'
           databricks: '#/components/schemas/AIGatewayModelProviderDatabricks'
           deepseek: '#/components/schemas/AIGatewayModelProviderDeepseek'
+          fireworks: '#/components/schemas/AIGatewayModelProviderFireworks'
           gemini: '#/components/schemas/AIGatewayModelProviderGemini'
           huggingface: '#/components/schemas/AIGatewayModelProviderHuggingface'
           kimi: '#/components/schemas/AIGatewayModelProviderKimi'
           llama2: '#/components/schemas/AIGatewayModelProviderLlama2'
+          meta: '#/components/schemas/AIGatewayModelProviderMeta'
           mistral: '#/components/schemas/AIGatewayModelProviderMistral'
           ollama: '#/components/schemas/AIGatewayModelProviderOllama'
           openai: '#/components/schemas/AIGatewayModelProviderOpenai'
@@ -105194,6 +107111,7 @@ components:
           vllm: '#/components/schemas/AIGatewayModelProviderVllm'
           xai: '#/components/schemas/AIGatewayModelProviderXai'
           sagemaker: '#/components/schemas/AIGatewayModelProviderSagemaker'
+          togetherai: '#/components/schemas/AIGatewayModelProviderTogetherai'
           typesafe: '#/components/schemas/AIGatewayModelProviderTypesafe'
       oneOf:
         - $ref: '#/components/schemas/AIGatewayModelProviderAnthropic'
@@ -105205,10 +107123,12 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelProviderDashscope'
         - $ref: '#/components/schemas/AIGatewayModelProviderDatabricks'
         - $ref: '#/components/schemas/AIGatewayModelProviderDeepseek'
+        - $ref: '#/components/schemas/AIGatewayModelProviderFireworks'
         - $ref: '#/components/schemas/AIGatewayModelProviderGemini'
         - $ref: '#/components/schemas/AIGatewayModelProviderHuggingface'
         - $ref: '#/components/schemas/AIGatewayModelProviderKimi'
         - $ref: '#/components/schemas/AIGatewayModelProviderLlama2'
+        - $ref: '#/components/schemas/AIGatewayModelProviderMeta'
         - $ref: '#/components/schemas/AIGatewayModelProviderMistral'
         - $ref: '#/components/schemas/AIGatewayModelProviderOllama'
         - $ref: '#/components/schemas/AIGatewayModelProviderOpenai'
@@ -105216,6 +107136,7 @@ components:
         - $ref: '#/components/schemas/AIGatewayModelProviderVllm'
         - $ref: '#/components/schemas/AIGatewayModelProviderXai'
         - $ref: '#/components/schemas/AIGatewayModelProviderSagemaker'
+        - $ref: '#/components/schemas/AIGatewayModelProviderTogetherai'
         - $ref: '#/components/schemas/AIGatewayModelProviderTypesafe'
       required:
         - id
@@ -105286,6 +107207,16 @@ components:
               type: string
               default: anonymous
               readOnly: true
+            header_auth_schemes:
+              description: |-
+                An optional array of authentication schemes, such as `Bearer`. When set, the plugin only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                minLength: 1
+                type: string
+              x-min-runtime-version: '2.4'
             hide_credentials:
               description: 'An optional boolean value telling the plugin to show or hide the credential from the upstream service. If `true`, the plugin strips the credential from the request.'
               type: boolean
@@ -105346,6 +107277,217 @@ components:
                   description: 'When true (default), return 401 if no matching principal is found in Kong Identity. When false, allow the request to continue unauthenticated instead.'
                   type: boolean
                   default: true
+            principals_cache:
+              description: |-
+                Configuration for the shared Kong Identity principal cache. The shared cache lets gateway nodes use each other's Kong Identity answers.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              properties:
+                pepper:
+                  description: 'The secret key for the HMAC-SHA256 that names the entries in the shared principal cache. Use the same value on all plugin instances that share the cache. A Redis dump cannot be read back to credentials without this value. If you change the value, the shared cache starts empty.'
+                  type: string
+                  minLength: 32
+                  x-encrypted: true
+                  x-referenceable: true
+                redis:
+                  description: 'The Redis connection for the shared principal cache. If you do not set it, each node uses only its own cache.'
+                  type: object
+                  properties:
+                    cloud_authentication:
+                      description: Cloud auth related configs for connecting to a Cloud Provider's Redis instance.
+                      type: object
+                      properties:
+                        auth_provider:
+                          description: Auth providers to be used to authenticate to a Cloud Provider's Redis instance.
+                          type: string
+                          enum:
+                            - aws
+                            - azure
+                            - gcp
+                          x-referenceable: true
+                          x-speakeasy-unknown-values: allow
+                        aws_access_key_id:
+                          description: AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_assume_role_arn:
+                          description: The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_cache_name:
+                          description: The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_is_serverless:
+                          description: This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.
+                          type: boolean
+                          default: true
+                        aws_region:
+                          description: The region of the AWS ElastiCache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_role_session_name:
+                          description: The session name for the temporary credentials when assuming the IAM role.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_secret_access_key:
+                          description: AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_id:
+                          description: Azure Client ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_secret:
+                          description: Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_tenant_id:
+                          description: Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        gcp_service_account_json:
+                          description: GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                    cluster_max_redirections:
+                      description: Maximum retry attempts for redirection.
+                      type: integer
+                      default: 5
+                    cluster_nodes:
+                      description: Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          ip:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    connect_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    connection_is_proxied:
+                      description: 'If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.'
+                      type: boolean
+                      default: false
+                    database:
+                      description: Database to use for the Redis connection when using the `redis` strategy
+                      type: integer
+                      default: 0
+                    host:
+                      description: 'A string representing a host name, such as example.com.'
+                      type: string
+                      default: 127.0.0.1
+                      x-referenceable: true
+                    keepalive_backlog:
+                      description: 'Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`.'
+                      type: integer
+                      maximum: 2147483646
+                      minimum: 0
+                    keepalive_pool_size:
+                      description: 'The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn''t specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.'
+                      type: integer
+                      default: 256
+                      maximum: 2147483646
+                      minimum: 1
+                    password:
+                      description: 'Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    port:
+                      description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                      type: integer
+                      default: 6379
+                      maximum: 65535
+                      minimum: 0
+                      x-referenceable: true
+                    read_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    send_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    sentinel_master:
+                      description: Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
+                      type: string
+                    sentinel_nodes:
+                      description: Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          host:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    sentinel_password:
+                      description: 'Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    sentinel_role:
+                      description: Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+                      type: string
+                      enum:
+                        - any
+                        - master
+                        - slave
+                      x-speakeasy-unknown-values: allow
+                    sentinel_username:
+                      description: 'Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won''t be performed. This requires Redis v6.2.0+.'
+                      type: string
+                      x-referenceable: true
+                    server_name:
+                      description: A string representing an SNI (server name indication) value for TLS.
+                      type: string
+                      x-referenceable: true
+                    ssl:
+                      description: 'If set to true, uses SSL to connect to Redis.'
+                      type: boolean
+                      default: false
+                    ssl_verify:
+                      description: 'If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.'
+                      type: boolean
+                      default: true
+                    username:
+                      description: 'Username to use for Redis connections. If undefined, ACL authentication won''t be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.'
+                      type: string
+                      x-referenceable: true
+              x-min-runtime-version: '2.4'
             realm:
               description: When authentication fails the plugin sends `WWW-Authenticate` header with `realm` attribute value.
               type: string
@@ -106421,6 +108563,53 @@ components:
               description: Configuration for Kong Identity principal hydration after token verification.
               type: object
               properties:
+                actors:
+                  description: |-
+                    Resolve the entities that act on behalf of the subject (for example an AI agent or a workload) as Kong Identity principals. Kong exposes them with `kong.client.get_actors()`. Requires principals.enabled.
+
+                    **Requires a minimum runtime version of `2.4`**.
+                  type: object
+                  properties:
+                    enabled:
+                      description: 'When true, resolve the actors named by sources after the subject principal is found.'
+                      type: boolean
+                      default: false
+                    principal_by:
+                      description: 'Custom identity name for the actor lookups. When absent, principals.principal_by applies.'
+                      type: string
+                      minLength: 1
+                    sources:
+                      description: Ordered list of places to find actors. The order of the sources is the order of the actors. A source that finds nothing in the token adds no actor.
+                      type: array
+                      items:
+                        properties:
+                          claim:
+                            description: Path of the claim that holds the actor identifier. Required for `claim`. Not allowed for the other types.
+                            type: array
+                            items:
+                              minLength: 1
+                              type: string
+                            minItems: 1
+                          max_depth:
+                            description: Maximum number of `act` levels to resolve. Used by `act_chain` only. Other source types ignore it.
+                            type: integer
+                            default: 5
+                            maximum: 10
+                            minimum: 1
+                          type:
+                            description: '`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693). A verified `act.iss` at a level selects the issuer of that actor lookup. A level with no `act.iss` uses the token issuer.'
+                            type: string
+                            enum:
+                              - act_chain
+                              - claim
+                              - client_id
+                            x-speakeasy-unknown-values: allow
+                        required:
+                          - type
+                        type: object
+                      maxItems: 5
+                      minItems: 1
+                  x-min-runtime-version: '2.4'
                 directory:
                   description: The Kong Identity directory instance to look up against.
                   type: string
@@ -106472,6 +108661,20 @@ components:
                     minLength: 1
                     type: string
                   minItems: 1
+            principals_cache:
+              description: |-
+                Configuration for the shared Kong Identity principal cache. The shared cache lets gateway nodes use each other's Kong Identity answers.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              properties:
+                pepper:
+                  description: 'The secret key for the HMAC-SHA256 that names the entries in the shared principal cache. Use the same value on all plugin instances that share the cache. A Redis dump cannot be read back to credentials without this value. If you change the value, the shared cache starts empty.'
+                  type: string
+                  minLength: 32
+                  x-encrypted: true
+                  x-referenceable: true
+              x-min-runtime-version: '2.4'
             proof_of_possession_auth_methods_validation:
               description: 'If set to true, only the auth_methods that are compatible with Proof of Possession (PoP) can be configured when PoP is enabled. If set to false, all auth_methods will be configurable and PoP checks will be silently skipped for those auth_methods that are not compatible with PoP.'
               type: boolean
@@ -107568,6 +109771,16 @@ components:
               type: string
               default: anonymous
               readOnly: true
+            header_auth_schemes:
+              description: |-
+                An optional array of authentication schemes, such as `Bearer`. When set, the plugin only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: array
+              items:
+                minLength: 1
+                type: string
+              x-min-runtime-version: '2.4'
             hide_credentials:
               description: 'An optional boolean value telling the plugin to show or hide the credential from the upstream service. If `true`, the plugin strips the credential from the request.'
               type: boolean
@@ -107628,6 +109841,220 @@ components:
                   description: 'When true (default), return 401 if no matching principal is found in Kong Identity. When false, allow the request to continue unauthenticated instead.'
                   type: boolean
                   default: true
+            principals_cache:
+              description: |-
+                Shared Redis cache for Kong Identity principal lookups.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              additionalProperties: false
+              properties:
+                pepper:
+                  description: |
+                    The secret key for the HMAC-SHA256 that names the entries in the shared principal cache.
+                  type: string
+                  minLength: 32
+                  writeOnly: true
+                  x-encrypted: true
+                  x-referenceable: true
+                redis:
+                  description: 'The Redis connection for the shared principal cache. If you do not set it, each node uses only its own cache.'
+                  type: object
+                  properties:
+                    cloud_authentication:
+                      description: Cloud auth related configs for connecting to a Cloud Provider's Redis instance.
+                      type: object
+                      properties:
+                        auth_provider:
+                          description: Auth providers to be used to authenticate to a Cloud Provider's Redis instance.
+                          type: string
+                          enum:
+                            - aws
+                            - azure
+                            - gcp
+                          x-referenceable: true
+                          x-speakeasy-unknown-values: allow
+                        aws_access_key_id:
+                          description: AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_assume_role_arn:
+                          description: The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_cache_name:
+                          description: The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_is_serverless:
+                          description: This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.
+                          type: boolean
+                          default: true
+                        aws_region:
+                          description: The region of the AWS ElastiCache cluster when `auth_provider` is set to `aws`.
+                          type: string
+                          x-referenceable: true
+                        aws_role_session_name:
+                          description: The session name for the temporary credentials when assuming the IAM role.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        aws_secret_access_key:
+                          description: AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_id:
+                          description: Azure Client ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_client_secret:
+                          description: Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        azure_tenant_id:
+                          description: Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                        gcp_service_account_json:
+                          description: GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.
+                          type: string
+                          x-encrypted: true
+                          x-referenceable: true
+                    cluster_max_redirections:
+                      description: Maximum retry attempts for redirection.
+                      type: integer
+                      default: 5
+                    cluster_nodes:
+                      description: Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          ip:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    connect_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    connection_is_proxied:
+                      description: 'If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.'
+                      type: boolean
+                      default: false
+                    database:
+                      description: Database to use for the Redis connection when using the `redis` strategy
+                      type: integer
+                      default: 0
+                    host:
+                      description: 'A string representing a host name, such as example.com.'
+                      type: string
+                      default: 127.0.0.1
+                      x-referenceable: true
+                    keepalive_backlog:
+                      description: 'Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`.'
+                      type: integer
+                      maximum: 2147483646
+                      minimum: 0
+                    keepalive_pool_size:
+                      description: 'The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn''t specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.'
+                      type: integer
+                      default: 256
+                      maximum: 2147483646
+                      minimum: 1
+                    password:
+                      description: 'Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    port:
+                      description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                      type: integer
+                      default: 6379
+                      maximum: 65535
+                      minimum: 0
+                      x-referenceable: true
+                    read_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    send_timeout:
+                      description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                      type: integer
+                      default: 2000
+                      maximum: 2147483646
+                      minimum: 0
+                    sentinel_master:
+                      description: Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
+                      type: string
+                    sentinel_nodes:
+                      description: Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
+                      type: array
+                      items:
+                        properties:
+                          host:
+                            description: 'A string representing a host name, such as example.com.'
+                            type: string
+                            default: 127.0.0.1
+                          port:
+                            description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                            type: integer
+                            default: 6379
+                            maximum: 65535
+                            minimum: 0
+                        type: object
+                      minItems: 1
+                    sentinel_password:
+                      description: 'Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.'
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    sentinel_role:
+                      description: Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+                      type: string
+                      enum:
+                        - any
+                        - master
+                        - slave
+                      x-speakeasy-unknown-values: allow
+                    sentinel_username:
+                      description: 'Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won''t be performed. This requires Redis v6.2.0+.'
+                      type: string
+                      x-referenceable: true
+                    server_name:
+                      description: A string representing an SNI (server name indication) value for TLS.
+                      type: string
+                      x-referenceable: true
+                    ssl:
+                      description: 'If set to true, uses SSL to connect to Redis.'
+                      type: boolean
+                      default: false
+                    ssl_verify:
+                      description: 'If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.'
+                      type: boolean
+                      default: true
+                    username:
+                      description: 'Username to use for Redis connections. If undefined, ACL authentication won''t be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.'
+                      type: string
+                      x-referenceable: true
+              x-min-runtime-version: '2.4'
             realm:
               description: When authentication fails the plugin sends `WWW-Authenticate` header with `realm` attribute value.
               type: string
@@ -108720,6 +111147,53 @@ components:
               description: Configuration for Kong Identity principal hydration after token verification.
               type: object
               properties:
+                actors:
+                  description: |-
+                    Resolve the entities that act on behalf of the subject (for example an AI agent or a workload) as Kong Identity principals. Kong exposes them with `kong.client.get_actors()`. Requires principals.enabled.
+
+                    **Requires a minimum runtime version of `2.4`**.
+                  type: object
+                  properties:
+                    enabled:
+                      description: 'When true, resolve the actors named by sources after the subject principal is found.'
+                      type: boolean
+                      default: false
+                    principal_by:
+                      description: 'Custom identity name for the actor lookups. When absent, principals.principal_by applies.'
+                      type: string
+                      minLength: 1
+                    sources:
+                      description: Ordered list of places to find actors. The order of the sources is the order of the actors. A source that finds nothing in the token adds no actor.
+                      type: array
+                      items:
+                        properties:
+                          claim:
+                            description: Path of the claim that holds the actor identifier. Required for `claim`. Not allowed for the other types.
+                            type: array
+                            items:
+                              minLength: 1
+                              type: string
+                            minItems: 1
+                          max_depth:
+                            description: Maximum number of `act` levels to resolve. Used by `act_chain` only. Other source types ignore it.
+                            type: integer
+                            default: 5
+                            maximum: 10
+                            minimum: 1
+                          type:
+                            description: '`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693). A verified `act.iss` at a level selects the issuer of that actor lookup. A level with no `act.iss` uses the token issuer.'
+                            type: string
+                            enum:
+                              - act_chain
+                              - claim
+                              - client_id
+                            x-speakeasy-unknown-values: allow
+                        required:
+                          - type
+                        type: object
+                      maxItems: 5
+                      minItems: 1
+                  x-min-runtime-version: '2.4'
                 directory:
                   description: The Kong Identity directory instance to look up against.
                   type: string
@@ -108771,6 +111245,23 @@ components:
                     minLength: 1
                     type: string
                   minItems: 1
+            principals_cache:
+              description: |-
+                Shared Redis cache for Kong Identity principal lookups.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              additionalProperties: false
+              properties:
+                pepper:
+                  description: |
+                    The secret key for the HMAC-SHA256 that names the entries in the shared principal cache.
+                  type: string
+                  minLength: 32
+                  writeOnly: true
+                  x-encrypted: true
+                  x-referenceable: true
+              x-min-runtime-version: '2.4'
             proof_of_possession_auth_methods_validation:
               description: 'If set to true, only the auth_methods that are compatible with Proof of Possession (PoP) can be configured when PoP is enabled. If set to false, all auth_methods will be configurable and PoP checks will be silently skipped for those auth_methods that are not compatible with PoP.'
               type: boolean
@@ -109828,6 +112319,16 @@ components:
         anonymous:
           description: 'An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails. If empty (default null), the request will fail with an authentication failure `4xx`.'
           type: string
+        header_auth_schemes:
+          description: |-
+            An optional array of authentication schemes, such as `Bearer`. When set, the plugin only accepts a header value that starts with one of the schemes followed by a space, and uses the rest of the value as the key. Applies to headers only.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: array
+          items:
+            minLength: 1
+            type: string
+          x-min-runtime-version: '2.4'
         hide_credentials:
           description: 'An optional boolean value telling the plugin to show or hide the credential from the upstream service. If `true`, the plugin strips the credential from the request.'
           type: boolean
@@ -109887,6 +112388,217 @@ components:
               description: 'When true (default), return 401 if no matching principal is found in Kong Identity. When false, allow the request to continue unauthenticated instead.'
               type: boolean
               default: true
+        principals_cache:
+          description: |-
+            Configuration for the shared Kong Identity principal cache. The shared cache lets gateway nodes use each other's Kong Identity answers.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: object
+          properties:
+            pepper:
+              description: 'The secret key for the HMAC-SHA256 that names the entries in the shared principal cache. Use the same value on all plugin instances that share the cache. A Redis dump cannot be read back to credentials without this value. If you change the value, the shared cache starts empty.'
+              type: string
+              minLength: 32
+              x-encrypted: true
+              x-referenceable: true
+            redis:
+              description: 'The Redis connection for the shared principal cache. If you do not set it, each node uses only its own cache.'
+              type: object
+              properties:
+                cloud_authentication:
+                  description: Cloud auth related configs for connecting to a Cloud Provider's Redis instance.
+                  type: object
+                  properties:
+                    auth_provider:
+                      description: Auth providers to be used to authenticate to a Cloud Provider's Redis instance.
+                      type: string
+                      enum:
+                        - aws
+                        - azure
+                        - gcp
+                      x-referenceable: true
+                      x-speakeasy-unknown-values: allow
+                    aws_access_key_id:
+                      description: AWS Access Key ID to be used for authentication when `auth_provider` is set to `aws`.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    aws_assume_role_arn:
+                      description: The ARN of the IAM role to assume for generating ElastiCache IAM authentication tokens.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    aws_cache_name:
+                      description: The name of the AWS Elasticache cluster when `auth_provider` is set to `aws`.
+                      type: string
+                      x-referenceable: true
+                    aws_is_serverless:
+                      description: This flag specifies whether the cluster is serverless when auth_provider is set to `aws`.
+                      type: boolean
+                      default: true
+                    aws_region:
+                      description: The region of the AWS ElastiCache cluster when `auth_provider` is set to `aws`.
+                      type: string
+                      x-referenceable: true
+                    aws_role_session_name:
+                      description: The session name for the temporary credentials when assuming the IAM role.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    aws_secret_access_key:
+                      description: AWS Secret Access Key to be used for authentication when `auth_provider` is set to `aws`.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    azure_client_id:
+                      description: Azure Client ID to be used for authentication when `auth_provider` is set to `azure`.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    azure_client_secret:
+                      description: Azure Client Secret to be used for authentication when `auth_provider` is set to `azure`.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    azure_tenant_id:
+                      description: Azure Tenant ID to be used for authentication when `auth_provider` is set to `azure`.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                    gcp_service_account_json:
+                      description: GCP Service Account JSON to be used for authentication when `auth_provider` is set to `gcp`.
+                      type: string
+                      x-encrypted: true
+                      x-referenceable: true
+                cluster_max_redirections:
+                  description: Maximum retry attempts for redirection.
+                  type: integer
+                  default: 5
+                cluster_nodes:
+                  description: Cluster addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Cluster. The minimum length of the array is 1 element.
+                  type: array
+                  items:
+                    properties:
+                      ip:
+                        description: 'A string representing a host name, such as example.com.'
+                        type: string
+                        default: 127.0.0.1
+                      port:
+                        description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                        type: integer
+                        default: 6379
+                        maximum: 65535
+                        minimum: 0
+                    type: object
+                  minItems: 1
+                connect_timeout:
+                  description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                  type: integer
+                  default: 2000
+                  maximum: 2147483646
+                  minimum: 0
+                connection_is_proxied:
+                  description: 'If the connection to Redis is proxied (e.g. Envoy), set it `true`. Set the `host` and `port` to point to the proxy address.'
+                  type: boolean
+                  default: false
+                database:
+                  description: Database to use for the Redis connection when using the `redis` strategy
+                  type: integer
+                  default: 0
+                host:
+                  description: 'A string representing a host name, such as example.com.'
+                  type: string
+                  default: 127.0.0.1
+                  x-referenceable: true
+                keepalive_backlog:
+                  description: 'Limits the total number of opened connections for a pool. If the connection pool is full, connection queues above the limit go into the backlog queue. If the backlog queue is full, subsequent connect operations fail and return `nil`. Queued operations (subject to set timeouts) resume once the number of connections in the pool is less than `keepalive_pool_size`. If latency is high or throughput is low, try increasing this value. Empirically, this value is larger than `keepalive_pool_size`.'
+                  type: integer
+                  maximum: 2147483646
+                  minimum: 0
+                keepalive_pool_size:
+                  description: 'The size limit for every cosocket connection pool associated with every remote server, per worker process. If neither `keepalive_pool_size` nor `keepalive_backlog` is specified, no pool is created. If `keepalive_pool_size` isn''t specified but `keepalive_backlog` is specified, then the pool uses the default value. Try to increase (e.g. 512) this value if latency is high or throughput is low.'
+                  type: integer
+                  default: 256
+                  maximum: 2147483646
+                  minimum: 1
+                password:
+                  description: 'Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.'
+                  type: string
+                  x-encrypted: true
+                  x-referenceable: true
+                port:
+                  description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                  type: integer
+                  default: 6379
+                  maximum: 65535
+                  minimum: 0
+                  x-referenceable: true
+                read_timeout:
+                  description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                  type: integer
+                  default: 2000
+                  maximum: 2147483646
+                  minimum: 0
+                send_timeout:
+                  description: An integer representing a timeout in milliseconds. Must be between 0 and 2^31-2.
+                  type: integer
+                  default: 2000
+                  maximum: 2147483646
+                  minimum: 0
+                sentinel_master:
+                  description: Sentinel master to use for Redis connections. Defining this value implies using Redis Sentinel.
+                  type: string
+                sentinel_nodes:
+                  description: Sentinel node addresses to use for Redis connections when the `redis` strategy is defined. Defining this field implies using a Redis Sentinel. The minimum length of the array is 1 element.
+                  type: array
+                  items:
+                    properties:
+                      host:
+                        description: 'A string representing a host name, such as example.com.'
+                        type: string
+                        default: 127.0.0.1
+                      port:
+                        description: 'An integer representing a port number between 0 and 65535, inclusive.'
+                        type: integer
+                        default: 6379
+                        maximum: 65535
+                        minimum: 0
+                    type: object
+                  minItems: 1
+                sentinel_password:
+                  description: 'Sentinel password to authenticate with a Redis Sentinel instance. If undefined, no AUTH commands are sent to Redis Sentinels.'
+                  type: string
+                  x-encrypted: true
+                  x-referenceable: true
+                sentinel_role:
+                  description: Sentinel role to use for Redis connections when the `redis` strategy is defined. Defining this value implies using Redis Sentinel.
+                  type: string
+                  enum:
+                    - any
+                    - master
+                    - slave
+                  x-speakeasy-unknown-values: allow
+                sentinel_username:
+                  description: 'Sentinel username to authenticate with a Redis Sentinel instance. If undefined, ACL authentication won''t be performed. This requires Redis v6.2.0+.'
+                  type: string
+                  x-referenceable: true
+                server_name:
+                  description: A string representing an SNI (server name indication) value for TLS.
+                  type: string
+                  x-referenceable: true
+                ssl:
+                  description: 'If set to true, uses SSL to connect to Redis.'
+                  type: boolean
+                  default: false
+                ssl_verify:
+                  description: 'If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_trusted_certificate` in `kong.conf` to specify the CA (or server) certificate used by your Redis server. You may also need to configure `lua_ssl_verify_depth` accordingly.'
+                  type: boolean
+                  default: true
+                username:
+                  description: 'Username to use for Redis connections. If undefined, ACL authentication won''t be performed. This requires Redis v6.0.0+. To be compatible with Redis v5.x.y, you can set it to `default`.'
+                  type: string
+                  x-referenceable: true
+          x-min-runtime-version: '2.4'
         realm:
           description: When authentication fails the plugin sends `WWW-Authenticate` header with `realm` attribute value.
           type: string
@@ -110909,6 +113621,53 @@ components:
           description: Configuration for Kong Identity principal hydration after token verification.
           type: object
           properties:
+            actors:
+              description: |-
+                Resolve the entities that act on behalf of the subject (for example an AI agent or a workload) as Kong Identity principals. Kong exposes them with `kong.client.get_actors()`. Requires principals.enabled.
+
+                **Requires a minimum runtime version of `2.4`**.
+              type: object
+              properties:
+                enabled:
+                  description: 'When true, resolve the actors named by sources after the subject principal is found.'
+                  type: boolean
+                  default: false
+                principal_by:
+                  description: 'Custom identity name for the actor lookups. When absent, principals.principal_by applies.'
+                  type: string
+                  minLength: 1
+                sources:
+                  description: Ordered list of places to find actors. The order of the sources is the order of the actors. A source that finds nothing in the token adds no actor.
+                  type: array
+                  items:
+                    properties:
+                      claim:
+                        description: Path of the claim that holds the actor identifier. Required for `claim`. Not allowed for the other types.
+                        type: array
+                        items:
+                          minLength: 1
+                          type: string
+                        minItems: 1
+                      max_depth:
+                        description: Maximum number of `act` levels to resolve. Used by `act_chain` only. Other source types ignore it.
+                        type: integer
+                        default: 5
+                        maximum: 10
+                        minimum: 1
+                      type:
+                        description: '`client_id` uses the client id that the plugin selected for the request. `claim` uses the value of the claim in `claim`. `act_chain` uses `act.sub`, `act.act.sub`, and so on (RFC 8693). A verified `act.iss` at a level selects the issuer of that actor lookup. A level with no `act.iss` uses the token issuer.'
+                        type: string
+                        enum:
+                          - act_chain
+                          - claim
+                          - client_id
+                        x-speakeasy-unknown-values: allow
+                    required:
+                      - type
+                    type: object
+                  maxItems: 5
+                  minItems: 1
+              x-min-runtime-version: '2.4'
             directory:
               description: The Kong Identity directory instance to look up against.
               type: string
@@ -110959,6 +113718,20 @@ components:
                 minLength: 1
                 type: string
               minItems: 1
+        principals_cache:
+          description: |-
+            Configuration for the shared Kong Identity principal cache. The shared cache lets gateway nodes use each other's Kong Identity answers.
+
+            **Requires a minimum runtime version of `2.4`**.
+          type: object
+          properties:
+            pepper:
+              description: 'The secret key for the HMAC-SHA256 that names the entries in the shared principal cache. Use the same value on all plugin instances that share the cache. A Redis dump cannot be read back to credentials without this value. If you change the value, the shared cache starts empty.'
+              type: string
+              minLength: 32
+              x-encrypted: true
+              x-referenceable: true
+          x-min-runtime-version: '2.4'
         proof_of_possession_auth_methods_validation:
           description: 'If set to true, only the auth_methods that are compatible with Proof of Possession (PoP) can be configured when PoP is enabled. If set to false, all auth_methods will be configurable and PoP checks will be silently skipped for those auth_methods that are not compatible with PoP.'
           type: boolean
@@ -129291,7 +132064,7 @@ components:
                 type: boolean
                 default: false
               theme_name:
-                description: 'Name of the theme to use for the default content created upon creation of this portal. Must match an available theme name; if omitted or unrecognized, the default theme is used. Only applies when `create_default_content` is true.'
+                description: 'Name of the theme to use for the default content created upon creation of this portal. Must match an available theme name; if omitted or unrecognized, the default theme is used.'
                 type: string
             additionalProperties: false
             required:
@@ -139214,9 +141987,9 @@ x-input-schemas:
     version: 0.12.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.27
+    version: 2.4.30
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
-    x-latest-public-runtime-version: '2.3'
+    x-latest-public-runtime-version: '2.4'
   - title: Konnect Analytics Dashboards
     version: 2.4.0
     path: src/konnect/definitions/analytics-dashboards/v2/openapi.yaml
@@ -139243,7 +142016,7 @@ x-input-schemas:
     version: 3.15.0
     path: src/konnect/definitions/identity/v3/openapi.yaml
   - title: Konnect Kong Identity admin api
-    version: 1.41.1
+    version: 1.42.1
     path: src/konnect/definitions/kong-identity/v2/openapi.yaml
   - title: Konnect Context Mesh
     version: 1.49.0
@@ -139255,17 +142028,17 @@ x-input-schemas:
     version: 1.6.0
     path: src/konnect/definitions/metering-and-billing/v3/openapi.yaml
   - title: Konnect Model Instances
-    version: 1.10.0
+    version: 1.14.0
     path: src/konnect/definitions/model-instances/v1/openapi.yaml
   - title: Konnect Notification Hub
     version: 1.2.2
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.23.0
+    version: 3.23.2
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
     path: src/konnect/definitions/service-catalog/v1/openapi.yaml
   - title: Konnect Sliver
-    version: 1.12.0
+    version: 1.13.0
     path: src/konnect/definitions/sliver/v1/openapi.yaml
