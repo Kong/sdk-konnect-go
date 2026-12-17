@@ -6711,6 +6711,90 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       tags:
         - AI Gateway Policies
+  '/v1/ai-gateways/{gatewayId}/settings':
+    parameters:
+      - $ref: '#/components/parameters/AIGatewayId'
+    get:
+      operationId: get-ai-gateway-settings
+      summary: Get AI Gateway Settings
+      description: |
+        Returns the settings of an AI Gateway.
+
+        By default, only the settings that have been set are returned. If no settings have been set,
+        an empty document is returned. Use `view=effective` to return every setting, with the
+        default value for each setting that has not been set.
+      parameters:
+        - $ref: '#/components/parameters/AIGatewaySettingsView'
+      responses:
+        '200':
+          $ref: '#/components/responses/AIGatewaySettingsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      tags:
+        - AI Gateway Settings
+    put:
+      operationId: update-ai-gateway-settings
+      summary: Update AI Gateway Settings
+      description: |
+        Replaces the settings of an AI Gateway. A setting that is omitted from the request is unset
+        and takes its default value.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAIGatewaySettingsRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AIGatewaySettingsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      tags:
+        - AI Gateway Settings
+    patch:
+      operationId: patch-ai-gateway-settings
+      summary: Patch AI Gateway Settings
+      description: |
+        Partially updates the settings of an AI Gateway. Each top-level property included in the
+        request body replaces the stored value in full. Top-level properties that are omitted keep
+        their stored value. Set a property to `null` to unset it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchAIGatewaySettingsRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AIGatewaySettingsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      tags:
+        - AI Gateway Settings
   '/v1/ai-gateways/{gatewayId}/snis':
     parameters:
       - $ref: '#/components/parameters/AIGatewayId'
@@ -34496,6 +34580,21 @@ components:
       description: The unique ID or name of the AI Gateway policy.
       schema:
         $ref: '#/components/schemas/AIGatewayEntityIdentifier'
+    AIGatewaySettingsView:
+      name: view
+      in: query
+      required: false
+      description: |
+        Selects which settings are returned.
+        - `stored`: only the settings that have been set.
+        - `effective`: every setting, with the default value for each setting that has not been set.
+      schema:
+        type: string
+        default: stored
+        enum:
+          - stored
+          - effective
+        x-speakeasy-unknown-values: allow
     AIGatewaySNIIdOrName:
       name: sniIdOrName
       in: path
@@ -112431,6 +112530,148 @@ components:
         - created_at
         - updated_at
       title: AIGatewayAuthStrategyOpenIDConnectConfig
+    AIGatewaySettingsObservability:
+      description: |-
+        Observability for all traffic of the AI Gateway. Traces, access logs and captured payloads
+        are sent to Konnect.
+
+        **Requires a minimum runtime version of `2.4`**.
+      type: object
+      properties:
+        access_logs:
+          $ref: '#/components/schemas/AIGatewaySettingsObservabilityAccessLogs'
+        payload_capture:
+          $ref: '#/components/schemas/AIGatewaySettingsObservabilityPayloadCapture'
+      additionalProperties: false
+      nullable: true
+      title: AIGatewaySettingsObservability
+      x-min-runtime-version: '2.4'
+    AIGatewaySettingsObservabilityAccessLogs:
+      description: Access logs for all traffic of the AI Gateway.
+      type: object
+      properties:
+        enabled:
+          description: Whether access logs are recorded.
+          type: boolean
+          example: true
+          default: false
+      additionalProperties: false
+      title: AIGatewaySettingsObservabilityAccessLogs
+    AIGatewaySettingsObservabilityPayloadCapture:
+      description: |
+        Payload capture for all traffic of the AI Gateway. It adds to the payload logging of models,
+        agents and MCP servers: a payload is captured when the entity that serves the request logs
+        payloads, or when payload capture is enabled and the request matches `sampling_rule`.
+      type: object
+      properties:
+        enabled:
+          description: Whether request payloads are captured.
+          type: boolean
+          example: true
+          default: false
+        sampling_rule:
+          description: |
+            A CEL boolean expression evaluated against the request context, with the same variables
+            as the `allow_when` and `deny_when` access rules. Only requests that match the expression
+            are captured. If omitted, every request is captured.
+          type: string
+          example: consumer.username == 'support-bot'
+          maxLength: 1024
+          minLength: 1
+          x-expression:
+            type: boolean
+      additionalProperties: false
+      title: AIGatewaySettingsObservabilityPayloadCapture
+    AIGatewaySettingsBudgetStatus:
+      description: |-
+        Budget status information for the callers of the AI Gateway. When exposed, a caller can
+        use their own credential to read the spend recorded for them and the budgets that apply to
+        them. A caller can only read their own information.
+
+        **Requires a minimum runtime version of `2.4`**.
+      type: object
+      properties:
+        exposed:
+          description: Whether callers can read their spend and budgets from the AI Gateway.
+          type: boolean
+          example: true
+          default: false
+      additionalProperties: false
+      nullable: true
+      title: AIGatewaySettingsBudgetStatus
+      x-min-runtime-version: '2.4'
+    AIGatewaySettingsAccessPolicyEngine:
+      description: |-
+        The access policy engine for all traffic of the AI Gateway. When enabled, the access
+        policies of the organization are evaluated on every request of the AI Gateway.
+
+        **Requires a minimum runtime version of `2.4`**.
+      type: object
+      properties:
+        enabled:
+          description: Whether access policies are evaluated on every request.
+          type: boolean
+          example: true
+          default: false
+      additionalProperties: false
+      nullable: true
+      title: AIGatewaySettingsAccessPolicyEngine
+      x-min-runtime-version: '2.4'
+    UpdateAIGatewaySettingsRequest:
+      description: |
+        Settings that apply to all traffic of an AI Gateway. Settings are grouped into records.
+        Each record and each field in a record is optional and has a default value.
+      type: object
+      properties:
+        observability:
+          $ref: '#/components/schemas/AIGatewaySettingsObservability'
+        budget_status:
+          $ref: '#/components/schemas/AIGatewaySettingsBudgetStatus'
+        access_policy_engine:
+          $ref: '#/components/schemas/AIGatewaySettingsAccessPolicyEngine'
+        labels:
+          $ref: '#/components/schemas/PublicLabels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+    PatchAIGatewaySettingsRequest:
+      description: |
+        Settings that apply to all traffic of an AI Gateway. Settings are grouped into records.
+        Each record and each field in a record is optional and has a default value.
+      type: object
+      properties:
+        observability:
+          $ref: '#/components/schemas/AIGatewaySettingsObservability'
+        budget_status:
+          $ref: '#/components/schemas/AIGatewaySettingsBudgetStatus'
+        access_policy_engine:
+          $ref: '#/components/schemas/AIGatewaySettingsAccessPolicyEngine'
+        labels:
+          $ref: '#/components/schemas/PublicLabels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+      additionalProperties: false
+    AIGatewaySettings:
+      description: |
+        Settings that apply to all traffic of an AI Gateway. Settings are grouped into records.
+        Each record and each field in a record is optional and has a default value.
+      type: object
+      properties:
+        observability:
+          $ref: '#/components/schemas/AIGatewaySettingsObservability'
+        budget_status:
+          $ref: '#/components/schemas/AIGatewaySettingsBudgetStatus'
+        access_policy_engine:
+          $ref: '#/components/schemas/AIGatewaySettingsAccessPolicyEngine'
+        labels:
+          $ref: '#/components/schemas/PublicLabels'
+        managed_by:
+          $ref: '#/components/schemas/ManagedBy'
+        created_at:
+          $ref: '#/components/schemas/CreatedAt'
+        updated_at:
+          $ref: '#/components/schemas/UpdatedAt'
+      additionalProperties: false
     PublicLabels:
       description: |
         Public labels store information about an entity that can be used for filtering a list of objects.
@@ -141422,6 +141663,12 @@ components:
               - agents
               - models
               - mcp_servers
+    AIGatewaySettingsResponse:
+      description: The settings of the AI Gateway.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AIGatewaySettings'
     MCPServerSignalsResponse:
       description: The MCP server signals response.
       content:
@@ -142499,6 +142746,8 @@ tags:
     description: MCP Servers that expose tools for AI Gateway integrations.
   - name: AI Gateway Model Providers
     description: Model providers that define the backend AI service connections for the AI Gateway.
+  - name: AI Gateway Settings
+    description: Settings that apply to all traffic of an AI Gateway.
   - name: Context Interfaces
   - name: Context Sources
   - name: Context Source Mappings
@@ -142663,7 +142912,7 @@ x-input-schemas:
     version: 0.12.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.30
+    version: 2.4.31
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.4'
   - title: Konnect Analytics Dashboards
