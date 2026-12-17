@@ -13188,40 +13188,7 @@ paths:
             - `labels.<key>`: exact match on a specific label key. Example: `filter[labels.env]="prod"`
           required: false
           schema:
-            type: object
-            properties:
-              display_name:
-                $ref: '#/components/schemas/LegacyStringFieldFilter'
-              id:
-                $ref: '#/components/schemas/StringFieldEqualsFilter'
-              anchor_id:
-                description: 'Filter using **one** of the following operators: `eq`, `neq`'
-                type: object
-                additionalProperties: false
-                properties:
-                  eq:
-                    description: The field exactly matches the provided value.
-                    type: string
-                  neq:
-                    description: The field does not match the provided value.
-                    type: string
-              anchor_type:
-                description: 'Filter using **one** of the following operators: `eq`, `oeq`'
-                type: object
-                additionalProperties: false
-                properties:
-                  eq:
-                    description: The field exactly matches the provided value.
-                    type: string
-                  oeq:
-                    description: The field matches any of the provided values.
-                    type: string
-              effect:
-                $ref: '#/components/schemas/StringFieldEqualsFilter'
-              labels:
-                type: object
-                additionalProperties:
-                  $ref: '#/components/schemas/StringFieldEqualsFilter'
+            $ref: '#/components/schemas/KongAclFilterParameters'
           explode: true
           style: deepObject
       responses:
@@ -122970,6 +122937,42 @@ components:
           maxItems: 10
           minItems: 1
       additionalProperties: false
+    KongAclFilterParameters:
+      description: Filters for the ACL listing.
+      type: object
+      properties:
+        display_name:
+          $ref: '#/components/schemas/LegacyStringFieldFilter'
+        id:
+          $ref: '#/components/schemas/StringFieldEqualsFilter'
+        anchor_id:
+          description: 'Filter using **one** of the following operators: `eq`, `neq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            neq:
+              description: The field does not match the provided value.
+              type: string
+        anchor_type:
+          description: 'Filter using **one** of the following operators: `eq`, `oeq`'
+          type: object
+          additionalProperties: false
+          properties:
+            eq:
+              description: The field exactly matches the provided value.
+              type: string
+            oeq:
+              description: The field matches any of the provided values.
+              type: string
+        effect:
+          $ref: '#/components/schemas/StringFieldEqualsFilter'
+        labels:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/StringFieldEqualsFilter'
     AclEffect:
       description: |
         Whether the ACL allows or denies access to the matched resources. An `allow` ACL generates a CEDAR `permit` policy, a `deny` ACL generates a `forbid` policy. The ACL's effect is distinct from the CEDAR `action` it guards (`CallModel` for models; `CallTool` for tools and `Connect` for an MCP server's session), which the ACL does not choose. For a request the gateway enforces ACLs on — model calls, and MCP requests when MCP enforcement is enabled — a request no `allow` ACL matches is denied, and when an `allow` and a `deny` ACL both match, the deny applies.
@@ -139937,7 +139940,7 @@ x-input-schemas:
     version: 1.2.2
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Konnect Policies
-    version: 1.9.1
+    version: 1.10.0
     path: src/konnect/definitions/policies/v1/openapi.yaml
   - title: Portal Management V3
     version: 3.23.3
