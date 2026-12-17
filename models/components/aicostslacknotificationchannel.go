@@ -12,7 +12,7 @@ import (
 type Slack struct {
 	// The channel's Slack incoming webhook URL with its secret token replaced by `…`, such as `https://hooks.slack.com/services/T0123ABC/B0456DEF/…`. The URL keeps the workspace and webhook IDs, which identify where messages go without granting access.
 	//
-	// If the stored URL can no longer be decrypted or validated, the value is `https://hooks.slack.com/services/…`, and the channel's deliveries fail with `slack_invalid_target`.
+	// If the service can no longer read the stored URL, or the URL no longer passes validation, the value is `https://hooks.slack.com/services/…`. The channel's deliveries then fail with `slack_invalid_target`.
 	WebhookURL string `json:"webhook_url"`
 }
 

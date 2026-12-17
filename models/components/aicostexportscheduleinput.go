@@ -216,7 +216,7 @@ type AICostExportScheduleInput2 struct {
 	Compression AICostExportScheduleInput2Compression `json:"compression"`
 	// A human-readable name for the schedule.
 	//
-	// 1 to 100 characters after the server removes leading and trailing whitespace.
+	// 1 to 100 characters after the service removes leading and trailing whitespace.
 	Name string `json:"name"`
 	// The length of each period, which sets the range of each export.
 	//
@@ -554,7 +554,7 @@ type AICostExportScheduleInput1 struct {
 	Compression AICostExportScheduleInputCompression `json:"compression"`
 	// A human-readable name for the schedule.
 	//
-	// 1 to 100 characters after the server removes leading and trailing whitespace.
+	// 1 to 100 characters after the service removes leading and trailing whitespace.
 	Name string `json:"name"`
 	// The length of each period, which sets the range of each export.
 	//
@@ -692,7 +692,7 @@ const (
 	AICostExportScheduleInputTypeAICostExportScheduleInput2 AICostExportScheduleInputType = "AICostExportScheduleInput_2"
 )
 
-// AICostExportScheduleInput - The body of a request that creates or replaces an export schedule. It carries the full schedule without `id`, `next_run_at`, `created_at`, and `updated_at`, which the server sets.
+// AICostExportScheduleInput - The body of a request that creates or replaces an export schedule. It carries the full schedule without `id`, `next_run_at`, `created_at`, and `updated_at`, which the service sets.
 type AICostExportScheduleInput struct {
 	AICostExportScheduleInput1 *AICostExportScheduleInput1 `queryParam:"inline" union:"member"`
 	AICostExportScheduleInput2 *AICostExportScheduleInput2 `queryParam:"inline" union:"member"`

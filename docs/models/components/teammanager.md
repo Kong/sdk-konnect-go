@@ -2,7 +2,7 @@
 
 Whether team managers receive the alert by email, or `null` for off. On a budget for a person, the alert goes to the manager of each team the person is a direct member of. On a budget for a team, it goes to the team's own manager. `levels` adds the managers above them. An inactive manager receives no alert, and the managers of their teams take their place.
 
-Only a budget for a person: one with `each: subject`, or one without `each` whose scope selects one Kong Identity principal with `subject eq` in every branch, or a budget for a team: one with `each: team`, or one without `each` whose scope selects one Kong Identity team with `team eq` in every branch, can turn it on.
+Only a budget for a person or a team can turn it on. A budget for a person has `each: subject`, or no `each` and a scope that selects one Kong Identity principal with `subject eq` in every branch. A budget for a team has `each: team`, or no `each` and a scope that selects one Kong Identity team with `team eq` in every branch.
 
 
 ## Fields

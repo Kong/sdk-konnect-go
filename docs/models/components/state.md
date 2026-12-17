@@ -3,11 +3,11 @@
 Whether the budget can block requests.
 
 - `off`: the budget is `advisory`, or it is an exemption.
-- `not_enforced`: the budget is set to `enforce`, but no blocking rule can be written for it. `reason` says why.
-- `blocking`: the budget has reached its limit, or with `each`, at least one caller has reached theirs, and the gateways are told to refuse the requests that limit covers.
+- `not_enforced`: the budget is set to `enforce`, but it doesn't block. `reason` says why.
+- `blocking`: the budget has reached its limit, or with `each`, at least one derived budget has reached its limit. The service tells the gateways to refuse the requests that limit covers.
 - `armed`: the budget is enforced and blocks no one yet. It starts blocking once spend reaches its limit.
 
-The state describes the rules this service computed, not what each gateway has loaded. Each gateway reports its own delivery status on its enforcement plugin.
+`armed` and `blocking` mean that every gateway with blocking on receives the rules. The service updates the gateways' rules about once a minute. Each gateway reports its own delivery status in its enforcement plugin's `sync_status`.
 
 ## Example Usage
 

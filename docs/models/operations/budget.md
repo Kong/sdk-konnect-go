@@ -1,6 +1,6 @@
 # Budget
 
-The limit budget the balance belongs to: a reference by default, or the full budget when the request sends `expand=budget`, so a list can show its name and scope without reading it.
+The limit budget the balance belongs to: a reference by default, or the full budget when the request sends `expand=budget`.
 
 
 ## Supported Types

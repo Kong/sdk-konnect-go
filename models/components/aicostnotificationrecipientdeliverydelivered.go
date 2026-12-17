@@ -85,7 +85,7 @@ type AICostNotificationRecipientDeliveryDelivered struct {
 	error_ *string `const:"null" json:"error"`
 	// How many addresses the delivery queued an email for. One address gets one email per firing, so an address that a channel of the same rule also lists is counted here and mailed once.
 	AddressesPublished int64 `json:"addresses_published"`
-	// Whether the service stopped reading managers before the walk finished, so some managers weren't alerted. Always `false` for the `subject` recipient.
+	// Whether the service stopped reading managers before it reached all of them, so some managers weren't alerted. Always `false` for the `subject` recipient.
 	ManagersTruncated bool `json:"managers_truncated"`
 }
 
