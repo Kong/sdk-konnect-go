@@ -43379,6 +43379,7 @@ components:
         - gateway-manager
         - advanced-analytics
         - ai-management
+        - observability
       x-speakeasy-unknown-values: allow
     OrgSubscriptionCreatePayload:
       description: Defines which destinations receive an event and the regions and entities for which notifications are sent.
@@ -143229,7 +143230,7 @@ x-input-schemas:
     version: 1.14.0
     path: src/konnect/definitions/model-instances/v1/openapi.yaml
   - title: Konnect Notification Hub
-    version: 1.2.2
+    version: 1.2.3
     path: src/konnect/definitions/notification-hub/v1/openapi.yaml
   - title: Konnect Policies
     version: 1.10.0
