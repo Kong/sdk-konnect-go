@@ -3,7 +3,7 @@
 
 package sdkkonnectgo
 
-// Generated from OpenAPI doc version 3.23.2 and generator version 2.973.3
+// Generated from OpenAPI doc version 3.23.3 and generator version 2.973.3
 
 import (
 	"context"
@@ -277,6 +277,7 @@ type SDK struct {
 	OrgConfigurations *OrgConfigurations
 	// Operations related to webhook destinations and their deliveries. Only an org admin can use these operations. The destination routes exist only when webhook destinations are enabled.
 	Destinations *Destinations
+	PoliciesAcls *PoliciesAcls
 	// Resource mappings represent the link between a resource and a service.
 	// Once a resource is mapped to a service, a rich view of the resource will be presented on the service page.
 	// A resource may be mapped to multiple services, but it cannot be mapped to the same service twice.
@@ -615,12 +616,12 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
-		SDKVersion: "0.94.0",
+		SDKVersion: "0.95.0-next",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.94.0 2.973.3 3.23.2 github.com/Kong/sdk-konnect-go",
-			SDKVersion:        "0.94.0",
+			UserAgent:         "speakeasy-sdk/go 0.95.0-next 2.973.3 3.23.3 github.com/Kong/sdk-konnect-go",
+			SDKVersion:        "0.95.0-next",
 			GenVersion:        "2.973.3",
-			OpenAPIDocVersion: "3.23.2",
+			OpenAPIDocVersion: "3.23.3",
 			ServerList:        ServerList,
 		},
 		hooks: hooks.New(),
@@ -713,6 +714,7 @@ func New(opts ...SDKOption) *SDK {
 	sdk.Notifications = newNotifications(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.OrgConfigurations = newOrgConfigurations(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Destinations = newDestinations(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.PoliciesAcls = newPoliciesAcls(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CatalogResourceMappings = newCatalogResourceMappings(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CatalogResourceServices = newCatalogResourceServices(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.AppAuthStrategies = newAppAuthStrategies(sdk, sdk.sdkConfiguration, sdk.hooks)
