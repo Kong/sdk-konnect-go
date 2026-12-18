@@ -7839,6 +7839,9 @@ paths:
     parameters:
       - $ref: '#/components/parameters/AIGatewayId'
     get:
+      x-speakeasy-entity-operation:
+        terraform-resource: AIGatewaySettings#read
+        terraform-datasource: null
       operationId: get-ai-gateway-settings
       summary: Get AI Gateway Settings
       description: |
@@ -7865,6 +7868,9 @@ paths:
       tags:
         - AI Gateway Settings
     put:
+      x-speakeasy-entity-operation:
+        terraform-resource: 'AIGatewaySettings#create,update'
+        terraform-datasource: null
       operationId: update-ai-gateway-settings
       summary: Update AI Gateway Settings
       description: |
@@ -14330,6 +14336,9 @@ paths:
         - Notifications
   /v1/policies/acls:
     post:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#create
+        terraform-datasource: null
       operationId: createIdentityAcl
       summary: Create an ACL
       description: |
@@ -14415,6 +14424,9 @@ paths:
     parameters:
       - $ref: '#/components/parameters/aclId'
     get:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#read
+        terraform-datasource: null
       operationId: getIdentityAcl
       summary: Get an ACL
       description: Retrieves a specific ACL by its ID.
@@ -14431,6 +14443,9 @@ paths:
         - Acls
       x-speakeasy-group: Policies Acls
     put:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#update
+        terraform-datasource: null
       operationId: replaceIdentityAcl
       summary: Replace an ACL
       description: |
@@ -14456,6 +14471,9 @@ paths:
         - Acls
       x-speakeasy-group: Policies Acls
     delete:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#delete
+        terraform-datasource: null
       operationId: deleteIdentityAcl
       summary: Delete an ACL
       description: |
@@ -31520,7 +31538,6 @@ paths:
       tags:
         - Applications
     post:
-      x-speakeasy-entity-operation: PortalApplicationCredential#create
       operationId: import-application-credential
       summary: Import an Application Credential
       description: |-
@@ -35529,6 +35546,7 @@ components:
       name: aclId
       in: path
       required: true
+      x-speakeasy-match: id
       description: Unique identifier of the ACL (UUID format)
       schema:
         type: string
@@ -107826,6 +107844,7 @@ components:
         - $ref: '#/components/schemas/AIGatewayUpstreamBalancerLeastConnectionsConfig'
         - $ref: '#/components/schemas/AIGatewayUpstreamBalancerLowestLatencyConfig'
         - $ref: '#/components/schemas/AIGatewayUpstreamBalancerRoundRobinConfig'
+      x-terraform-collapse-oneof: true
     AIGatewayUpstreamBalancerConsistentHashingConfig:
       type: object
       properties:
@@ -129475,8 +129494,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - group
+          const: group
         id:
           description: |
             The id of the anchored group principal; omitted, the ACL applies to every group in the organization calling as itself.
@@ -129503,8 +129521,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - project
+          const: project
         id:
           description: |
             The id of the anchored project principal; omitted, the ACL applies to every project in the organization.
@@ -129531,8 +129548,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - principal
+          const: principal
         id:
           description: |
             The id of the anchored base principal; omitted, the ACL applies to every base principal in the organization.
@@ -129559,8 +129575,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - user
+          const: user
         id:
           description: |
             The id of the anchored user; omitted, the ACL applies to every user in the organization.
@@ -129587,8 +129602,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - agent
+          const: agent
         id:
           description: |
             The id of the anchored agent; omitted, the ACL applies to every agent in the organization.
@@ -129655,8 +129669,7 @@ components:
           description: |
             The resource's type: an upstream AI model.
           type: string
-          enum:
-            - Model
+          const: Model
         model_id:
           $ref: '#/components/schemas/AclModelId'
         provider:
@@ -129674,8 +129687,7 @@ components:
           description: |
             The resource's type: an MCP server.
           type: string
-          enum:
-            - McpServer
+          const: McpServer
         name:
           $ref: '#/components/schemas/AclMcpServerId'
         tools:
