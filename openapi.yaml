@@ -146373,7 +146373,7 @@ x-input-schemas:
     version: 0.14.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.33
+    version: 2.4.34
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.4'
   - title: Konnect Analytics Dashboards
