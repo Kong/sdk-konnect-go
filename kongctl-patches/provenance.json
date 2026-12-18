@@ -1,11 +1,11 @@
 {
   "repository": "Kong/kongctl",
-  "commit": "278b29b4a7e08011ab1a25a1a4521d84c98e35d6",
+  "commit": "db6449c8f50d6fad6d07c8803a5de08c72aa7c7f",
   "path": "tools/sdk-patches",
   "sha256": {
     "apply.py": "499472f7d2310ee15258c209b8915619a83403e675d605c1c347e550abc15674",
-    "manifest.json": "2afb752824bde994821e98d11cb0f14f45746033c781a063afa748216193122f",
-    "README.md": "79b2c73444ea49ff978051f633d789b955206d52f04e82f0ea13beb3eb0d694a",
+    "manifest.json": "818f12a44206ab5725cf6063a48d2e8bc3980ea89382039526a702ab114054a7",
+    "README.md": "2c0c34e84b323d2e6077b56a0969144870430266c39399ef178158e5cba25bc7",
     "overlays/ai-gateway-pgvector-connection-defaults.yaml": "e95b749c182ea219916960587eb5a697209191356121a3efbb13d67396de5dc1",
     "overlays/ai-gateway-update-runtime-defaults.yaml": "90cd581cf7a301c6270b4cfd63dca367610af20e7a31fa0db926ade10c3f4ce6",
     "overlays/backend-cluster-tls-defaults.yaml": "3c5f065ec53cb0ab53345ac0407af11944433ae6730328adf1bead7a4d5c03ae",

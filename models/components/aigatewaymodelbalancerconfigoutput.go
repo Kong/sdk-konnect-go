@@ -13,6 +13,7 @@ import (
 type AIGatewayModelBalancerConfigOutputType string
 
 const (
+	AIGatewayModelBalancerConfigOutputTypeIntelligent       AIGatewayModelBalancerConfigOutputType = "intelligent"
 	AIGatewayModelBalancerConfigOutputTypeConsistentHashing AIGatewayModelBalancerConfigOutputType = "consistent-hashing"
 	AIGatewayModelBalancerConfigOutputTypeLeastConnections  AIGatewayModelBalancerConfigOutputType = "least-connections"
 	AIGatewayModelBalancerConfigOutputTypeLowestLatency     AIGatewayModelBalancerConfigOutputType = "lowest-latency"
@@ -31,6 +32,9 @@ type AIGatewayModelBalancerConfigOutput struct {
 	AIGatewayModelBalancerPriorityConfigOutput         *AIGatewayModelBalancerPriorityConfigOutput         `queryParam:"inline" union:"member"`
 	AIGatewayModelBalancerRoundRobinConfigOutput       *AIGatewayModelBalancerRoundRobinConfigOutput       `queryParam:"inline" union:"member"`
 	AIGatewayModelBalancerSemanticConfigOutput         *AIGatewayModelBalancerSemanticConfigOutput         `queryParam:"inline" union:"member"`
+
+	// Intelligent preserves the configuration as received from the API.
+	Intelligent json.RawMessage
 
 	Type AIGatewayModelBalancerConfigOutputType
 }
@@ -117,6 +121,10 @@ func (u *AIGatewayModelBalancerConfigOutput) UnmarshalJSON(data []byte) (err err
 	}
 
 	switch dis.Algorithm {
+	case "intelligent":
+		u.Intelligent = append(json.RawMessage(nil), data...)
+		u.Type = AIGatewayModelBalancerConfigOutputTypeIntelligent
+		return nil
 	case "consistent-hashing":
 		aiGatewayModelBalancerConsistentHashingConfig := new(AIGatewayModelBalancerConsistentHashingConfig)
 		if err := utils.UnmarshalJSON(data, &aiGatewayModelBalancerConsistentHashingConfig, "", true, nil); err != nil {
@@ -186,6 +194,10 @@ func (u *AIGatewayModelBalancerConfigOutput) UnmarshalJSON(data []byte) (err err
 }
 
 func (u AIGatewayModelBalancerConfigOutput) MarshalJSON() ([]byte, error) {
+	if u.Intelligent != nil {
+		return u.Intelligent.MarshalJSON()
+	}
+
 	if u.AIGatewayModelBalancerConsistentHashingConfig != nil {
 		return utils.MarshalJSON(u.AIGatewayModelBalancerConsistentHashingConfig, "", true)
 	}
