@@ -2,10 +2,6 @@ name: SDK PR gate
 
 # Add the gate job as a required status check for main and next.
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha }}
-  cancel-in-progress: true
-
 on:
   pull_request:
     types:
@@ -15,11 +11,6 @@ on:
     - labeled
     - unlabeled
     - ready_for_review
-  workflow_run:
-    workflows:
-    - Generate SDK
-    types:
-    - completed
 
 permissions:
   contents: read
@@ -44,6 +35,5 @@ jobs:
       - name: Check SDK PR state
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
-          WORKFLOW_RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: ./scripts/sdk-pr-gate.sh
