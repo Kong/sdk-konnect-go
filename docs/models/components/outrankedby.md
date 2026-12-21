@@ -1,6 +1,8 @@
-# OutrankedBy
+# ~~OutrankedBy~~
 
-The higher-priority budget that outranks this one when `reason` is `outranked`, and `null` otherwise.
+Always `null`. No budget outranks another, because blocking ignores budget priority. Deprecated: the member will be removed with `priority`.
+
+> :warning: **DEPRECATED**: This will be removed in a future release, please migrate away from it as soon as possible.
 
 
 ## Supported Types

@@ -2,7 +2,7 @@
 
 Whether the budget can block requests.
 
-- `off`: the budget is `advisory`, or it is an exemption.
+- `off`: the budget is `advisory`, or it is a deprecated exemption.
 - `not_enforced`: the budget is set to `enforce`, but it doesn't block. `reason` says why.
 - `blocking`: the budget has reached its limit, or with `each`, at least one derived budget has reached its limit. The service tells the gateways to refuse the requests that limit covers.
 - `armed`: the budget is enforced and blocks no one yet. It starts blocking once spend reaches its limit.

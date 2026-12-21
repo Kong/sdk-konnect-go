@@ -13,8 +13,13 @@ type PatchVaultProviderBody struct {
 	Scopes                []string `json:"scopes,omitempty"`
 	TokenEndpoint         *string  `json:"token_endpoint,omitempty"`
 	AuthorizationEndpoint *string  `json:"authorization_endpoint,omitempty"`
-	PkceEnabled           *bool    `json:"pkce_enabled,omitempty"`
-	RefreshBufferSeconds  *int64   `json:"refresh_buffer_seconds,omitempty"`
+	// **Pre-release Feature**
+	// This feature is currently in beta and is subject to change.
+	//
+	// Overrides the template DCR registration endpoint. A replace that omits this field resets the override to the template default, unless the provider is DCR-registered and its template has no registration endpoint, in which case the stored override is kept.
+	RegistrationEndpoint *string `json:"registration_endpoint,omitempty"`
+	PkceEnabled          *bool   `json:"pkce_enabled,omitempty"`
+	RefreshBufferSeconds *int64  `json:"refresh_buffer_seconds,omitempty"`
 }
 
 func (p *PatchVaultProviderBody) GetName() *string {
@@ -57,6 +62,13 @@ func (p *PatchVaultProviderBody) GetAuthorizationEndpoint() *string {
 		return nil
 	}
 	return p.AuthorizationEndpoint
+}
+
+func (p *PatchVaultProviderBody) GetRegistrationEndpoint() *string {
+	if p == nil {
+		return nil
+	}
+	return p.RegistrationEndpoint
 }
 
 func (p *PatchVaultProviderBody) GetPkceEnabled() *bool {

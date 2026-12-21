@@ -7,79 +7,79 @@ import (
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
 
-type Field string
+type AdvancedFiltersField string
 
 const (
-	FieldAiGateway                 Field = "ai_gateway"
-	FieldAiGatewayConsumer         Field = "ai_gateway_consumer"
-	FieldAiGatewayConsumerGroup    Field = "ai_gateway_consumer_group"
-	FieldAiGatewayDataPlaneNode    Field = "ai_gateway_data_plane_node"
-	FieldAPI                       Field = "api"
-	FieldAPIPackage                Field = "api_package"
-	FieldAPIProduct                Field = "api_product"
-	FieldAPIProductVersion         Field = "api_product_version"
-	FieldApplication               Field = "application"
-	FieldCacheStatus               Field = "cache_status"
-	FieldConsumer                  Field = "consumer"
-	FieldConsumerGroup             Field = "consumer_group"
-	FieldControlPlane              Field = "control_plane"
-	FieldControlPlaneGroup         Field = "control_plane_group"
-	FieldCountryCode               Field = "country_code"
-	FieldDataPlaneNode             Field = "data_plane_node"
-	FieldDataPlaneNodeVersion      Field = "data_plane_node_version"
-	FieldGatewayService            Field = "gateway_service"
-	FieldOidcCredential            Field = "oidc_credential"
-	FieldPortal                    Field = "portal"
-	FieldPrincipal                 Field = "principal"
-	FieldRealm                     Field = "realm"
-	FieldResponseSource            Field = "response_source"
-	FieldRoute                     Field = "route"
-	FieldStatusCode                Field = "status_code"
-	FieldStatusCodeGrouped         Field = "status_code_grouped"
-	FieldUpstreamStatusCode        Field = "upstream_status_code"
-	FieldUpstreamStatusCodeGrouped Field = "upstream_status_code_grouped"
+	AdvancedFiltersFieldAiGateway                 AdvancedFiltersField = "ai_gateway"
+	AdvancedFiltersFieldAiGatewayConsumer         AdvancedFiltersField = "ai_gateway_consumer"
+	AdvancedFiltersFieldAiGatewayConsumerGroup    AdvancedFiltersField = "ai_gateway_consumer_group"
+	AdvancedFiltersFieldAiGatewayDataPlaneNode    AdvancedFiltersField = "ai_gateway_data_plane_node"
+	AdvancedFiltersFieldAPI                       AdvancedFiltersField = "api"
+	AdvancedFiltersFieldAPIPackage                AdvancedFiltersField = "api_package"
+	AdvancedFiltersFieldAPIProduct                AdvancedFiltersField = "api_product"
+	AdvancedFiltersFieldAPIProductVersion         AdvancedFiltersField = "api_product_version"
+	AdvancedFiltersFieldApplication               AdvancedFiltersField = "application"
+	AdvancedFiltersFieldCacheStatus               AdvancedFiltersField = "cache_status"
+	AdvancedFiltersFieldConsumer                  AdvancedFiltersField = "consumer"
+	AdvancedFiltersFieldConsumerGroup             AdvancedFiltersField = "consumer_group"
+	AdvancedFiltersFieldControlPlane              AdvancedFiltersField = "control_plane"
+	AdvancedFiltersFieldControlPlaneGroup         AdvancedFiltersField = "control_plane_group"
+	AdvancedFiltersFieldCountryCode               AdvancedFiltersField = "country_code"
+	AdvancedFiltersFieldDataPlaneNode             AdvancedFiltersField = "data_plane_node"
+	AdvancedFiltersFieldDataPlaneNodeVersion      AdvancedFiltersField = "data_plane_node_version"
+	AdvancedFiltersFieldGatewayService            AdvancedFiltersField = "gateway_service"
+	AdvancedFiltersFieldOidcCredential            AdvancedFiltersField = "oidc_credential"
+	AdvancedFiltersFieldPortal                    AdvancedFiltersField = "portal"
+	AdvancedFiltersFieldPrincipal                 AdvancedFiltersField = "principal"
+	AdvancedFiltersFieldRealm                     AdvancedFiltersField = "realm"
+	AdvancedFiltersFieldResponseSource            AdvancedFiltersField = "response_source"
+	AdvancedFiltersFieldRoute                     AdvancedFiltersField = "route"
+	AdvancedFiltersFieldStatusCode                AdvancedFiltersField = "status_code"
+	AdvancedFiltersFieldStatusCodeGrouped         AdvancedFiltersField = "status_code_grouped"
+	AdvancedFiltersFieldUpstreamStatusCode        AdvancedFiltersField = "upstream_status_code"
+	AdvancedFiltersFieldUpstreamStatusCodeGrouped AdvancedFiltersField = "upstream_status_code_grouped"
 )
 
-func (e Field) ToPointer() *Field {
+func (e AdvancedFiltersField) ToPointer() *AdvancedFiltersField {
 	return &e
 }
 
-// FieldValues returns every known Field value in schema order.
-func FieldValues() []Field {
-	return []Field{
-		FieldAiGateway,
-		FieldAiGatewayConsumer,
-		FieldAiGatewayConsumerGroup,
-		FieldAiGatewayDataPlaneNode,
-		FieldAPI,
-		FieldAPIPackage,
-		FieldAPIProduct,
-		FieldAPIProductVersion,
-		FieldApplication,
-		FieldCacheStatus,
-		FieldConsumer,
-		FieldConsumerGroup,
-		FieldControlPlane,
-		FieldControlPlaneGroup,
-		FieldCountryCode,
-		FieldDataPlaneNode,
-		FieldDataPlaneNodeVersion,
-		FieldGatewayService,
-		FieldOidcCredential,
-		FieldPortal,
-		FieldPrincipal,
-		FieldRealm,
-		FieldResponseSource,
-		FieldRoute,
-		FieldStatusCode,
-		FieldStatusCodeGrouped,
-		FieldUpstreamStatusCode,
-		FieldUpstreamStatusCodeGrouped,
+// AdvancedFiltersFieldValues returns every known AdvancedFiltersField value in schema order.
+func AdvancedFiltersFieldValues() []AdvancedFiltersField {
+	return []AdvancedFiltersField{
+		AdvancedFiltersFieldAiGateway,
+		AdvancedFiltersFieldAiGatewayConsumer,
+		AdvancedFiltersFieldAiGatewayConsumerGroup,
+		AdvancedFiltersFieldAiGatewayDataPlaneNode,
+		AdvancedFiltersFieldAPI,
+		AdvancedFiltersFieldAPIPackage,
+		AdvancedFiltersFieldAPIProduct,
+		AdvancedFiltersFieldAPIProductVersion,
+		AdvancedFiltersFieldApplication,
+		AdvancedFiltersFieldCacheStatus,
+		AdvancedFiltersFieldConsumer,
+		AdvancedFiltersFieldConsumerGroup,
+		AdvancedFiltersFieldControlPlane,
+		AdvancedFiltersFieldControlPlaneGroup,
+		AdvancedFiltersFieldCountryCode,
+		AdvancedFiltersFieldDataPlaneNode,
+		AdvancedFiltersFieldDataPlaneNodeVersion,
+		AdvancedFiltersFieldGatewayService,
+		AdvancedFiltersFieldOidcCredential,
+		AdvancedFiltersFieldPortal,
+		AdvancedFiltersFieldPrincipal,
+		AdvancedFiltersFieldRealm,
+		AdvancedFiltersFieldResponseSource,
+		AdvancedFiltersFieldRoute,
+		AdvancedFiltersFieldStatusCode,
+		AdvancedFiltersFieldStatusCodeGrouped,
+		AdvancedFiltersFieldUpstreamStatusCode,
+		AdvancedFiltersFieldUpstreamStatusCodeGrouped,
 	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Field) IsExact() bool {
+func (e *AdvancedFiltersField) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "ai_gateway", "ai_gateway_consumer", "ai_gateway_consumer_group", "ai_gateway_data_plane_node", "api", "api_package", "api_product", "api_product_version", "application", "cache_status", "consumer", "consumer_group", "control_plane", "control_plane_group", "country_code", "data_plane_node", "data_plane_node_version", "gateway_service", "oidc_credential", "portal", "principal", "realm", "response_source", "route", "status_code", "status_code_grouped", "upstream_status_code", "upstream_status_code_grouped":
@@ -124,9 +124,9 @@ func (e *Operator) IsExact() bool {
 }
 
 type AdvancedFilters struct {
-	Field    Field    `json:"field"`
-	Operator Operator `json:"operator"`
-	Value    any      `json:"value,omitempty"`
+	Field    AdvancedFiltersField `json:"field"`
+	Operator Operator             `json:"operator"`
+	Value    any                  `json:"value,omitempty"`
 }
 
 func (a AdvancedFilters) MarshalJSON() ([]byte, error) {
@@ -140,9 +140,9 @@ func (a *AdvancedFilters) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AdvancedFilters) GetField() Field {
+func (a *AdvancedFilters) GetField() AdvancedFiltersField {
 	if a == nil {
-		return Field("")
+		return AdvancedFiltersField("")
 	}
 	return a.Field
 }
