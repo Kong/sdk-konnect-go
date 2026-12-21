@@ -16,7 +16,7 @@ type ListCostBudgetsRequest struct {
 	Filter map[string]components.AICostMapKeyFieldFilter `queryParam:"style=deepObject,explode=true,name=filter"`
 	// The order of the results, as a comma-separated list of fields in priority order. Each field can be followed by a space and `asc` or `desc`, and sorts in ascending order without one. The service breaks ties so that the order is unique.
 	//
-	// Sortable fields: `name`, `effect`, `priority`, `posture`, `created_at`, `updated_at`. Defaults to `created_at desc`.
+	// Sortable fields: `name`, `effect`, `priority` (deprecated), `posture`, `created_at`, `updated_at`. Defaults to `created_at desc`.
 	Sort *string `queryParam:"style=form,explode=true,name=sort"`
 	// The number of results on each page.
 	//

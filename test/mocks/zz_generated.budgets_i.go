@@ -130,6 +130,95 @@ func (_c *MockBudgetsSDK_CreateCostBudget_Call) RunAndReturn(run func(ctx contex
 	return _c
 }
 
+// CreateCostBudgetOverride provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) CreateCostBudgetOverride(ctx context.Context, budgetID string, requestBody operations.CreateCostBudgetOverrideRequestBody, opts ...operations.Option) (*operations.CreateCostBudgetOverrideResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, budgetID, requestBody, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, budgetID, requestBody)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateCostBudgetOverride")
+	}
+
+	var r0 *operations.CreateCostBudgetOverrideResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, operations.CreateCostBudgetOverrideRequestBody, ...operations.Option) (*operations.CreateCostBudgetOverrideResponse, error)); ok {
+		return returnFunc(ctx, budgetID, requestBody, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, operations.CreateCostBudgetOverrideRequestBody, ...operations.Option) *operations.CreateCostBudgetOverrideResponse); ok {
+		r0 = returnFunc(ctx, budgetID, requestBody, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.CreateCostBudgetOverrideResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, operations.CreateCostBudgetOverrideRequestBody, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, budgetID, requestBody, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_CreateCostBudgetOverride_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateCostBudgetOverride'
+type MockBudgetsSDK_CreateCostBudgetOverride_Call struct {
+	*mock.Call
+}
+
+// CreateCostBudgetOverride is a helper method to define mock.On call
+//   - ctx context.Context
+//   - budgetID string
+//   - requestBody operations.CreateCostBudgetOverrideRequestBody
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) CreateCostBudgetOverride(ctx any, budgetID any, requestBody any, opts ...any) *MockBudgetsSDK_CreateCostBudgetOverride_Call {
+	return &MockBudgetsSDK_CreateCostBudgetOverride_Call{Call: _e.mock.On("CreateCostBudgetOverride",
+		append([]any{ctx, budgetID, requestBody}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_CreateCostBudgetOverride_Call) Run(run func(ctx context.Context, budgetID string, requestBody operations.CreateCostBudgetOverrideRequestBody, opts ...operations.Option)) *MockBudgetsSDK_CreateCostBudgetOverride_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 operations.CreateCostBudgetOverrideRequestBody
+		if args[2] != nil {
+			arg2 = args[2].(operations.CreateCostBudgetOverrideRequestBody)
+		}
+		var arg3 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 3 {
+			variadicArgs = args[3].([]operations.Option)
+		}
+		arg3 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_CreateCostBudgetOverride_Call) Return(createCostBudgetOverrideResponse *operations.CreateCostBudgetOverrideResponse, err error) *MockBudgetsSDK_CreateCostBudgetOverride_Call {
+	_c.Call.Return(createCostBudgetOverrideResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_CreateCostBudgetOverride_Call) RunAndReturn(run func(ctx context.Context, budgetID string, requestBody operations.CreateCostBudgetOverrideRequestBody, opts ...operations.Option) (*operations.CreateCostBudgetOverrideResponse, error)) *MockBudgetsSDK_CreateCostBudgetOverride_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // DeleteCostBudget provides a mock function for the type MockBudgetsSDK
 func (_mock *MockBudgetsSDK) DeleteCostBudget(ctx context.Context, budgetID string, opts ...operations.Option) (*operations.DeleteCostBudgetResponse, error) {
 	var tmpRet mock.Arguments
@@ -213,6 +302,95 @@ func (_c *MockBudgetsSDK_DeleteCostBudget_Call) RunAndReturn(run func(ctx contex
 	return _c
 }
 
+// DeleteCostBudgetOverride provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) DeleteCostBudgetOverride(ctx context.Context, budgetID string, overrideID string, opts ...operations.Option) (*operations.DeleteCostBudgetOverrideResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, budgetID, overrideID, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, budgetID, overrideID)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteCostBudgetOverride")
+	}
+
+	var r0 *operations.DeleteCostBudgetOverrideResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) (*operations.DeleteCostBudgetOverrideResponse, error)); ok {
+		return returnFunc(ctx, budgetID, overrideID, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) *operations.DeleteCostBudgetOverrideResponse); ok {
+		r0 = returnFunc(ctx, budgetID, overrideID, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.DeleteCostBudgetOverrideResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, budgetID, overrideID, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_DeleteCostBudgetOverride_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteCostBudgetOverride'
+type MockBudgetsSDK_DeleteCostBudgetOverride_Call struct {
+	*mock.Call
+}
+
+// DeleteCostBudgetOverride is a helper method to define mock.On call
+//   - ctx context.Context
+//   - budgetID string
+//   - overrideID string
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) DeleteCostBudgetOverride(ctx any, budgetID any, overrideID any, opts ...any) *MockBudgetsSDK_DeleteCostBudgetOverride_Call {
+	return &MockBudgetsSDK_DeleteCostBudgetOverride_Call{Call: _e.mock.On("DeleteCostBudgetOverride",
+		append([]any{ctx, budgetID, overrideID}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_DeleteCostBudgetOverride_Call) Run(run func(ctx context.Context, budgetID string, overrideID string, opts ...operations.Option)) *MockBudgetsSDK_DeleteCostBudgetOverride_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 3 {
+			variadicArgs = args[3].([]operations.Option)
+		}
+		arg3 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_DeleteCostBudgetOverride_Call) Return(deleteCostBudgetOverrideResponse *operations.DeleteCostBudgetOverrideResponse, err error) *MockBudgetsSDK_DeleteCostBudgetOverride_Call {
+	_c.Call.Return(deleteCostBudgetOverrideResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_DeleteCostBudgetOverride_Call) RunAndReturn(run func(ctx context.Context, budgetID string, overrideID string, opts ...operations.Option) (*operations.DeleteCostBudgetOverrideResponse, error)) *MockBudgetsSDK_DeleteCostBudgetOverride_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // DeleteCostNotificationRule provides a mock function for the type MockBudgetsSDK
 func (_mock *MockBudgetsSDK) DeleteCostNotificationRule(ctx context.Context, budgetID string, opts ...operations.Option) (*operations.DeleteCostNotificationRuleResponse, error) {
 	var tmpRet mock.Arguments
@@ -292,6 +470,89 @@ func (_c *MockBudgetsSDK_DeleteCostNotificationRule_Call) Return(deleteCostNotif
 }
 
 func (_c *MockBudgetsSDK_DeleteCostNotificationRule_Call) RunAndReturn(run func(ctx context.Context, budgetID string, opts ...operations.Option) (*operations.DeleteCostNotificationRuleResponse, error)) *MockBudgetsSDK_DeleteCostNotificationRule_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// EndCostBudgetOverride provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) EndCostBudgetOverride(ctx context.Context, request operations.EndCostBudgetOverrideRequest, opts ...operations.Option) (*operations.EndCostBudgetOverrideResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for EndCostBudgetOverride")
+	}
+
+	var r0 *operations.EndCostBudgetOverrideResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.EndCostBudgetOverrideRequest, ...operations.Option) (*operations.EndCostBudgetOverrideResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.EndCostBudgetOverrideRequest, ...operations.Option) *operations.EndCostBudgetOverrideResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.EndCostBudgetOverrideResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.EndCostBudgetOverrideRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_EndCostBudgetOverride_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EndCostBudgetOverride'
+type MockBudgetsSDK_EndCostBudgetOverride_Call struct {
+	*mock.Call
+}
+
+// EndCostBudgetOverride is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.EndCostBudgetOverrideRequest
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) EndCostBudgetOverride(ctx any, request any, opts ...any) *MockBudgetsSDK_EndCostBudgetOverride_Call {
+	return &MockBudgetsSDK_EndCostBudgetOverride_Call{Call: _e.mock.On("EndCostBudgetOverride",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_EndCostBudgetOverride_Call) Run(run func(ctx context.Context, request operations.EndCostBudgetOverrideRequest, opts ...operations.Option)) *MockBudgetsSDK_EndCostBudgetOverride_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.EndCostBudgetOverrideRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.EndCostBudgetOverrideRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_EndCostBudgetOverride_Call) Return(endCostBudgetOverrideResponse *operations.EndCostBudgetOverrideResponse, err error) *MockBudgetsSDK_EndCostBudgetOverride_Call {
+	_c.Call.Return(endCostBudgetOverrideResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_EndCostBudgetOverride_Call) RunAndReturn(run func(ctx context.Context, request operations.EndCostBudgetOverrideRequest, opts ...operations.Option) (*operations.EndCostBudgetOverrideResponse, error)) *MockBudgetsSDK_EndCostBudgetOverride_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -458,6 +719,95 @@ func (_c *MockBudgetsSDK_GetCostBudgetBalance_Call) Return(getCostBudgetBalanceR
 }
 
 func (_c *MockBudgetsSDK_GetCostBudgetBalance_Call) RunAndReturn(run func(ctx context.Context, request operations.GetCostBudgetBalanceRequest, opts ...operations.Option) (*operations.GetCostBudgetBalanceResponse, error)) *MockBudgetsSDK_GetCostBudgetBalance_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetCostBudgetOverride provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) GetCostBudgetOverride(ctx context.Context, budgetID string, overrideID string, opts ...operations.Option) (*operations.GetCostBudgetOverrideResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, budgetID, overrideID, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, budgetID, overrideID)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetCostBudgetOverride")
+	}
+
+	var r0 *operations.GetCostBudgetOverrideResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) (*operations.GetCostBudgetOverrideResponse, error)); ok {
+		return returnFunc(ctx, budgetID, overrideID, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, ...operations.Option) *operations.GetCostBudgetOverrideResponse); ok {
+		r0 = returnFunc(ctx, budgetID, overrideID, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.GetCostBudgetOverrideResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, budgetID, overrideID, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_GetCostBudgetOverride_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetCostBudgetOverride'
+type MockBudgetsSDK_GetCostBudgetOverride_Call struct {
+	*mock.Call
+}
+
+// GetCostBudgetOverride is a helper method to define mock.On call
+//   - ctx context.Context
+//   - budgetID string
+//   - overrideID string
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) GetCostBudgetOverride(ctx any, budgetID any, overrideID any, opts ...any) *MockBudgetsSDK_GetCostBudgetOverride_Call {
+	return &MockBudgetsSDK_GetCostBudgetOverride_Call{Call: _e.mock.On("GetCostBudgetOverride",
+		append([]any{ctx, budgetID, overrideID}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_GetCostBudgetOverride_Call) Run(run func(ctx context.Context, budgetID string, overrideID string, opts ...operations.Option)) *MockBudgetsSDK_GetCostBudgetOverride_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 3 {
+			variadicArgs = args[3].([]operations.Option)
+		}
+		arg3 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_GetCostBudgetOverride_Call) Return(getCostBudgetOverrideResponse *operations.GetCostBudgetOverrideResponse, err error) *MockBudgetsSDK_GetCostBudgetOverride_Call {
+	_c.Call.Return(getCostBudgetOverrideResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_GetCostBudgetOverride_Call) RunAndReturn(run func(ctx context.Context, budgetID string, overrideID string, opts ...operations.Option) (*operations.GetCostBudgetOverrideResponse, error)) *MockBudgetsSDK_GetCostBudgetOverride_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -717,6 +1067,255 @@ func (_c *MockBudgetsSDK_ListCostBudgetBalances_Call) RunAndReturn(run func(ctx 
 	return _c
 }
 
+// ListCostBudgetBlocks provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) ListCostBudgetBlocks(ctx context.Context, request operations.ListCostBudgetBlocksRequest, opts ...operations.Option) (*operations.ListCostBudgetBlocksResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListCostBudgetBlocks")
+	}
+
+	var r0 *operations.ListCostBudgetBlocksResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListCostBudgetBlocksRequest, ...operations.Option) (*operations.ListCostBudgetBlocksResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListCostBudgetBlocksRequest, ...operations.Option) *operations.ListCostBudgetBlocksResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.ListCostBudgetBlocksResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.ListCostBudgetBlocksRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_ListCostBudgetBlocks_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListCostBudgetBlocks'
+type MockBudgetsSDK_ListCostBudgetBlocks_Call struct {
+	*mock.Call
+}
+
+// ListCostBudgetBlocks is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.ListCostBudgetBlocksRequest
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) ListCostBudgetBlocks(ctx any, request any, opts ...any) *MockBudgetsSDK_ListCostBudgetBlocks_Call {
+	return &MockBudgetsSDK_ListCostBudgetBlocks_Call{Call: _e.mock.On("ListCostBudgetBlocks",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetBlocks_Call) Run(run func(ctx context.Context, request operations.ListCostBudgetBlocksRequest, opts ...operations.Option)) *MockBudgetsSDK_ListCostBudgetBlocks_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.ListCostBudgetBlocksRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.ListCostBudgetBlocksRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetBlocks_Call) Return(listCostBudgetBlocksResponse *operations.ListCostBudgetBlocksResponse, err error) *MockBudgetsSDK_ListCostBudgetBlocks_Call {
+	_c.Call.Return(listCostBudgetBlocksResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetBlocks_Call) RunAndReturn(run func(ctx context.Context, request operations.ListCostBudgetBlocksRequest, opts ...operations.Option) (*operations.ListCostBudgetBlocksResponse, error)) *MockBudgetsSDK_ListCostBudgetBlocks_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListCostBudgetEvents provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) ListCostBudgetEvents(ctx context.Context, request operations.ListCostBudgetEventsRequest, opts ...operations.Option) (*operations.ListCostBudgetEventsResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListCostBudgetEvents")
+	}
+
+	var r0 *operations.ListCostBudgetEventsResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListCostBudgetEventsRequest, ...operations.Option) (*operations.ListCostBudgetEventsResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListCostBudgetEventsRequest, ...operations.Option) *operations.ListCostBudgetEventsResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.ListCostBudgetEventsResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.ListCostBudgetEventsRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_ListCostBudgetEvents_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListCostBudgetEvents'
+type MockBudgetsSDK_ListCostBudgetEvents_Call struct {
+	*mock.Call
+}
+
+// ListCostBudgetEvents is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.ListCostBudgetEventsRequest
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) ListCostBudgetEvents(ctx any, request any, opts ...any) *MockBudgetsSDK_ListCostBudgetEvents_Call {
+	return &MockBudgetsSDK_ListCostBudgetEvents_Call{Call: _e.mock.On("ListCostBudgetEvents",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetEvents_Call) Run(run func(ctx context.Context, request operations.ListCostBudgetEventsRequest, opts ...operations.Option)) *MockBudgetsSDK_ListCostBudgetEvents_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.ListCostBudgetEventsRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.ListCostBudgetEventsRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetEvents_Call) Return(listCostBudgetEventsResponse *operations.ListCostBudgetEventsResponse, err error) *MockBudgetsSDK_ListCostBudgetEvents_Call {
+	_c.Call.Return(listCostBudgetEventsResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetEvents_Call) RunAndReturn(run func(ctx context.Context, request operations.ListCostBudgetEventsRequest, opts ...operations.Option) (*operations.ListCostBudgetEventsResponse, error)) *MockBudgetsSDK_ListCostBudgetEvents_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ListCostBudgetOverrides provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) ListCostBudgetOverrides(ctx context.Context, request operations.ListCostBudgetOverridesRequest, opts ...operations.Option) (*operations.ListCostBudgetOverridesResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for ListCostBudgetOverrides")
+	}
+
+	var r0 *operations.ListCostBudgetOverridesResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListCostBudgetOverridesRequest, ...operations.Option) (*operations.ListCostBudgetOverridesResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.ListCostBudgetOverridesRequest, ...operations.Option) *operations.ListCostBudgetOverridesResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.ListCostBudgetOverridesResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.ListCostBudgetOverridesRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_ListCostBudgetOverrides_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ListCostBudgetOverrides'
+type MockBudgetsSDK_ListCostBudgetOverrides_Call struct {
+	*mock.Call
+}
+
+// ListCostBudgetOverrides is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.ListCostBudgetOverridesRequest
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) ListCostBudgetOverrides(ctx any, request any, opts ...any) *MockBudgetsSDK_ListCostBudgetOverrides_Call {
+	return &MockBudgetsSDK_ListCostBudgetOverrides_Call{Call: _e.mock.On("ListCostBudgetOverrides",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetOverrides_Call) Run(run func(ctx context.Context, request operations.ListCostBudgetOverridesRequest, opts ...operations.Option)) *MockBudgetsSDK_ListCostBudgetOverrides_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.ListCostBudgetOverridesRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.ListCostBudgetOverridesRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetOverrides_Call) Return(listCostBudgetOverridesResponse *operations.ListCostBudgetOverridesResponse, err error) *MockBudgetsSDK_ListCostBudgetOverrides_Call {
+	_c.Call.Return(listCostBudgetOverridesResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_ListCostBudgetOverrides_Call) RunAndReturn(run func(ctx context.Context, request operations.ListCostBudgetOverridesRequest, opts ...operations.Option) (*operations.ListCostBudgetOverridesResponse, error)) *MockBudgetsSDK_ListCostBudgetOverrides_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ListCostBudgets provides a mock function for the type MockBudgetsSDK
 func (_mock *MockBudgetsSDK) ListCostBudgets(ctx context.Context, request operations.ListCostBudgetsRequest, opts ...operations.Option) (*operations.ListCostBudgetsResponse, error) {
 	var tmpRet mock.Arguments
@@ -966,6 +1565,89 @@ func (_c *MockBudgetsSDK_ListCostNotificationRuleFirings_Call) RunAndReturn(run 
 	return _c
 }
 
+// UpdateCostBudgetOverride provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) UpdateCostBudgetOverride(ctx context.Context, request operations.UpdateCostBudgetOverrideRequest, opts ...operations.Option) (*operations.UpdateCostBudgetOverrideResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateCostBudgetOverride")
+	}
+
+	var r0 *operations.UpdateCostBudgetOverrideResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.UpdateCostBudgetOverrideRequest, ...operations.Option) (*operations.UpdateCostBudgetOverrideResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.UpdateCostBudgetOverrideRequest, ...operations.Option) *operations.UpdateCostBudgetOverrideResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.UpdateCostBudgetOverrideResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.UpdateCostBudgetOverrideRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_UpdateCostBudgetOverride_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateCostBudgetOverride'
+type MockBudgetsSDK_UpdateCostBudgetOverride_Call struct {
+	*mock.Call
+}
+
+// UpdateCostBudgetOverride is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.UpdateCostBudgetOverrideRequest
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) UpdateCostBudgetOverride(ctx any, request any, opts ...any) *MockBudgetsSDK_UpdateCostBudgetOverride_Call {
+	return &MockBudgetsSDK_UpdateCostBudgetOverride_Call{Call: _e.mock.On("UpdateCostBudgetOverride",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_UpdateCostBudgetOverride_Call) Run(run func(ctx context.Context, request operations.UpdateCostBudgetOverrideRequest, opts ...operations.Option)) *MockBudgetsSDK_UpdateCostBudgetOverride_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.UpdateCostBudgetOverrideRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.UpdateCostBudgetOverrideRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_UpdateCostBudgetOverride_Call) Return(updateCostBudgetOverrideResponse *operations.UpdateCostBudgetOverrideResponse, err error) *MockBudgetsSDK_UpdateCostBudgetOverride_Call {
+	_c.Call.Return(updateCostBudgetOverrideResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_UpdateCostBudgetOverride_Call) RunAndReturn(run func(ctx context.Context, request operations.UpdateCostBudgetOverrideRequest, opts ...operations.Option) (*operations.UpdateCostBudgetOverrideResponse, error)) *MockBudgetsSDK_UpdateCostBudgetOverride_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpsertCostBudget provides a mock function for the type MockBudgetsSDK
 func (_mock *MockBudgetsSDK) UpsertCostBudget(ctx context.Context, budgetID string, requestBody operations.UpsertCostBudgetRequestBody, opts ...operations.Option) (*operations.UpsertCostBudgetResponse, error) {
 	var tmpRet mock.Arguments
@@ -1051,6 +1733,89 @@ func (_c *MockBudgetsSDK_UpsertCostBudget_Call) Return(upsertCostBudgetResponse 
 }
 
 func (_c *MockBudgetsSDK_UpsertCostBudget_Call) RunAndReturn(run func(ctx context.Context, budgetID string, requestBody operations.UpsertCostBudgetRequestBody, opts ...operations.Option) (*operations.UpsertCostBudgetResponse, error)) *MockBudgetsSDK_UpsertCostBudget_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpsertCostBudgetOverride provides a mock function for the type MockBudgetsSDK
+func (_mock *MockBudgetsSDK) UpsertCostBudgetOverride(ctx context.Context, request operations.UpsertCostBudgetOverrideRequest, opts ...operations.Option) (*operations.UpsertCostBudgetOverrideResponse, error) {
+	var tmpRet mock.Arguments
+	if len(opts) > 0 {
+		tmpRet = _mock.Called(ctx, request, opts)
+	} else {
+		tmpRet = _mock.Called(ctx, request)
+	}
+	ret := tmpRet
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpsertCostBudgetOverride")
+	}
+
+	var r0 *operations.UpsertCostBudgetOverrideResponse
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.UpsertCostBudgetOverrideRequest, ...operations.Option) (*operations.UpsertCostBudgetOverrideResponse, error)); ok {
+		return returnFunc(ctx, request, opts...)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, operations.UpsertCostBudgetOverrideRequest, ...operations.Option) *operations.UpsertCostBudgetOverrideResponse); ok {
+		r0 = returnFunc(ctx, request, opts...)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*operations.UpsertCostBudgetOverrideResponse)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, operations.UpsertCostBudgetOverrideRequest, ...operations.Option) error); ok {
+		r1 = returnFunc(ctx, request, opts...)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBudgetsSDK_UpsertCostBudgetOverride_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpsertCostBudgetOverride'
+type MockBudgetsSDK_UpsertCostBudgetOverride_Call struct {
+	*mock.Call
+}
+
+// UpsertCostBudgetOverride is a helper method to define mock.On call
+//   - ctx context.Context
+//   - request operations.UpsertCostBudgetOverrideRequest
+//   - opts ...operations.Option
+func (_e *MockBudgetsSDK_Expecter) UpsertCostBudgetOverride(ctx any, request any, opts ...any) *MockBudgetsSDK_UpsertCostBudgetOverride_Call {
+	return &MockBudgetsSDK_UpsertCostBudgetOverride_Call{Call: _e.mock.On("UpsertCostBudgetOverride",
+		append([]any{ctx, request}, opts...)...)}
+}
+
+func (_c *MockBudgetsSDK_UpsertCostBudgetOverride_Call) Run(run func(ctx context.Context, request operations.UpsertCostBudgetOverrideRequest, opts ...operations.Option)) *MockBudgetsSDK_UpsertCostBudgetOverride_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 operations.UpsertCostBudgetOverrideRequest
+		if args[1] != nil {
+			arg1 = args[1].(operations.UpsertCostBudgetOverrideRequest)
+		}
+		var arg2 []operations.Option
+		var variadicArgs []operations.Option
+		if len(args) > 2 {
+			variadicArgs = args[2].([]operations.Option)
+		}
+		arg2 = variadicArgs
+		run(
+			arg0,
+			arg1,
+			arg2...,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBudgetsSDK_UpsertCostBudgetOverride_Call) Return(upsertCostBudgetOverrideResponse *operations.UpsertCostBudgetOverrideResponse, err error) *MockBudgetsSDK_UpsertCostBudgetOverride_Call {
+	_c.Call.Return(upsertCostBudgetOverrideResponse, err)
+	return _c
+}
+
+func (_c *MockBudgetsSDK_UpsertCostBudgetOverride_Call) RunAndReturn(run func(ctx context.Context, request operations.UpsertCostBudgetOverrideRequest, opts ...operations.Option) (*operations.UpsertCostBudgetOverrideResponse, error)) *MockBudgetsSDK_UpsertCostBudgetOverride_Call {
 	_c.Call.Return(run)
 	return _c
 }

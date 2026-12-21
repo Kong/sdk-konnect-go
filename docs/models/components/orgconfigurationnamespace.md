@@ -28,3 +28,4 @@ custom := components.OrgConfigurationNamespace("custom_value")
 | `OrgConfigurationNamespaceGatewayManager`         | gateway-manager                                   |
 | `OrgConfigurationNamespaceAdvancedAnalytics`      | advanced-analytics                                |
 | `OrgConfigurationNamespaceAiManagement`           | ai-management                                     |
+| `OrgConfigurationNamespaceObservability`          | observability                                     |
