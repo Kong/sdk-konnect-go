@@ -1,0 +1,12 @@
+# AICostBudgetEventBudgetSnapshot
+
+The members of a limit budget that a `budget_updated` event records, at one side of the replacement.
+
+
+## Fields
+
+| Field                                                                                                                | Type                                                                                                                 | Required                                                                                                             | Description                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Limit`                                                                                                              | [components.AICostMoney](../../models/components/aicostmoney.md)                                                     | :heavy_check_mark:                                                                                                   | The budget's spending limit for each budget window.                                                                  |
+| `Scope`                                                                                                              | [components.AICostBudgetEventBudgetSnapshotScope](../../models/components/aicostbudgeteventbudgetsnapshotscope.md)   | :heavy_check_mark:                                                                                                   | The usage the budget covers.                                                                                         |
+| `Window`                                                                                                             | [components.AICostBudgetEventBudgetSnapshotWindow](../../models/components/aicostbudgeteventbudgetsnapshotwindow.md) | :heavy_check_mark:                                                                                                   | The budget window.                                                                                                   |

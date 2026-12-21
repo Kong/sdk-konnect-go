@@ -7,30 +7,30 @@ import (
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
 
-// Eq - The value to match.
-type Eq string
+// AICostObservedSubjectTypeEqualsFilterEq - The value to match.
+type AICostObservedSubjectTypeEqualsFilterEq string
 
 const (
-	EqPrincipal Eq = "principal"
-	EqConsumer  Eq = "consumer"
-	EqOidc      Eq = "oidc"
+	AICostObservedSubjectTypeEqualsFilterEqPrincipal AICostObservedSubjectTypeEqualsFilterEq = "principal"
+	AICostObservedSubjectTypeEqualsFilterEqConsumer  AICostObservedSubjectTypeEqualsFilterEq = "consumer"
+	AICostObservedSubjectTypeEqualsFilterEqOidc      AICostObservedSubjectTypeEqualsFilterEq = "oidc"
 )
 
-func (e Eq) ToPointer() *Eq {
+func (e AICostObservedSubjectTypeEqualsFilterEq) ToPointer() *AICostObservedSubjectTypeEqualsFilterEq {
 	return &e
 }
 
-// EqValues returns every known Eq value in schema order.
-func EqValues() []Eq {
-	return []Eq{
-		EqPrincipal,
-		EqConsumer,
-		EqOidc,
+// AICostObservedSubjectTypeEqualsFilterEqValues returns every known AICostObservedSubjectTypeEqualsFilterEq value in schema order.
+func AICostObservedSubjectTypeEqualsFilterEqValues() []AICostObservedSubjectTypeEqualsFilterEq {
+	return []AICostObservedSubjectTypeEqualsFilterEq{
+		AICostObservedSubjectTypeEqualsFilterEqPrincipal,
+		AICostObservedSubjectTypeEqualsFilterEqConsumer,
+		AICostObservedSubjectTypeEqualsFilterEqOidc,
 	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Eq) IsExact() bool {
+func (e *AICostObservedSubjectTypeEqualsFilterEq) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "principal", "consumer", "oidc":
@@ -43,7 +43,7 @@ func (e *Eq) IsExact() bool {
 // AICostObservedSubjectTypeEqualsFilter - Matches a value equal to the given one.
 type AICostObservedSubjectTypeEqualsFilter struct {
 	// The value to match.
-	Eq Eq `queryParam:"name=eq"`
+	Eq AICostObservedSubjectTypeEqualsFilterEq `queryParam:"name=eq"`
 }
 
 func (a AICostObservedSubjectTypeEqualsFilter) MarshalJSON() ([]byte, error) {
@@ -57,9 +57,9 @@ func (a *AICostObservedSubjectTypeEqualsFilter) UnmarshalJSON(data []byte) error
 	return nil
 }
 
-func (a *AICostObservedSubjectTypeEqualsFilter) GetEq() Eq {
+func (a *AICostObservedSubjectTypeEqualsFilter) GetEq() AICostObservedSubjectTypeEqualsFilterEq {
 	if a == nil {
-		return Eq("")
+		return AICostObservedSubjectTypeEqualsFilterEq("")
 	}
 	return a.Eq
 }

@@ -5,7 +5,21 @@ package components
 
 // UpdateApplicationRequest - Update an application.
 type UpdateApplicationRequest struct {
-	Owner *ApplicationOwner `json:"owner,omitempty"`
+	// Labels store metadata of an entity that can be used for filtering an entity list or for searching across entity types.
+	//
+	// Labels are intended to store **INTERNAL** metadata.
+	//
+	// Keys must be of length 1-63 characters, and cannot start with "kong", "konnect", "mesh", "kic", or "_".
+	//
+	Labels map[string]*string `json:"labels,omitempty"`
+	Owner  *ApplicationOwner  `json:"owner,omitempty"`
+}
+
+func (u *UpdateApplicationRequest) GetLabels() map[string]*string {
+	if u == nil {
+		return nil
+	}
+	return u.Labels
 }
 
 func (u *UpdateApplicationRequest) GetOwner() *ApplicationOwner {
