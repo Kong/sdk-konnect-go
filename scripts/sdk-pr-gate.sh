@@ -25,10 +25,20 @@ is_generated_commit() {
 }
 
 latest_generate_state() {
-  local run run_id run_status run_conclusion state
-  run=$(gh api "repos/${REPO}/actions/workflows/generate_on_pr.yaml/runs?head_sha=$1&per_page=20" \
-    --jq '.workflow_runs | sort_by(.created_at) | reverse | .[0] | [.id, .status, (.conclusion // "none")] | @tsv')
-  IFS=$'\t' read -r run_id run_status run_conclusion <<<"${run}"
+  local run run_id run_status run_conclusion state deadline=$((SECONDS + 1800))
+  while :; do
+    run=$(gh api "repos/${REPO}/actions/workflows/generate_on_pr.yaml/runs?head_sha=$1&per_page=20" \
+      --jq '.workflow_runs | sort_by(.created_at) | reverse | .[0] | [.id // "", .status // "missing", (.conclusion // "none")] | @tsv')
+    IFS=$'\t' read -r run_id run_status run_conclusion <<<"${run}"
+    if [ "${run_status}" = "completed" ]; then
+      break
+    fi
+    if [ "${SECONDS}" -ge "${deadline}" ]; then
+      echo "timeout/${run_status}"
+      return
+    fi
+    sleep 10
+  done
   state="${run_status}/${run_conclusion}"
   if [ "${state}" != "completed/success" ]; then
     echo "${state}"
@@ -39,9 +49,6 @@ latest_generate_state() {
 }
 
 pr_number="${PR_NUMBER:-}"
-if [ -z "${pr_number}" ] && [ -n "${WORKFLOW_RUN_HEAD_SHA:-}" ]; then
-  pr_number=$(gh api "repos/${REPO}/commits/${WORKFLOW_RUN_HEAD_SHA}/pulls" --jq '.[0].number // empty')
-fi
 if [ -z "${pr_number}" ]; then
   echo "No pull request found for this run."
   exit 0
