@@ -1,0 +1,10 @@
+# EndCostBudgetOverrideRequest
+
+
+## Fields
+
+| Field                                                                                              | Type                                                                                               | Required                                                                                           | Description                                                                                        |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `BudgetID`                                                                                         | `string`                                                                                           | :heavy_check_mark:                                                                                 | The `id` of the budget.                                                                            |
+| `OverrideID`                                                                                       | `string`                                                                                           | :heavy_check_mark:                                                                                 | The `id` of the override.                                                                          |
+| `AICostBudgetOverrideEndInput`                                                                     | [components.AICostBudgetOverrideEndInput](../../models/components/aicostbudgetoverrideendinput.md) | :heavy_check_mark:                                                                                 | N/A                                                                                                |

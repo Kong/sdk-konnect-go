@@ -10,34 +10,34 @@ import (
 	"time"
 )
 
-// Kind - Always `test` for a channel test.
-type Kind string
+// AICostNotificationTestEventPendingKind - Always `test` for a channel test.
+type AICostNotificationTestEventPendingKind string
 
 const (
-	KindTest Kind = "test"
+	AICostNotificationTestEventPendingKindTest AICostNotificationTestEventPendingKind = "test"
 )
 
-func (e Kind) ToPointer() *Kind {
+func (e AICostNotificationTestEventPendingKind) ToPointer() *AICostNotificationTestEventPendingKind {
 	return &e
 }
 
-// KindValues returns every known Kind value in schema order.
-func KindValues() []Kind {
-	return []Kind{
-		KindTest,
+// AICostNotificationTestEventPendingKindValues returns every known AICostNotificationTestEventPendingKind value in schema order.
+func AICostNotificationTestEventPendingKindValues() []AICostNotificationTestEventPendingKind {
+	return []AICostNotificationTestEventPendingKind{
+		AICostNotificationTestEventPendingKindTest,
 	}
 }
-func (e *Kind) UnmarshalJSON(data []byte) error {
+func (e *AICostNotificationTestEventPendingKind) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
 	}
 	switch v {
 	case "test":
-		*e = Kind(v)
+		*e = AICostNotificationTestEventPendingKind(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for Kind: %v", v)
+		return fmt.Errorf("invalid value for AICostNotificationTestEventPendingKind: %v", v)
 	}
 }
 
@@ -75,7 +75,7 @@ func (e *AICostNotificationTestEventPendingStatus) UnmarshalJSON(data []byte) er
 // AICostNotificationTestEventPending - A test message to one channel, still in progress.
 type AICostNotificationTestEventPending struct {
 	// Always `test` for a channel test.
-	Kind Kind `json:"kind"`
+	Kind AICostNotificationTestEventPendingKind `json:"kind"`
 	// Contains a unique identifier used for this resource.
 	ID string `json:"id"`
 	// The channel the test message goes to.
@@ -102,9 +102,9 @@ func (a *AICostNotificationTestEventPending) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AICostNotificationTestEventPending) GetKind() Kind {
+func (a *AICostNotificationTestEventPending) GetKind() AICostNotificationTestEventPendingKind {
 	if a == nil {
-		return Kind("")
+		return AICostNotificationTestEventPendingKind("")
 	}
 	return a.Kind
 }

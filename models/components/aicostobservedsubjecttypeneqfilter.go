@@ -7,30 +7,30 @@ import (
 	"github.com/Kong/sdk-konnect-go/internal/utils"
 )
 
-// Neq - The value to exclude.
-type Neq string
+// AICostObservedSubjectTypeNEQFilterNEQ - The value to exclude.
+type AICostObservedSubjectTypeNEQFilterNEQ string
 
 const (
-	NeqPrincipal Neq = "principal"
-	NeqConsumer  Neq = "consumer"
-	NeqOidc      Neq = "oidc"
+	AICostObservedSubjectTypeNEQFilterNEQPrincipal AICostObservedSubjectTypeNEQFilterNEQ = "principal"
+	AICostObservedSubjectTypeNEQFilterNEQConsumer  AICostObservedSubjectTypeNEQFilterNEQ = "consumer"
+	AICostObservedSubjectTypeNEQFilterNEQOidc      AICostObservedSubjectTypeNEQFilterNEQ = "oidc"
 )
 
-func (e Neq) ToPointer() *Neq {
+func (e AICostObservedSubjectTypeNEQFilterNEQ) ToPointer() *AICostObservedSubjectTypeNEQFilterNEQ {
 	return &e
 }
 
-// NeqValues returns every known Neq value in schema order.
-func NeqValues() []Neq {
-	return []Neq{
-		NeqPrincipal,
-		NeqConsumer,
-		NeqOidc,
+// AICostObservedSubjectTypeNEQFilterNEQValues returns every known AICostObservedSubjectTypeNEQFilterNEQ value in schema order.
+func AICostObservedSubjectTypeNEQFilterNEQValues() []AICostObservedSubjectTypeNEQFilterNEQ {
+	return []AICostObservedSubjectTypeNEQFilterNEQ{
+		AICostObservedSubjectTypeNEQFilterNEQPrincipal,
+		AICostObservedSubjectTypeNEQFilterNEQConsumer,
+		AICostObservedSubjectTypeNEQFilterNEQOidc,
 	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Neq) IsExact() bool {
+func (e *AICostObservedSubjectTypeNEQFilterNEQ) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "principal", "consumer", "oidc":
@@ -43,7 +43,7 @@ func (e *Neq) IsExact() bool {
 // AICostObservedSubjectTypeNEQFilter - Matches a value other than the given one.
 type AICostObservedSubjectTypeNEQFilter struct {
 	// The value to exclude.
-	Neq Neq `queryParam:"name=neq"`
+	Neq AICostObservedSubjectTypeNEQFilterNEQ `queryParam:"name=neq"`
 }
 
 func (a AICostObservedSubjectTypeNEQFilter) MarshalJSON() ([]byte, error) {
@@ -57,9 +57,9 @@ func (a *AICostObservedSubjectTypeNEQFilter) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (a *AICostObservedSubjectTypeNEQFilter) GetNeq() Neq {
+func (a *AICostObservedSubjectTypeNEQFilter) GetNeq() AICostObservedSubjectTypeNEQFilterNEQ {
 	if a == nil {
-		return Neq("")
+		return AICostObservedSubjectTypeNEQFilterNEQ("")
 	}
 	return a.Neq
 }

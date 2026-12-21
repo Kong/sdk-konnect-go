@@ -460,7 +460,11 @@ func main() {
     res, err := s.Applications.UpdateApplication(ctx, operations.UpdateApplicationRequest{
         PortalID: "f32d905a-ed33-46a3-a093-d8f536af9a8a",
         ApplicationID: "9162a78a-62d3-429d-bb0f-d113e634fa68",
-        UpdateApplicationRequest: components.UpdateApplicationRequest{},
+        UpdateApplicationRequest: components.UpdateApplicationRequest{
+            Labels: map[string]*string{
+                "env": sdkkonnectgo.Pointer("test"),
+            },
+        },
     })
     if err != nil {
         log.Fatal(err)
