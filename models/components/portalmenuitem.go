@@ -37,7 +37,7 @@ func (e *PortalMenuItemVisibility) IsExact() bool {
 type PortalMenuItem struct {
 	// The absolute path of a page in a portal with a leading slash.
 	Path string `json:"path"`
-	// The link display text
+	// The display text of this menu item
 	Title string `json:"title"`
 	// Whether a menu item is public or private. Private menu items are only accessible to authenticated users.
 	Visibility PortalMenuItemVisibility `json:"visibility"`

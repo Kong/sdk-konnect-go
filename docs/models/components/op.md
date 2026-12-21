@@ -1,6 +1,6 @@
 # Op
 
-The operation to perform.
+Always `eq`: the predicate matches one reference.
 
 ## Example Usage
 
@@ -9,17 +9,12 @@ import (
 	"github.com/Kong/sdk-konnect-go/models/components"
 )
 
-value := components.OpAdd
-
-// Open enum: custom values can be created with a direct type cast
-custom := components.Op("custom_value")
+value := components.OpEq
 ```
 
 
 ## Values
 
-| Name        | Value       |
-| ----------- | ----------- |
-| `OpAdd`     | add         |
-| `OpRemove`  | remove      |
-| `OpReplace` | replace     |
+| Name   | Value  |
+| ------ | ------ |
+| `OpEq` | eq     |

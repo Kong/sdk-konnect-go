@@ -74,8 +74,8 @@ func (e *SkillSyncStatusStatus) IsExact() bool {
 	return false
 }
 
-// SyncStatus - The outcome of the most recent attempt to fetch the skill's content from its source. `null` for sources whose content is supplied inline.
-type SyncStatus struct {
+// SkillSyncStatus - The outcome of the most recent attempt to fetch the skill's content from its source. `null` for sources whose content is supplied inline.
+type SkillSyncStatus struct {
 	// The state of the most recent synchronization attempt.
 	Status SkillSyncStatusStatus `json:"status"`
 	// The time the synchronization reached this state.
@@ -84,32 +84,32 @@ type SyncStatus struct {
 	ErrorMessage *string `json:"error_message,omitempty"`
 }
 
-func (s SyncStatus) MarshalJSON() ([]byte, error) {
+func (s SkillSyncStatus) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(s, "", false)
 }
 
-func (s *SyncStatus) UnmarshalJSON(data []byte) error {
+func (s *SkillSyncStatus) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &s, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *SyncStatus) GetStatus() SkillSyncStatusStatus {
+func (s *SkillSyncStatus) GetStatus() SkillSyncStatusStatus {
 	if s == nil {
 		return SkillSyncStatusStatus("")
 	}
 	return s.Status
 }
 
-func (s *SyncStatus) GetTimestamp() time.Time {
+func (s *SkillSyncStatus) GetTimestamp() time.Time {
 	if s == nil {
 		return time.Time{}
 	}
 	return s.Timestamp
 }
 
-func (s *SyncStatus) GetErrorMessage() *string {
+func (s *SkillSyncStatus) GetErrorMessage() *string {
 	if s == nil {
 		return nil
 	}
@@ -138,7 +138,7 @@ type Skill struct {
 	// The current validation status of the skill. `pending` means the content has not yet been read and validated.
 	Status SkillStatus `json:"status"`
 	// The outcome of the most recent attempt to fetch the skill's content from its source. `null` for sources whose content is supplied inline.
-	SyncStatus *SyncStatus `json:"sync_status"`
+	SyncStatus *SkillSyncStatus `json:"sync_status"`
 	// The reason the skill failed validation. `null` unless `status` is `invalid`.
 	ValidationMessage *string `json:"validation_message"`
 	// An ISO-8601 timestamp representation of entity creation date.
@@ -225,7 +225,7 @@ func (s *Skill) GetStatus() SkillStatus {
 	return s.Status
 }
 
-func (s *Skill) GetSyncStatus() *SyncStatus {
+func (s *Skill) GetSyncStatus() *SkillSyncStatus {
 	if s == nil {
 		return nil
 	}

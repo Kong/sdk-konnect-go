@@ -10,8 +10,8 @@ import (
 
 type ReplacePortalCustomizationRequest struct {
 	// ID of the portal.
-	PortalID            string                          `pathParam:"style=simple,explode=false,name=portalId"`
-	PortalCustomization *components.PortalCustomization `request:"mediaType=application/json"`
+	PortalID            string                           `pathParam:"style=simple,explode=false,name=portalId"`
+	PortalCustomization *components.PortalCustomization1 `request:"mediaType=application/json"`
 }
 
 func (r *ReplacePortalCustomizationRequest) GetPortalID() string {
@@ -21,7 +21,7 @@ func (r *ReplacePortalCustomizationRequest) GetPortalID() string {
 	return r.PortalID
 }
 
-func (r *ReplacePortalCustomizationRequest) GetPortalCustomization() *components.PortalCustomization {
+func (r *ReplacePortalCustomizationRequest) GetPortalCustomization() *components.PortalCustomization1 {
 	if r == nil {
 		return nil
 	}

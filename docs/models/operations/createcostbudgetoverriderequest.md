@@ -1,0 +1,9 @@
+# CreateCostBudgetOverrideRequest
+
+
+## Fields
+
+| Field                                                                                                            | Type                                                                                                             | Required                                                                                                         | Description                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `BudgetID`                                                                                                       | `string`                                                                                                         | :heavy_check_mark:                                                                                               | The `id` of the budget.                                                                                          |
+| `RequestBody`                                                                                                    | [operations.CreateCostBudgetOverrideRequestBody](../../models/operations/createcostbudgetoverriderequestbody.md) | :heavy_check_mark:                                                                                               | N/A                                                                                                              |
