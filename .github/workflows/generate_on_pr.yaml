@@ -42,8 +42,19 @@ jobs:
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
       
       - id: decision
+        env:
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
         run: |
-          echo "result=${{ contains(steps.changed-files.outputs.all_changed_files, '.speakeasy/gen.yaml') || contains(steps.changed-files.outputs.all_changed_files, 'openapi.yaml') }}" >> "$GITHUB_OUTPUT"
+          # Skip generation of commits this workflow pushed back to the PR.
+          generated_commit="github-actions <41898282+github-actions[bot]@users.noreply.github.com> Update provider based on openapi.yaml changes"
+          if [ "$(git log -1 --format='%an <%ae> %s')" = "${generated_commit}" ] && [ "${TRIGGERING_ACTOR}" = "kong-k8s-team[bot]" ]; then
+            echo "result=false" >> "$GITHUB_OUTPUT"
+          elif [[ "${CHANGED_FILES}" == *openapi.yaml* || "${CHANGED_FILES}" == *.speakeasy/gen.yaml* ]]; then
+            echo "result=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=false" >> "$GITHUB_OUTPUT"
+          fi
 
   generate:
     needs:
