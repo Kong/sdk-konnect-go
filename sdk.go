@@ -3,7 +3,7 @@
 
 package sdkkonnectgo
 
-// Generated from OpenAPI doc version 3.23.3 and generator version 2.973.3
+// Generated from OpenAPI doc version 3.24.0 and generator version 2.973.8
 
 import (
 	"context"
@@ -58,7 +58,9 @@ type SDK struct {
 	SDKVersion string
 	// The attribution plugin turns request headers and identity claims into cost tags on an AI Gateway. These operations install, update, and remove it per AI Gateway, and list the installations.
 	AttributionPlugins *AttributionPlugins
-	// Budgets set spending limits, or exemptions from them, for parts of the organization's usage. These operations manage budgets and their notification rules, and read balances, firings, and notification events.
+	// The enforcement plugin makes an AI Gateway refuse the requests of enforced budgets that have reached their limits. These operations turn blocking on and off per AI Gateway, and list the installations.
+	EnforcementPlugins *EnforcementPlugins
+	// Budgets set spending limits for parts of the organization's usage. These operations manage budgets and their notification rules, and read balances, firings, and notification events.
 	Budgets *Budgets
 	// Usage events record each call to an AI model. These operations report and list the events, total them, forecast the month's spend, and list the values seen in each field.
 	UsageEvents *UsageEvents
@@ -617,12 +619,12 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *SDK {
 	sdk := &SDK{
-		SDKVersion: "0.96.0",
+		SDKVersion: "0.98.0",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/go 0.96.0 2.973.3 3.23.3 github.com/Kong/sdk-konnect-go",
-			SDKVersion:        "0.96.0",
-			GenVersion:        "2.973.3",
-			OpenAPIDocVersion: "3.23.3",
+			UserAgent:         "speakeasy-sdk/go 0.98.0 2.973.8 3.24.0 github.com/Kong/sdk-konnect-go",
+			SDKVersion:        "0.98.0",
+			GenVersion:        "2.973.8",
+			OpenAPIDocVersion: "3.24.0",
 			ServerList:        ServerList,
 		},
 		hooks: hooks.New(),
@@ -644,6 +646,7 @@ func New(opts ...SDKOption) *SDK {
 	}
 
 	sdk.AttributionPlugins = newAttributionPlugins(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.EnforcementPlugins = newEnforcementPlugins(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Budgets = newBudgets(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.UsageEvents = newUsageEvents(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Exports = newExports(sdk, sdk.sdkConfiguration, sdk.hooks)

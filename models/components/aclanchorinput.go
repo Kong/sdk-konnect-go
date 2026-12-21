@@ -34,9 +34,6 @@ type ACLAnchorInput struct {
 func CreateACLAnchorInputGroup(group ACLGroupAnchorInput) ACLAnchorInput {
 	typ := ACLAnchorInputTypeGroup
 
-	typStr := ACLGroupAnchorType(typ)
-	group.Type = typStr
-
 	return ACLAnchorInput{
 		ACLGroupAnchorInput: &group,
 		Type:                typ,
@@ -45,9 +42,6 @@ func CreateACLAnchorInputGroup(group ACLGroupAnchorInput) ACLAnchorInput {
 
 func CreateACLAnchorInputUser(user ACLUserAnchorInput) ACLAnchorInput {
 	typ := ACLAnchorInputTypeUser
-
-	typStr := ACLUserAnchorType(typ)
-	user.Type = typStr
 
 	return ACLAnchorInput{
 		ACLUserAnchorInput: &user,
@@ -58,9 +52,6 @@ func CreateACLAnchorInputUser(user ACLUserAnchorInput) ACLAnchorInput {
 func CreateACLAnchorInputAgent(agent ACLAgentAnchorInput) ACLAnchorInput {
 	typ := ACLAnchorInputTypeAgent
 
-	typStr := ACLAgentAnchorType(typ)
-	agent.Type = typStr
-
 	return ACLAnchorInput{
 		ACLAgentAnchorInput: &agent,
 		Type:                typ,
@@ -70,9 +61,6 @@ func CreateACLAnchorInputAgent(agent ACLAgentAnchorInput) ACLAnchorInput {
 func CreateACLAnchorInputProject(project ACLProjectAnchorInput) ACLAnchorInput {
 	typ := ACLAnchorInputTypeProject
 
-	typStr := ACLProjectAnchorType(typ)
-	project.Type = typStr
-
 	return ACLAnchorInput{
 		ACLProjectAnchorInput: &project,
 		Type:                  typ,
@@ -81,9 +69,6 @@ func CreateACLAnchorInputProject(project ACLProjectAnchorInput) ACLAnchorInput {
 
 func CreateACLAnchorInputPrincipal(principal ACLPrincipalAnchorInput) ACLAnchorInput {
 	typ := ACLAnchorInputTypePrincipal
-
-	typStr := ACLPrincipalAnchorType(typ)
-	principal.Type = typStr
 
 	return ACLAnchorInput{
 		ACLPrincipalAnchorInput: &principal,
