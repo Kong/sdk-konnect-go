@@ -61,12 +61,11 @@ if [ "${openapi_changed}" = "true" ] && [ "${only_openapi_and_speakeasy}" = "tru
   fail "This PR only changes openapi.yaml and files in .speakeasy/. The OAS changes did not change the generated SDK."
 fi
 
-has_version_label=$(jq -r '[.labels[].name] | any(. == "patch" or . == "minor" or . == "major")' <<<"${pr}")
-if [ "${has_version_label}" = "true" ] && [ "${generation_inputs_changed}" = "true" ]; then
+if [ "${generation_inputs_changed}" = "true" ]; then
   run_state=$(gh api "repos/${REPO}/actions/workflows/generate_on_pr.yaml/runs?head_sha=${head_sha}&per_page=20" \
     --jq '.workflow_runs | sort_by(.created_at) | reverse | .[0] | "\(.status)/\(.conclusion // "none")"')
   if [ "${run_state}" != "completed/success" ]; then
-    fail "The PR has a version label and changes SDK generation inputs, so the Generate SDK workflow must succeed for commit ${head_sha}. Current run state: ${run_state}."
+    fail "This PR changes SDK generation inputs, so the Generate SDK workflow must succeed for commit ${head_sha}. Current run state: ${run_state}."
   fi
 fi
 
