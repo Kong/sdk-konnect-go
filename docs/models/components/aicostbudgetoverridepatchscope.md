@@ -1,0 +1,10 @@
+# AICostBudgetOverridePatchScope
+
+The requests the override covers. A request must match both the budget's scope and the override's. An omitted `filters` keeps the stored list, and a sent one replaces it whole.
+
+
+## Fields
+
+| Field                                                                                                                                                      | Type                                                                                                                                                       | Required                                                                                                                                                   | Description                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Filters`                                                                                                                                                  | [][components.AICostBudgetOverrideScopePredicate](../../models/components/aicostbudgetoverridescopepredicate.md)                                           | :heavy_minus_sign:                                                                                                                                         | The predicates that select the requests the override covers, within the budget's scope. An empty list covers everyone in the budget.<br/><br/>At most 1 predicate. |

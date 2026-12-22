@@ -1,4 +1,4 @@
-speakeasyVersion: 1.814.5
+speakeasyVersion: 1.814.7
 sources:
     konnect:
         sourceNamespace: konnect
@@ -13,7 +13,7 @@ targets:
         sourceRevisionDigest: sha256:c639a509989846db09eb72fa0384d9d4cc7717a96710ef0075f7e4f85d3e5bed
         sourceBlobDigest: sha256:1d37bad2d56ec14c07aa336eab140bce5c3865b8072372dbd43c751527fa0e1d
         codeSamplesNamespace: konnect-go-code-samples
-        codeSamplesRevisionDigest: sha256:7e2734f0d62b281707796d3aceeef5e71a0fa82b994bc00fa1ab865c441d48d6
+        codeSamplesRevisionDigest: sha256:4b5e0b0ef6d8979c38c7f52ae23c1ec900a65f7274e6edf6952852ea2d16fd17
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: latest

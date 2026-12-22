@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.23.3
+  version: 3.24.1
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -7839,6 +7839,9 @@ paths:
     parameters:
       - $ref: '#/components/parameters/AIGatewayId'
     get:
+      x-speakeasy-entity-operation:
+        terraform-resource: AIGatewaySettings#read
+        terraform-datasource: null
       operationId: get-ai-gateway-settings
       summary: Get AI Gateway Settings
       description: |
@@ -7865,6 +7868,9 @@ paths:
       tags:
         - AI Gateway Settings
     put:
+      x-speakeasy-entity-operation:
+        terraform-resource: 'AIGatewaySettings#create,update'
+        terraform-datasource: null
       operationId: update-ai-gateway-settings
       summary: Update AI Gateway Settings
       description: |
@@ -14330,6 +14336,9 @@ paths:
         - Notifications
   /v1/policies/acls:
     post:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#create
+        terraform-datasource: null
       operationId: createIdentityAcl
       summary: Create an ACL
       description: |
@@ -14415,6 +14424,9 @@ paths:
     parameters:
       - $ref: '#/components/parameters/aclId'
     get:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#read
+        terraform-datasource: null
       operationId: getIdentityAcl
       summary: Get an ACL
       description: Retrieves a specific ACL by its ID.
@@ -14431,6 +14443,9 @@ paths:
         - Acls
       x-speakeasy-group: Policies Acls
     put:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#update
+        terraform-datasource: null
       operationId: replaceIdentityAcl
       summary: Replace an ACL
       description: |
@@ -14456,6 +14471,9 @@ paths:
         - Acls
       x-speakeasy-group: Policies Acls
     delete:
+      x-speakeasy-entity-operation:
+        terraform-resource: IdentityACL#delete
+        terraform-datasource: null
       operationId: deleteIdentityAcl
       summary: Delete an ACL
       description: |
@@ -31520,7 +31538,6 @@ paths:
       tags:
         - Applications
     post:
-      x-speakeasy-entity-operation: PortalApplicationCredential#create
       operationId: import-application-credential
       summary: Import an Application Credential
       description: |-
@@ -35529,6 +35546,7 @@ components:
       name: aclId
       in: path
       required: true
+      x-speakeasy-match: id
       description: Unique identifier of the ACL (UUID format)
       schema:
         type: string
@@ -52262,6 +52280,8 @@ components:
     UpdateApplicationRequest:
       type: object
       properties:
+        labels:
+          $ref: '#/components/schemas/LabelsUpdate'
         owner:
           $ref: '#/components/schemas/ApplicationOwner'
       additionalProperties: false
@@ -52501,7 +52521,7 @@ components:
           type: string
           nullable: true
         labels:
-          $ref: '#/components/schemas/LabelsUpdate'
+          $ref: '#/components/schemas/Labels'
         client_id:
           description: The ID used to linked the portal application to an Identity Provider application.
           type: string
@@ -52582,7 +52602,7 @@ components:
           required:
             - id
         labels:
-          $ref: '#/components/schemas/LabelsUpdate'
+          $ref: '#/components/schemas/Labels'
         registration_count:
           description: The number of API registrations that are associated with the application. Registrations of any status are included in the count.
           type: number
@@ -54271,6 +54291,8 @@ components:
           $ref: '#/components/schemas/StringFieldFilter'
         team_id:
           $ref: '#/components/schemas/UuidFieldFilter'
+        labels:
+          $ref: '#/components/schemas/LabelsFieldFilter'
       title: Application Filter Parameters
     AISettingsFeatures:
       description: 'AI features configuration. When top-level `enabled` is false, every feature toggle here is automatically reset to false.'
@@ -54362,11 +54384,11 @@ components:
           additionalProperties: false
           properties:
             primary:
-              description: The primary accent color used in the portal's theme. Must be a valid hex color value.
+              description: The primary color to apply to this portal's theme. Must be a valid hex color value.
               type: string
-              example: '#000000'
-              nullable: false
+              example: '#007ac1'
               pattern: '^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$'
+              title: ColorValue
               x-validation-message: must be a valid hex color value
       additionalProperties: false
     PortalMenuItem:
@@ -54375,10 +54397,10 @@ components:
         path:
           description: The absolute path of a page in a portal with a leading slash.
           type: string
-          example: /about/company
+          example: /guides/quickstart
           maxLength: 512
         title:
-          description: The link display text
+          description: The display text of this menu item
           type: string
           example: My Page
         visibility:
@@ -54453,7 +54475,109 @@ components:
       example: my-snippet
       maxLength: 512
       title: SnippetName
-    PortalCustomizationV3:
+    PortalMenuMainItem:
+      description: A top-level menu item to render in the portal's header.
+      type: object
+      properties:
+        path:
+          description: 'Either the absolute path of a page in the portal with a leading slash, or a full HTTPS URL to an external page. Optional: an item that only opens a panel of links needs no path, and an item with no path and no groups does not render.'
+          type: string
+          example: /guides/quickstart
+          maxLength: 512
+        title:
+          description: The display text of this menu item
+          type: string
+          example: My Page
+        visibility:
+          description: Whether a menu item is public or private. Private menu items are only accessible to authenticated developers.
+          type: string
+          example: public
+          enum:
+            - public
+            - private
+          x-speakeasy-unknown-values: allow
+        external:
+          description: 'When clicked, open the link in a new window'
+          type: boolean
+      additionalProperties: false
+      required:
+        - title
+        - visibility
+      title: PortalMenuMainItem
+    PortalCustomizationMenu:
+      description: The menu settings of this portal.
+      type: object
+      properties:
+        main:
+          description: 'The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.'
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalMenuMainItem'
+        footer_sections:
+          description: The sections of links to render in the portal's footer.
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalFooterMenuSection'
+        footer_bottom:
+          description: The bottom-level links to render in the portal's footer.
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalMenuItem'
+      additionalProperties: false
+      title: PortalCustomizationMenu
+    PortalMenuMainItemResponse:
+      description: A top-level menu item to render in the portal's header.
+      type: object
+      properties:
+        path:
+          description: 'Either the absolute path of a page in the portal with a leading slash, or a full HTTPS URL to an external page. Optional: an item that only opens a panel of links needs no path, and an item with no path and no groups does not render.'
+          type: string
+          example: /guides/quickstart
+          maxLength: 512
+        title:
+          description: The display text of this menu item
+          type: string
+          example: My Page
+        visibility:
+          description: Whether a menu item is public or private. Private menu items are only accessible to authenticated developers.
+          type: string
+          example: public
+          enum:
+            - public
+            - private
+          x-speakeasy-unknown-values: allow
+        external:
+          description: 'When clicked, open the link in a new window'
+          type: boolean
+      additionalProperties: false
+      required:
+        - title
+        - visibility
+        - path
+        - external
+      title: PortalMenuMainItem
+    PortalCustomizationMenuResponse:
+      description: The menu settings of this portal.
+      type: object
+      properties:
+        main:
+          description: 'The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.'
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalMenuMainItemResponse'
+        footer_sections:
+          description: The sections of links to render in the portal's footer.
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalFooterMenuSection'
+        footer_bottom:
+          description: The bottom-level links to render in the portal's footer.
+          type: array
+          items:
+            $ref: '#/components/schemas/PortalMenuItem'
+      additionalProperties: false
+      title: PortalCustomizationMenuResponse
+    PortalCustomizationV3ResponseBody:
       description: The custom settings of this portal
       type: object
       properties:
@@ -54475,15 +54599,16 @@ components:
                 - system
               x-speakeasy-unknown-values: allow
             colors:
+              description: The colors used for this portal's theme. Colors that are not set fall back to the theme's defaults.
               type: object
               additionalProperties: false
               properties:
                 primary:
-                  description: The primary accent color used in the portal's theme. Must be a valid hex color value.
+                  description: The primary color to apply to this portal's theme. Must be a valid hex color value.
                   type: string
-                  example: '#000000'
-                  nullable: false
+                  example: '#007ac1'
                   pattern: '^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$'
+                  title: ColorValue
                   x-validation-message: must be a valid hex color value
             border_radius:
               description: The corner roundness to apply to this portal's theme.
@@ -54502,21 +54627,141 @@ components:
           type: string
           nullable: true
         menu:
+          description: The menu settings of this portal.
           type: object
           additionalProperties: false
           properties:
             main:
+              description: 'The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.'
               type: array
               items:
-                $ref: '#/components/schemas/PortalMenuItem'
+                $ref: '#/components/schemas/PortalMenuMainItemResponse'
             footer_sections:
+              description: The sections of links to render in the portal's footer.
               type: array
               items:
                 $ref: '#/components/schemas/PortalFooterMenuSection'
             footer_bottom:
+              description: The bottom-level links to render in the portal's footer.
               type: array
               items:
                 $ref: '#/components/schemas/PortalMenuItem'
+          title: PortalCustomizationMenuResponse
+        spec_renderer:
+          description: The spec renderer settings of this portal
+          type: object
+          additionalProperties: false
+          properties:
+            try_it_ui:
+              description: Enable in-browser testing for your APIs. All linked gateways must have the CORS plugin configured.
+              type: boolean
+              default: true
+            try_it_insomnia:
+              description: Enables users to open API specifications in Insomnia to explore and send requests with the native client. Only public API specifications are supported.
+              type: boolean
+              default: true
+            infinite_scroll:
+              description: 'Display the full spec on a single, scrollable page. If disabled, documentation, endpoints, and schemas appear on separate pages.'
+              type: boolean
+              default: true
+            show_schemas:
+              description: 'Control whether schemas are visible in your API specs. When enabled, schemas appear in the side navigation below the endpoints.'
+              type: boolean
+              default: true
+            hide_internal:
+              description: Manage visibility of internal endpoints and models.
+              type: boolean
+              default: false
+            hide_deprecated:
+              description: Manage visibility of deprecated endpoints and models.
+              type: boolean
+              default: false
+            allow_custom_server_urls:
+              description: Let users define a custom server URL for endpoints. This will be used to generate code snippets and to test the API. The URL is client-side only and is not saved.
+              type: boolean
+              default: true
+            try_it_ui_audience:
+              allOf:
+                - $ref: '#/components/schemas/TryItUIAudience'
+                - default: all
+              x-flatten-allOf: true
+          title: PortalCustomizationSpecRenderer
+        robots:
+          type: string
+          nullable: true
+      additionalProperties: false
+      title: PortalCustomization
+      x-speakeasy-name-override: PortalCustomization
+    PortalCustomizationV3RequestBody:
+      description: The custom settings of this portal
+      type: object
+      properties:
+        theme:
+          description: The theme settings for this portal.
+          type: object
+          additionalProperties: false
+          properties:
+            name:
+              description: 'The theme name to apply to this portal. Supported names are ''mesa'', ''grove'', ''pebble'', or ''ocean''. If another name is provided or this property is omitted, the portal uses the default ''ocean'' theme.'
+              type: string
+              default: ocean
+              nullable: false
+            mode:
+              type: string
+              enum:
+                - light
+                - dark
+                - system
+              x-speakeasy-unknown-values: allow
+            colors:
+              description: The colors used for this portal's theme. Colors that are not set fall back to the theme's defaults.
+              type: object
+              additionalProperties: false
+              properties:
+                primary:
+                  description: The primary color to apply to this portal's theme. Must be a valid hex color value.
+                  type: string
+                  example: '#007ac1'
+                  pattern: '^#([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$'
+                  title: ColorValue
+                  x-validation-message: must be a valid hex color value
+            border_radius:
+              description: The corner roundness to apply to this portal's theme.
+              type: string
+              enum:
+                - soft
+                - sharp
+                - round
+              x-speakeasy-unknown-values: allow
+        layout:
+          description: This property is deprecated and is not used by the portal.
+          type: string
+          deprecated: true
+          nullable: false
+        css:
+          type: string
+          nullable: true
+        menu:
+          description: The menu settings of this portal.
+          type: object
+          additionalProperties: false
+          properties:
+            main:
+              description: 'The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.'
+              type: array
+              items:
+                $ref: '#/components/schemas/PortalMenuMainItem'
+            footer_sections:
+              description: The sections of links to render in the portal's footer.
+              type: array
+              items:
+                $ref: '#/components/schemas/PortalFooterMenuSection'
+            footer_bottom:
+              description: The bottom-level links to render in the portal's footer.
+              type: array
+              items:
+                $ref: '#/components/schemas/PortalMenuItem'
+          title: PortalCustomizationMenu
         spec_renderer:
           description: The spec renderer settings of this portal
           type: object
@@ -107826,6 +108071,7 @@ components:
         - $ref: '#/components/schemas/AIGatewayUpstreamBalancerLeastConnectionsConfig'
         - $ref: '#/components/schemas/AIGatewayUpstreamBalancerLowestLatencyConfig'
         - $ref: '#/components/schemas/AIGatewayUpstreamBalancerRoundRobinConfig'
+      x-terraform-collapse-oneof: true
     AIGatewayUpstreamBalancerConsistentHashingConfig:
       type: object
       properties:
@@ -129475,8 +129721,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - group
+          const: group
         id:
           description: |
             The id of the anchored group principal; omitted, the ACL applies to every group in the organization calling as itself.
@@ -129503,8 +129748,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - project
+          const: project
         id:
           description: |
             The id of the anchored project principal; omitted, the ACL applies to every project in the organization.
@@ -129531,8 +129775,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - principal
+          const: principal
         id:
           description: |
             The id of the anchored base principal; omitted, the ACL applies to every base principal in the organization.
@@ -129559,8 +129802,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - user
+          const: user
         id:
           description: |
             The id of the anchored user; omitted, the ACL applies to every user in the organization.
@@ -129587,8 +129829,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - agent
+          const: agent
         id:
           description: |
             The id of the anchored agent; omitted, the ACL applies to every agent in the organization.
@@ -129655,8 +129896,7 @@ components:
           description: |
             The resource's type: an upstream AI model.
           type: string
-          enum:
-            - Model
+          const: Model
         model_id:
           $ref: '#/components/schemas/AclModelId'
         provider:
@@ -129674,8 +129914,7 @@ components:
           description: |
             The resource's type: an MCP server.
           type: string
-          enum:
-            - McpServer
+          const: McpServer
         name:
           $ref: '#/components/schemas/AclMcpServerId'
         tools:
@@ -136527,7 +136766,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/PortalCustomizationV3'
+            $ref: '#/components/schemas/PortalCustomizationV3RequestBody'
     ReplacePortalIntegrations:
       content:
         application/json:
@@ -143556,7 +143795,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/PortalCustomizationV3'
+            $ref: '#/components/schemas/PortalCustomizationV3ResponseBody'
     PortalIntegrationsResponse:
       description: The current integration configurations for a portal.
       content:
@@ -146373,7 +146612,7 @@ x-input-schemas:
     version: 0.14.0
     path: src/konnect/definitions/ai-cost-management/v1/openapi.yaml
   - title: Konnect AI Gateway
-    version: 2.4.34
+    version: 2.4.35
     path: src/konnect/definitions/ai-gateways/v2/openapi.yaml
     x-latest-public-runtime-version: '2.4'
   - title: Konnect Analytics Dashboards
@@ -146414,7 +146653,7 @@ x-input-schemas:
     version: 1.6.0
     path: src/konnect/definitions/metering-and-billing/v3/openapi.yaml
   - title: Konnect Model Instances
-    version: 1.14.0
+    version: 1.15.1
     path: src/konnect/definitions/model-instances/v1/openapi.yaml
   - title: Konnect Notification Hub
     version: 1.2.3
@@ -146423,7 +146662,7 @@ x-input-schemas:
     version: 1.10.0
     path: src/konnect/definitions/policies/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.23.3
+    version: 3.24.1
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4

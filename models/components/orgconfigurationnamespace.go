@@ -15,6 +15,7 @@ const (
 	OrgConfigurationNamespaceGatewayManager         OrgConfigurationNamespace = "gateway-manager"
 	OrgConfigurationNamespaceAdvancedAnalytics      OrgConfigurationNamespace = "advanced-analytics"
 	OrgConfigurationNamespaceAiManagement           OrgConfigurationNamespace = "ai-management"
+	OrgConfigurationNamespaceObservability          OrgConfigurationNamespace = "observability"
 )
 
 func (e OrgConfigurationNamespace) ToPointer() *OrgConfigurationNamespace {
@@ -32,6 +33,7 @@ func OrgConfigurationNamespaceValues() []OrgConfigurationNamespace {
 		OrgConfigurationNamespaceGatewayManager,
 		OrgConfigurationNamespaceAdvancedAnalytics,
 		OrgConfigurationNamespaceAiManagement,
+		OrgConfigurationNamespaceObservability,
 	}
 }
 
@@ -39,7 +41,7 @@ func OrgConfigurationNamespaceValues() []OrgConfigurationNamespace {
 func (e *OrgConfigurationNamespace) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "plan-and-usage", "organization", "dev-portal", "cloud-gateways", "regional-event-namespace", "gateway-manager", "advanced-analytics", "ai-management":
+		case "plan-and-usage", "organization", "dev-portal", "cloud-gateways", "regional-event-namespace", "gateway-manager", "advanced-analytics", "ai-management", "observability":
 			return true
 		}
 	}
