@@ -49,8 +49,11 @@ jobs:
       # Validate label combination (or gracefully skip if no labels)
       - name: Validate label combination
         id: label_check
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
         run: |
-          if [ '${{ github.event.pull_request.base.ref }}' = 'next' ]; then
+          if [ "$BASE_REF" = 'next' ]; then
             echo "### Version Labels Ignored" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "Pull requests into next get the next prerelease version automatically. Version labels have no effect." >> $GITHUB_STEP_SUMMARY
@@ -58,7 +61,7 @@ jobs:
             exit 0
           fi
 
-          LABELS='${{ toJson(github.event.pull_request.labels.*.name) }}'
+          LABELS="$PR_LABELS"
 
           SEMVER_COUNT=$(echo "$LABELS" | jq -r '[.[]| select(test("^(patch|minor|major)$"))] | length')
           PRERELEASE_COUNT=$(echo "$LABELS" | jq -r '[.[]| select(test("^(rc|alpha|beta)$"))] | length')
@@ -253,6 +256,8 @@ jobs:
 
       - name: Set bump (with pre-release support)
         id: bump
+        env:
+          PR_LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
         run: |
           # Idempotency check: skip if we just bumped the version
           LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
@@ -270,7 +275,7 @@ jobs:
             exit 0
           fi
 
-          LABELS='${{ toJson(github.event.pull_request.labels.*.name) }}'
+          LABELS="$PR_LABELS"
 
           # Extract label types
           SEMVER_BUMP=$(echo "$LABELS" | jq -r '.[] | select(test("^(patch|minor|major)$"))')
@@ -471,11 +476,13 @@ jobs:
             ${{ github.event.inputs.action }}: automated version update
 
       - name: Report new version
+        env:
+          INPUT_ACTION: ${{ github.event.inputs.action }}
         run: |
           NEW_VERSION=$(yq '.management.releaseVersion' .speakeasy/gen.lock)
           echo "## ✅ Version Updated" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Action:** ${{ github.event.inputs.action }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Action:** $INPUT_ACTION" >> $GITHUB_STEP_SUMMARY
           echo "**New Version:** v$NEW_VERSION" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "The release will be created automatically by the publish workflow." >> $GITHUB_STEP_SUMMARY
