@@ -306,7 +306,7 @@ func (s *PortalCustomization) GetPortalCustomization(ctx context.Context, portal
 
 // ReplacePortalCustomization - Replace Customization
 // Replace the portal customization options.
-func (s *PortalCustomization) ReplacePortalCustomization(ctx context.Context, portalID string, portalCustomization *components.PortalCustomization, opts ...operations.Option) (*operations.ReplacePortalCustomizationResponse, error) {
+func (s *PortalCustomization) ReplacePortalCustomization(ctx context.Context, portalID string, portalCustomization *components.PortalCustomization1, opts ...operations.Option) (*operations.ReplacePortalCustomizationResponse, error) {
 	request := operations.ReplacePortalCustomizationRequest{
 		PortalID:            portalID,
 		PortalCustomization: portalCustomization,
@@ -607,7 +607,7 @@ func (s *PortalCustomization) ReplacePortalCustomization(ctx context.Context, po
 
 // UpdatePortalCustomization - Update Customization
 // Update the portal customization options, merging properties.
-func (s *PortalCustomization) UpdatePortalCustomization(ctx context.Context, portalID string, portalCustomization *components.PortalCustomization, opts ...operations.Option) (*operations.UpdatePortalCustomizationResponse, error) {
+func (s *PortalCustomization) UpdatePortalCustomization(ctx context.Context, portalID string, portalCustomization *components.PortalCustomization1, opts ...operations.Option) (*operations.UpdatePortalCustomizationResponse, error) {
 	request := operations.UpdatePortalCustomizationRequest{
 		PortalID:            portalID,
 		PortalCustomization: portalCustomization,
