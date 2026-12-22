@@ -39,8 +39,9 @@ func (e *PortalCustomizationMode) IsExact() bool {
 	return false
 }
 
+// Colors - The colors used for this portal's theme. Colors that are not set fall back to the theme's defaults.
 type Colors struct {
-	// The primary accent color used in the portal's theme. Must be a valid hex color value.
+	// The primary color to apply to this portal's theme. Must be a valid hex color value.
 	Primary *string `json:"primary,omitempty"`
 }
 
@@ -87,9 +88,10 @@ func (e *BorderRadius) IsExact() bool {
 // Theme - The theme settings for this portal.
 type Theme struct {
 	// The theme name to apply to this portal. Supported names are 'mesa', 'grove', 'pebble', or 'ocean'. If another name is provided or this property is omitted, the portal uses the default 'ocean' theme.
-	Name   *string                  `default:"ocean" json:"name"`
-	Mode   *PortalCustomizationMode `json:"mode,omitempty"`
-	Colors *Colors                  `json:"colors,omitempty"`
+	Name *string                  `default:"ocean" json:"name"`
+	Mode *PortalCustomizationMode `json:"mode,omitempty"`
+	// The colors used for this portal's theme. Colors that are not set fall back to the theme's defaults.
+	Colors *Colors `json:"colors,omitempty"`
 	// The corner roundness to apply to this portal's theme.
 	BorderRadius *BorderRadius `json:"border_radius,omitempty"`
 }
@@ -133,31 +135,35 @@ func (t *Theme) GetBorderRadius() *BorderRadius {
 	return t.BorderRadius
 }
 
-type Menu struct {
-	Main           []PortalMenuItem          `json:"main,omitempty"`
+// PortalCustomizationMenuResponse - The menu settings of this portal.
+type PortalCustomizationMenuResponse struct {
+	// The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.
+	Main []PortalMenuMainItemResponse `json:"main,omitempty"`
+	// The sections of links to render in the portal's footer.
 	FooterSections []PortalFooterMenuSection `json:"footer_sections,omitempty"`
-	FooterBottom   []PortalMenuItem          `json:"footer_bottom,omitempty"`
+	// The bottom-level links to render in the portal's footer.
+	FooterBottom []PortalMenuItem `json:"footer_bottom,omitempty"`
 }
 
-func (m *Menu) GetMain() []PortalMenuItem {
-	if m == nil {
+func (p *PortalCustomizationMenuResponse) GetMain() []PortalMenuMainItemResponse {
+	if p == nil {
 		return nil
 	}
-	return m.Main
+	return p.Main
 }
 
-func (m *Menu) GetFooterSections() []PortalFooterMenuSection {
-	if m == nil {
+func (p *PortalCustomizationMenuResponse) GetFooterSections() []PortalFooterMenuSection {
+	if p == nil {
 		return nil
 	}
-	return m.FooterSections
+	return p.FooterSections
 }
 
-func (m *Menu) GetFooterBottom() []PortalMenuItem {
-	if m == nil {
+func (p *PortalCustomizationMenuResponse) GetFooterBottom() []PortalMenuItem {
+	if p == nil {
 		return nil
 	}
-	return m.FooterBottom
+	return p.FooterBottom
 }
 
 // PortalCustomizationTryItUIAudience - The audience for the Try It UI feature.
@@ -294,7 +300,8 @@ type PortalCustomization struct {
 	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	Layout *string `json:"layout,omitempty"`
 	CSS    *string `json:"css,omitempty"`
-	Menu   *Menu   `json:"menu,omitempty"`
+	// The menu settings of this portal.
+	Menu *PortalCustomizationMenuResponse `json:"menu,omitempty"`
 	// The spec renderer settings of this portal
 	SpecRenderer *PortalCustomizationSpecRenderer `json:"spec_renderer,omitempty"`
 	Robots       *string                          `json:"robots,omitempty"`
@@ -321,7 +328,7 @@ func (p *PortalCustomization) GetCSS() *string {
 	return p.CSS
 }
 
-func (p *PortalCustomization) GetMenu() *Menu {
+func (p *PortalCustomization) GetMenu() *PortalCustomizationMenuResponse {
 	if p == nil {
 		return nil
 	}
@@ -341,3 +348,95 @@ func (p *PortalCustomization) GetRobots() *string {
 	}
 	return p.Robots
 }
+
+// PortalCustomizationMenu - The menu settings of this portal.
+type PortalCustomizationMenu struct {
+	// The main menu items shown along the top of the header on every page. An item opens a page or a panel of links: one group opens a dropdown, and two or more groups open a mega menu with one column per group.
+	Main []PortalMenuMainItem `json:"main,omitempty"`
+	// The sections of links to render in the portal's footer.
+	FooterSections []PortalFooterMenuSection `json:"footer_sections,omitempty"`
+	// The bottom-level links to render in the portal's footer.
+	FooterBottom []PortalMenuItem `json:"footer_bottom,omitempty"`
+}
+
+func (p *PortalCustomizationMenu) GetMain() []PortalMenuMainItem {
+	if p == nil {
+		return nil
+	}
+	return p.Main
+}
+
+func (p *PortalCustomizationMenu) GetFooterSections() []PortalFooterMenuSection {
+	if p == nil {
+		return nil
+	}
+	return p.FooterSections
+}
+
+func (p *PortalCustomizationMenu) GetFooterBottom() []PortalMenuItem {
+	if p == nil {
+		return nil
+	}
+	return p.FooterBottom
+}
+
+// PortalCustomization1 - The custom settings of this portal
+type PortalCustomization1 struct {
+	// The theme settings for this portal.
+	Theme *Theme `json:"theme,omitempty"`
+	// This property is deprecated and is not used by the portal.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
+	Layout *string `json:"layout,omitempty"`
+	CSS    *string `json:"css,omitempty"`
+	// The menu settings of this portal.
+	Menu *PortalCustomizationMenu `json:"menu,omitempty"`
+	// The spec renderer settings of this portal
+	SpecRenderer *PortalCustomizationSpecRenderer `json:"spec_renderer,omitempty"`
+	Robots       *string                          `json:"robots,omitempty"`
+}
+
+func (p *PortalCustomization1) GetTheme() *Theme {
+	if p == nil {
+		return nil
+	}
+	return p.Theme
+}
+
+func (p *PortalCustomization1) GetLayout() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Layout
+}
+
+func (p *PortalCustomization1) GetCSS() *string {
+	if p == nil {
+		return nil
+	}
+	return p.CSS
+}
+
+func (p *PortalCustomization1) GetMenu() *PortalCustomizationMenu {
+	if p == nil {
+		return nil
+	}
+	return p.Menu
+}
+
+func (p *PortalCustomization1) GetSpecRenderer() *PortalCustomizationSpecRenderer {
+	if p == nil {
+		return nil
+	}
+	return p.SpecRenderer
+}
+
+func (p *PortalCustomization1) GetRobots() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Robots
+}
+
+// #region class-body-portalcustomization1
+// #endregion class-body-portalcustomization1
