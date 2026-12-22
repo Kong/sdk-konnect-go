@@ -47,6 +47,11 @@ type KeyAuthApplication struct {
 	AuthStrategy AuthStrategyKeyAuthAdmin `json:"auth_strategy"`
 	// Information about the portal the application is in.
 	Portal KeyAuthApplicationPortal `json:"portal"`
+	// Labels store metadata of an entity that can be used for filtering an entity list or for searching across entity types.
+	//
+	// Keys must be of length 1-63 characters, and cannot start with "kong", "konnect", "mesh", "kic", or "_".
+	//
+	Labels map[string]string `json:"labels"`
 	// The number of API registrations that are associated with the application. Registrations of any status are included in the count.
 	RegistrationCount float64           `json:"registration_count"`
 	Owner             *ApplicationOwner `json:"owner,omitempty"`
@@ -57,7 +62,7 @@ func (k KeyAuthApplication) MarshalJSON() ([]byte, error) {
 }
 
 func (k *KeyAuthApplication) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &k, "", false, []string{"id", "created_at", "updated_at", "name", "auth_strategy", "portal", "registration_count"}); err != nil {
+	if err := utils.UnmarshalJSON(data, &k, "", false, []string{"id", "created_at", "updated_at", "name", "auth_strategy", "portal", "labels", "registration_count"}); err != nil {
 		return err
 	}
 	return nil
@@ -110,6 +115,13 @@ func (k *KeyAuthApplication) GetPortal() KeyAuthApplicationPortal {
 		return KeyAuthApplicationPortal{}
 	}
 	return k.Portal
+}
+
+func (k *KeyAuthApplication) GetLabels() map[string]string {
+	if k == nil {
+		return map[string]string{}
+	}
+	return k.Labels
 }
 
 func (k *KeyAuthApplication) GetRegistrationCount() float64 {

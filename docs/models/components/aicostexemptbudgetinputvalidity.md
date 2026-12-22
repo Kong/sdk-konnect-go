@@ -1,6 +1,8 @@
-# AICostExemptBudgetInputValidity
+# ~~AICostExemptBudgetInputValidity~~
 
-The period the exemption covers, from `starts_at` until `ends_at`.
+The period the exemption covers, from `starts_at` until `ends_at`. Blocking ignores it. Deprecated: it will be removed with exemptions.
+
+> :warning: **DEPRECATED**: This will be removed in a future release, please migrate away from it as soon as possible.
 
 
 ## Fields

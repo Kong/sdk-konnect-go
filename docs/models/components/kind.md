@@ -1,6 +1,6 @@
 # Kind
 
-Always `test` for a channel test.
+Always `override_created`.
 
 ## Example Usage
 
@@ -9,12 +9,12 @@ import (
 	"github.com/Kong/sdk-konnect-go/models/components"
 )
 
-value := components.KindTest
+value := components.KindOverrideCreated
 ```
 
 
 ## Values
 
-| Name       | Value      |
-| ---------- | ---------- |
-| `KindTest` | test       |
+| Name                  | Value                 |
+| --------------------- | --------------------- |
+| `KindOverrideCreated` | override_created      |

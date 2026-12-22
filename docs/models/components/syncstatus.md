@@ -1,12 +1,31 @@
 # SyncStatus
 
-The outcome of the most recent attempt to fetch the skill's content from its source. `null` for sources whose content is supplied inline.
+Whether the gateway holds the organization's current blocking rules:
+
+- `in_sync`: at the service's last check or update, the gateway held the current rules.
+- `pending`: at the last check or update, the gateway held an earlier rule set. A later update brings the current one.
+- `failing`: the last check or update failed, or the gateway no longer had the plugin's policy. `last_error` says why. The gateway receives no new rules until an update succeeds.
+- `rejected`: a data plane rejected the configuration and kept its previous one.
+
+## Example Usage
+
+```go
+import (
+	"github.com/Kong/sdk-konnect-go/models/components"
+)
+
+value := components.SyncStatusPending
+
+// Open enum: custom values can be created with a direct type cast
+custom := components.SyncStatus("custom_value")
+```
 
 
-## Fields
+## Values
 
-| Field                                                                                | Type                                                                                 | Required                                                                             | Description                                                                          |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `Status`                                                                             | [components.SkillSyncStatusStatus](../../models/components/skillsyncstatusstatus.md) | :heavy_check_mark:                                                                   | The state of the most recent synchronization attempt.                                |
-| `Timestamp`                                                                          | [time.Time](https://pkg.go.dev/time#Time)                                            | :heavy_check_mark:                                                                   | The time the synchronization reached this state.                                     |
-| `ErrorMessage`                                                                       | `*string`                                                                            | :heavy_minus_sign:                                                                   | The reason the synchronization failed. `null` unless `status` is `failed`.           |
+| Name                 | Value                |
+| -------------------- | -------------------- |
+| `SyncStatusPending`  | pending              |
+| `SyncStatusInSync`   | in_sync              |
+| `SyncStatusFailing`  | failing              |
+| `SyncStatusRejected` | rejected             |

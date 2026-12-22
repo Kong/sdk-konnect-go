@@ -67,6 +67,11 @@ type ClientCredentialsApplication struct {
 	Name string `json:"name"`
 	// A description of the application.
 	Description *string `json:"description"`
+	// Labels store metadata of an entity that can be used for filtering an entity list or for searching across entity types.
+	//
+	// Keys must be of length 1-63 characters, and cannot start with "kong", "konnect", "mesh", "kic", or "_".
+	//
+	Labels map[string]string `json:"labels"`
 	// The ID used to linked the portal application to an Identity Provider application.
 	ClientID string `json:"client_id"`
 	// The number of API registrations that are associated with the application. Registrations of any status are included in the count.
@@ -87,7 +92,7 @@ func (c ClientCredentialsApplication) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ClientCredentialsApplication) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &c, "", false, []string{"id", "created_at", "updated_at", "name", "client_id", "registration_count", "portal", "auth_strategy"}); err != nil {
+	if err := utils.UnmarshalJSON(data, &c, "", false, []string{"id", "created_at", "updated_at", "name", "labels", "client_id", "registration_count", "portal", "auth_strategy"}); err != nil {
 		return err
 	}
 	return nil
@@ -126,6 +131,13 @@ func (c *ClientCredentialsApplication) GetDescription() *string {
 		return nil
 	}
 	return c.Description
+}
+
+func (c *ClientCredentialsApplication) GetLabels() map[string]string {
+	if c == nil {
+		return map[string]string{}
+	}
+	return c.Labels
 }
 
 func (c *ClientCredentialsApplication) GetClientID() string {
