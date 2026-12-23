@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Konnect API - Go SDK
-  version: 3.24.1
+  version: 3.24.2
   description: The Konnect platform API
   contact:
     name: Kong Inc
@@ -133913,6 +133913,14 @@ components:
         host:
           description: The host of the upstream server. Note that the host value is case sensitive.
           type: string
+        http_version:
+          description: 'The HTTP version used to talk to the upstream server. `2` needs an upstream that accepts HTTP/2, in cleartext with prior knowledge when the protocol is `http`. If unset, Kong uses HTTP/1.1.'
+          type: string
+          enum:
+            - '1.1'
+            - '2'
+          nullable: true
+          x-speakeasy-unknown-values: allow
         id:
           description: A string representing a UUID (universally unique identifier).
           type: string
@@ -134073,6 +134081,14 @@ components:
             host:
               description: The host of the upstream server. Note that the host value is case sensitive.
               type: string
+            http_version:
+              description: 'The HTTP version used to talk to the upstream server. `2` needs an upstream that accepts HTTP/2, in cleartext with prior knowledge when the protocol is `http`. If unset, Kong uses HTTP/1.1.'
+              type: string
+              enum:
+                - '1.1'
+                - '2'
+              nullable: true
+              x-speakeasy-unknown-values: allow
             id:
               description: A string representing a UUID (universally unique identifier).
               type: string
@@ -146662,7 +146678,7 @@ x-input-schemas:
     version: 1.10.0
     path: src/konnect/definitions/policies/v1/openapi.yaml
   - title: Portal Management V3
-    version: 3.24.1
+    version: 3.24.2
     path: src/konnect/definitions/portal-management/v3/openapi.yaml
   - title: Konnect Service Catalog
     version: 1.3.4
